@@ -2,15 +2,12 @@ package app.tubeonly;
 
 import android.app.*;
 import android.content.*;
-import android.content.pm.PackageManager;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
 import java.lang.ref.WeakReference;
-import java.util.List;
 import org.mozilla.geckoview.*;
 
 public final class MainActivity extends Activity {
@@ -19,9 +16,11 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private LinearLayout startup;
     private TextView startupStatus;
-    private boolean fullscreen, showingOptions;
+    private boolean fullscreen;
+    private GeckoSession optionsSession;
+    private GeckoView optionsView;
+    private LinearLayout optionsPanel;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private String optionsUrl;
     private UpdateChecker updates;
 
     @Override public void onCreate(Bundle state) {
@@ -70,19 +69,22 @@ public final class MainActivity extends Activity {
         view.setSession(app.session);
         view.coverUntilFirstPaint(Color.rgb(15,15,15));
         app.session.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
-            @Override public void onLocationChange(GeckoSession s, String url, List<GeckoSession.PermissionDelegate.ContentPermission> permissions, Boolean hasGesture) {
-                if (url != null && allowed(url)) showingOptions = false;
-            }
             @Override public void onCanGoBack(GeckoSession s, boolean value) { app.canGoBack = value; }
             @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession s, LoadRequest request) {
-                if (allowed(request.uri) || (showingOptions && optionsUrl != null && request.uri.startsWith(Uri.parse(optionsUrl).getScheme() + "://" + Uri.parse(optionsUrl).getHost() + "/"))) return GeckoResult.fromValue(AllowOrDeny.ALLOW);
-                if (request.hasUserGesture) openExternal(request.uri);
+                String link = descriptionDestination(request.uri);
+                if (link != null && (request.hasUserGesture || request.target == TARGET_WINDOW_NEW)) {
+                    ui.post(() -> openLink(link));
+                    return GeckoResult.fromValue(AllowOrDeny.DENY);
+                }
+                if (allowed(request.uri)) return GeckoResult.fromValue(AllowOrDeny.ALLOW);
+                if (request.hasUserGesture || (request.isRedirect && descriptionDestination(request.triggerUri) != null)) {
+                    ui.post(() -> openExternal(request.uri));
+                }
                 return GeckoResult.fromValue(AllowOrDeny.DENY);
             }
             @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession s, String uri) {
-                // Google sign-in links and YouTube links stay in this single persistent session.
-                if (allowed(uri)) new Handler(Looper.getMainLooper()).post(() -> app.session.loadUri(uri));
-                else openExternal(uri);
+                String link = descriptionDestination(uri);
+                ui.post(() -> openLink(link == null ? uri : link));
                 return null;
             }
             @Override public GeckoResult<String> onLoadError(GeckoSession s, String uri, WebRequestError error) {
@@ -112,8 +114,8 @@ public final class MainActivity extends Activity {
         });
         app.session.setProgressDelegate(new GeckoSession.ProgressDelegate() {
             @Override public void onPageStop(GeckoSession s, boolean success) {
-                // Some error/extension pages do not send a contentful-paint event.
-                if (!success || showingOptions) { app.pagePainted = true; showStartupState(); }
+                // Error pages may not send a contentful-paint event.
+                if (!success) { app.pagePainted = true; showStartupState(); }
             }
         });
         app.session.setPermissionDelegate(new GeckoSession.PermissionDelegate() {
@@ -123,6 +125,10 @@ public final class MainActivity extends Activity {
             }
         });
         app.session.setPromptDelegate(new GeckoSession.PromptDelegate() {
+            @Override public GeckoResult<PromptResponse> onSharePrompt(GeckoSession session, SharePrompt prompt) {
+                boolean launched = startShare(prompt.title, prompt.text, prompt.uri);
+                return GeckoResult.fromValue(prompt.confirm(launched ? SharePrompt.Result.SUCCESS : SharePrompt.Result.FAILURE));
+            }
             @Override public GeckoResult<PromptResponse> onAlertPrompt(GeckoSession s, AlertPrompt p) {
                 GeckoResult<PromptResponse> result = new GeckoResult<>();
                 new AlertDialog.Builder(MainActivity.this).setTitle(p.title).setMessage(p.message)
@@ -178,15 +184,41 @@ public final class MainActivity extends Activity {
         String host = uri.getHost();
         if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null) return false;
         host = host.toLowerCase(java.util.Locale.ROOT);
-        return host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be")
-            || host.equals("accounts.google.com") || host.equals("myaccount.google.com")
-            || host.equals("consent.google.com") || host.equals("consent.youtube.com")
-            || host.equals("accounts.google.pt");
+        return isYouTubeHost(host) || host.equals("accounts.google.com") || host.equals("myaccount.google.com")
+            || host.equals("consent.google.com") || host.equals("accounts.google.pt");
+    }
+
+    private static boolean isYouTubeHost(String host) {
+        if (host == null) return false;
+        String lower = host.toLowerCase(java.util.Locale.ROOT);
+        return lower.equals("youtube.com") || lower.endsWith(".youtube.com") || lower.equals("youtu.be");
+    }
+
+    static String descriptionDestination(String url) {
+        if (url == null || !allowed(url)) return null;
+        Uri uri = Uri.parse(url);
+        if (!isYouTubeHost(uri.getHost()) || !"/redirect".equals(uri.getPath())) return null;
+        String link = uri.getQueryParameter("q");
+        return isWebLink(link) ? link : null;
+    }
+
+    private static boolean isWebLink(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String host = uri.getHost();
+        return host != null && !host.isEmpty() && uri.getUserInfo() == null
+                && ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()));
+    }
+
+    private void openLink(String url) {
+        if (!isWebLink(url)) return;
+        if (allowed(url)) app.session.loadUri(url);
+        else openExternal(url);
     }
 
     private void openExternal(String url) {
+        if (!isWebLink(url) || isFinishing() || isDestroyed()) return;
         Uri uri = Uri.parse(url);
-        if (!"https".equalsIgnoreCase(uri.getScheme()) && !"http".equalsIgnoreCase(uri.getScheme())) return;
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "No browser available for this link", Toast.LENGTH_SHORT).show(); }
     }
@@ -235,48 +267,144 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent); }
     private void handleIntent(Intent intent) {
         if (intent == null) return;
-        if ("app.tubeonly.SETTINGS".equals(intent.getAction())) root.post(this::settings);
         if ("app.tubeonly.HOME".equals(intent.getAction()) && app.ready) app.session.loadUri("https://m.youtube.com/");
         intent.setAction(Intent.ACTION_MAIN);
     }
 
-    private void settings() {
-        if (!app.ready) return;
-        String[] entries = {"YouTube home", "uBlock Origin settings", "SponsorBlock settings", "Background playback", "About OnlyTube", "Check for updates"};
-        new AlertDialog.Builder(this).setTitle("OnlyTube").setItems(entries, (d, which) -> {
-            if (which == 0) app.session.loadUri("https://m.youtube.com/");
-            if (which == 1) showExtension("ublock");
-            if (which == 2) showExtension("sponsorblock");
-            if (which == 3) new AlertDialog.Builder(this).setTitle("Background playback")
-                .setMessage("A silent media player appears on the lock screen and in the notification shade during playback. You can pause and resume there. Paused controls remain available until the session ends. Swiping OnlyTube away from Recents stops playback and closes the app.")
-                .setPositiveButton("App settings", (x,w) -> startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))))
-                .setNegativeButton("Close", null).show();
-            if (which == 5) updates.check(true);
-            if (which == 4) new AlertDialog.Builder(this).setTitle("OnlyTube 1.6.1")
-                .setMessage("An independent mobile YouTube browser. Not affiliated with YouTube or Google.\n\nGeckoView — Mozilla Public License 2.0\nuBlock Origin — GPLv3\nSponsorBlock — LGPLv3\nVideo Background Play Fix — MIT\n\nSponsorBlock sends the video's ID to sponsor.ajay.app to retrieve community skip segments.\n\nChecks for GitHub updates when opened and asks before downloading. Installation is confirmed by Android. Extension versions are bundled; uBlock filter lists update through uBlock itself.\n\nSource and license notices are provided with this app.")
+    void showSettings() {
+        if (isFinishing() || isDestroyed() || fullscreen || optionsSession != null) return;
+        String[] entries = {"Extensions", "About OnlyTube", "Check for updates"};
+        new AlertDialog.Builder(this).setTitle("OnlyTube settings").setItems(entries, (d, which) -> {
+            if (which == 0) extensions();
+            if (which == 1) new AlertDialog.Builder(this).setTitle("About OnlyTube")
+                .setMessage("An independent mobile YouTube browser.\n\nGeckoView · Mozilla Public License 2.0\nuBlock Origin · GPLv3\nSponsorBlock · LGPLv3\nVideo Background Play Fix · MIT\n\nSponsorBlock sends the video's ID to sponsor.ajay.app to retrieve community skip segments.")
                 .setPositiveButton("Close", null).show();
+            if (which == 2) updates.check(true);
         }).show();
     }
 
-    private void showExtension(String key) {
-        WebExtension ext = app.extensions.get(key);
-        if (ext == null || ext.metaData == null || ext.metaData.optionsPageUrl == null) return;
-        optionsUrl = ext.metaData.optionsPageUrl; showingOptions = true;
-        app.session.loadUri(optionsUrl);
+    private boolean startShare(String title, String text, String url) {
+        if (isFinishing() || isDestroyed()) return false;
+        String payload = text == null ? "" : text;
+        if (isWebLink(url) && !payload.contains(url)) payload += payload.isEmpty() ? url : "\n" + url;
+        if (payload.trim().isEmpty()) return false;
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, payload);
+        if (title != null && !title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
+        try {
+            startActivity(Intent.createChooser(send, "Share"));
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "No app is available to share this link", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+    }
+
+    private void extensions() {
+        if (!app.ready) {
+            Toast.makeText(this, "Extensions are still loading", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] keys = {"sponsorblock", "ublock", "background"};
+        String[] names = {"SponsorBlock", "uBlock Origin", "Video Background Play Fix"};
+        String[] labels = names.clone();
+        for (int i = 0; i < keys.length; i++) {
+            WebExtension extension = app.extensions.get(keys[i]);
+            labels[i] += extensionEnabled(extension) ? " · On" : " · Off";
+        }
+        new AlertDialog.Builder(this).setTitle("Extensions").setItems(labels, (d, which) ->
+            extensionActions(keys[which], names[which])).setNegativeButton("Close", null).show();
+    }
+
+    private static boolean extensionEnabled(WebExtension extension) {
+        return extension != null && extension.metaData != null && extension.metaData.disabledFlags == 0;
+    }
+
+    private void extensionActions(String key, String name) {
+        WebExtension extension = app.extensions.get(key);
+        if (extension == null || extension.metaData == null) return;
+        boolean enabled = extensionEnabled(extension);
+        String url = extension.metaData.optionsPageUrl;
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this).setTitle(name)
+                .setMessage(enabled ? "Enabled" : "Disabled")
+                .setNegativeButton("Back", (d, w) -> extensions())
+                .setNeutralButton(enabled ? "Disable" : "Enable", (d, w) -> {
+                    app.setExtensionEnabled(key, !enabled, () -> {
+                        if (!isFinishing() && !isDestroyed()) extensions();
+                    }, () -> Toast.makeText(this, "Could not change " + name, Toast.LENGTH_SHORT).show());
+                });
+        if (enabled && url != null) dialog.setPositiveButton("Options", (d, w) -> showExtension(name, url));
+        dialog.show();
+    }
+
+    private void showExtension(String name, String url) {
+        Uri origin = Uri.parse(url);
+        if (!"moz-extension".equals(origin.getScheme()) || origin.getHost() == null) return;
+        closeExtensionOptions();
+        optionsPanel = new LinearLayout(this);
+        optionsPanel.setOrientation(LinearLayout.VERTICAL);
+        optionsPanel.setBackgroundColor(Color.rgb(15,15,15));
+        LinearLayout toolbar = new LinearLayout(this);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        toolbar.setPadding(dp(16), 0, dp(8), 0);
+        TextView heading = new TextView(this);
+        heading.setText(name);
+        heading.setTextSize(18);
+        heading.setTextColor(Color.WHITE);
+        toolbar.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
+        Button done = new Button(this);
+        done.setText("Done");
+        done.setOnClickListener(v -> closeExtensionOptions());
+        toolbar.addView(done);
+        optionsPanel.addView(toolbar);
+        optionsView = new GeckoView(this);
+        optionsView.setBackgroundColor(Color.rgb(15,15,15));
+        optionsPanel.addView(optionsView, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        optionsSession = new GeckoSession();
+        optionsSession.setPromptDelegate(app.session.getPromptDelegate());
+        optionsSession.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
+            @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession session, LoadRequest request) {
+                Uri requested = Uri.parse(request.uri);
+                if (origin.getScheme().equals(requested.getScheme()) && origin.getHost().equals(requested.getHost())) {
+                    return GeckoResult.fromValue(AllowOrDeny.ALLOW);
+                }
+                if (request.hasUserGesture) ui.post(() -> openExternal(request.uri));
+                return GeckoResult.fromValue(AllowOrDeny.DENY);
+            }
+
+            @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession session, String uri) {
+                Uri requested = Uri.parse(uri);
+                if (origin.getScheme().equals(requested.getScheme()) && origin.getHost().equals(requested.getHost())) {
+                    ui.post(() -> { if (optionsSession == session) session.loadUri(uri); });
+                } else {
+                    ui.post(() -> openExternal(uri));
+                }
+                return null;
+            }
+        });
+        optionsSession.open(app.runtime);
+        app.session.setFocused(false);
+        root.addView(optionsPanel, new FrameLayout.LayoutParams(-1,-1));
+        optionsView.setSession(optionsSession);
+        optionsView.requestFocus();
+        optionsSession.loadUri(url);
+    }
+
+    private void closeExtensionOptions() {
+        if (optionsSession == null) return;
+        optionsView.releaseSession();
+        optionsSession.close();
+        root.removeView(optionsPanel);
+        optionsSession = null;
+        optionsView = null;
+        optionsPanel = null;
+        view.requestFocus();
     }
 
     @Override public void onBackPressed() {
-        if (showingOptions) {
-            // Reattach normal delegates without destroying the persistent browser profile.
-            showingOptions = false; app.session.loadUri("https://m.youtube.com/"); return;
-        }
+        if (optionsSession != null) { closeExtensionOptions(); return; }
         if (fullscreen) { app.session.exitFullScreen(); return; }
         if (app.canGoBack) app.session.goBack(); else moveTaskToBack(true);
-    }
-
-    @Override public boolean onKeyLongPress(int keyCode, android.view.KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) { settings(); return true; }
-        return super.onKeyLongPress(keyCode, event);
     }
 
     @Override protected void onResume() {
@@ -285,9 +413,15 @@ public final class MainActivity extends Activity {
         startService(new Intent(this, TaskLifecycleService.class));
         app.session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
         app.session.setActive(true);
-        app.session.setFocused(true);
+        if (optionsSession == null) app.session.setFocused(true);
+        else optionsSession.setFocused(true);
     }
-    @Override protected void onPause() { updates.pause(); app.session.setFocused(false); super.onPause(); }
+    @Override protected void onPause() {
+        updates.pause();
+        app.session.setFocused(false);
+        if (optionsSession != null) optionsSession.setFocused(false);
+        super.onPause();
+    }
     @Override protected void onStop() {
         if (!app.playing) app.session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
         super.onStop();
@@ -295,6 +429,7 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         updates.close();
         ui.removeCallbacksAndMessages(null);
+        closeExtensionOptions();
         view.releaseSession();
         if (app.activity.get() == this) {
             app.activity.clear(); app.session.setNavigationDelegate(null); app.session.setContentDelegate(null); app.session.setProgressDelegate(null); app.session.setPromptDelegate(null);

@@ -1,8 +1,5 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
-    <shortcut android:shortcutId="settings" android:shortcutShortLabel="@string/settings_label" android:icon="@drawable/ic_launcher">
-        <intent android:action="app.tubeonly.SETTINGS" android:targetPackage="app.tubeonly" android:targetClass="app.tubeonly.MainActivity" />
-    </shortcut>
     <shortcut android:shortcutId="home" android:shortcutShortLabel="@string/home_label" android:icon="@drawable/ic_launcher">
-        <intent android:action="app.tubeonly.HOME" android:targetPackage="app.tubeonly" android:targetClass="app.tubeonly.MainActivity" />
+        <intent android:action="app.tubeonly.HOME" android:targetPackage="app.onlytube" android:targetClass="app.tubeonly.MainActivity" />
     </shortcut>
 </shortcuts>

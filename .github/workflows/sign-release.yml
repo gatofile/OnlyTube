@@ -1,0 +1,68 @@
+name: Sign OnlyTube release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release tag, such as v1.7.1
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: onlytube-release-signing
+
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
+    steps:
+      - name: Fetch release metadata script
+        run: gh api "repos/$GH_REPO/contents/scripts/update-metadata.py?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$RUNNER_TEMP/update-metadata.py"
+      - name: Check draft and prepare APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$sdk_tools/apksigner" ]]; then
+            sdkmanager "build-tools;35.0.0" > /dev/null
+          fi
+          echo "$sdk_tools" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --pattern 'OnlyTube-unsigned.apk'
+          python3 update-metadata.py "$TAG" OnlyTube-unsigned.apk --aapt2 "$sdk_tools/aapt2" --check-only
+          "$sdk_tools/zipalign" -f -P 16 4 OnlyTube-unsigned.apk aligned.apk
+      - name: Sign and verify APK
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ONLYTUBE_RELEASE_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ONLYTUBE_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f -- release.p12' EXIT
+          test -n "$KEYSTORE_B64" && test -n "$KEYSTORE_PASSWORD"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > release.p12
+          apk="OnlyTube-${TAG#v}.apk"
+          apksigner sign --ks release.p12 --ks-key-alias tubeonly \
+            --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false --out "$apk" aligned.apk
+          cert=$(apksigner verify --print-certs "$apk" | awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}')
+          test "$cert" = "$EXPECTED_CERT"
+          python3 update-metadata.py "$TAG" "$apk" > update.json
+      - name: Attach verified assets to draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          cd "$RUNNER_TEMP"
+          gh release upload "$TAG" "OnlyTube-${TAG#v}.apk" update.json --clobber
+          gh release delete-asset "$TAG" OnlyTube-unsigned.apk --yes

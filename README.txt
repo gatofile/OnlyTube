@@ -1,4 +1,4 @@
-OnlyTube 1.6.1
+OnlyTube 1.7.0
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
@@ -10,10 +10,10 @@ Launch and page canvas are dark. Rendering begins once uBlock Origin and dark st
 
 Sign-in stays in the existing non-private browser profile until app data is cleared, the app is uninstalled, the user signs out, or Google expires the session. Install new signed versions over the existing app to retain this data.
 
-Settings: long-press the launcher icon and choose Settings. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
+Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
 
 Checks GitHub for a newer stable release when opened. A prompt asks before opening the APK download in the browser; Android confirms installation. An in-memory five-minute cooldown avoids repeated requests during quick app switching. Checks do not block playback. The release feed becomes active when the public GitHub release is published.
 
-Build: JDK 17+, Android SDK Platform 37.0 and Build Tools 36.0.0. Set ANDROID_HOME, then run ./gradlew :app:assembleDebug. For release, set TUBEONLY_KEYSTORE and TUBEONLY_KEY_PASSWORD (alias tubeonly), then run ./gradlew :app:assembleRelease :app:lintRelease. The private signing key is not included in this source package.
+Build: JDK 17+, Android SDK Platform 37.2 and Build Tools 36.0.0. Set ANDROID_HOME, then run ./gradlew :app:assembleDebug. For release, set TUBEONLY_KEYSTORE and TUBEONLY_KEY_PASSWORD (alias tubeonly), then run ./gradlew :app:assembleRelease :app:lintRelease. The private signing key is not included in this source package.
 
 Device integration tests: ./gradlew :app:connectedReleaseAndroidTest (requires a connected device and signing environment). The test checks dark launch, extension startup, local video playback, background audio and absence of PiP, silent media notification, Android media-controller pause/resume and cleanup.

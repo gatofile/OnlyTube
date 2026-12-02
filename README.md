@@ -4,11 +4,16 @@ OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock O
 
 ## Download and install
 
-**[Download OnlyTube v1.6.1 for Android](https://github.com/gatofile/OnlyTube/releases/download/OnlyTube-1.6.1/OnlyTube-1.6.1.apk)** · Android 8.0+ · 257 MB
+**[Download OnlyTube v1.7.0 for Android](https://github.com/gatofile/OnlyTube/releases/download/v1.7.0/OnlyTube-1.7.0.apk)** · Android 8.0+ · 257 MB
 
 1. Download the APK to your Android device and open it.
 2. If Android asks for permission, enable **Allow from this source** for the app that opened the APK.
 3. Tap **Install**, then open OnlyTube.
+
+If you used OnlyTube 1.6.1 or TubeTest, install 1.7.0 manually and sign in
+once. It can sit alongside either older app. For subsequent releases, tap
+**You → Settings → OnlyTube settings → Check for updates**, then accept the download and Android's
+installation prompt.
 
 See [GitHub Releases](https://github.com/gatofile/OnlyTube/releases) for the APK and its SHA-256 checksum.
 
@@ -20,12 +25,12 @@ See [GitHub Releases](https://github.com/gatofile/OnlyTube/releases) for the APK
 | Bundled dependencies | Kotlin standard library |
 | Browser engine | Mozilla GeckoView 160 |
 | Content blocker | uBlock Origin 1.76.0 WebExtension |
-| Build system | Gradle 9.3.1, Android Gradle Plugin 9.1.1, Android SDK 37 |
-| Android package | `app.tubeonly` |
+| Build system | Gradle 9.6.0, Android Gradle Plugin 9.4.0, Android SDK 37.2 |
+| Android package | `app.onlytube` |
 
 ## Build from source
 
-Install JDK 17 or later, Android SDK Platform 37 and Android Build Tools
+Install JDK 17 or later, Android SDK Platform 37.2 and Android Build Tools
 36.0.0. Set `ANDROID_HOME` to your SDK directory and run the Gradle wrapper
 from the repository root.
 
@@ -35,7 +40,7 @@ from the repository root.
 
 On Windows, run `gradlew.bat :app:assembleDebug`. Gradle writes the APK to
 `app/build/outputs/apk/debug/`. See the [app notes](README.txt) for release
-signing and device tests.
+signing and device tests. GitHub release signing is documented in [RELEASING.md](RELEASING.md).
 
 ## License
 

@@ -2,6 +2,7 @@ package app.tubeonly;
 
 import android.app.Application;
 import android.content.Intent;
+import android.net.Uri;
 import android.util.Log;
 import android.os.Handler;
 import android.os.Looper;
@@ -105,13 +106,13 @@ public final class TubeApp extends Application {
         reuseOrInstall(installed, "ublock", "uBlock0@raymondhill.net", "1.76.0");
         reuseOrInstall(installed, "sponsorblock", "sponsorBlocker@ajay.app", "6.1.7");
         reuseOrInstall(installed, "background", "video-bg-play@timdream.org", "1.8.1");
-        reuseOrInstall(installed, "appearance", "appearance@tubeonly.app", "1.2.0");
+        reuseOrInstall(installed, "appearance", "appearance@tubeonly.app", "1.3.0");
     }
 
     private void reuseOrInstall(List<WebExtension> installed, String folder, String id, String version) {
         for (WebExtension extension : installed) {
             if (id.equals(extension.id) && extension.metaData != null &&
-                version.equals(extension.metaData.version) && extension.metaData.disabledFlags == 0) {
+                version.equals(extension.metaData.version)) {
                 register(folder, extension);
                 return;
             }
@@ -122,10 +123,45 @@ public final class TubeApp extends Application {
     private void register(String folder, WebExtension extension) {
         if (closing) return;
         extensions.put(folder, extension);
+        if ("appearance".equals(folder)) {
+            session.getWebExtensionController().setMessageDelegate(extension,
+                new WebExtension.MessageDelegate() {
+                    @Override public GeckoResult<Object> onMessage(String nativeApp, Object message,
+                            WebExtension.MessageSender sender) {
+                        if ("open-settings".equals(message) && sender.session == session && sender.url != null) {
+                            Uri url = Uri.parse(sender.url);
+                            if ("https".equals(url.getScheme()) && "m.youtube.com".equals(url.getHost())) {
+                                ui.post(() -> {
+                                    MainActivity current = activity.get();
+                                    if (!closing && current != null) current.showSettings();
+                                });
+                            }
+                        }
+                        return GeckoResult.fromValue(null);
+                    }
+                }, "onlytube_settings");
+        }
         Log.i("OnlyTube", "Started extension: " + folder);
-        extension.setTabDelegate(new WebExtension.TabDelegate() {});
         startPageWhenProtected();
         completeInstall();
+    }
+
+    void setExtensionEnabled(String key, boolean enabled, Runnable success, Runnable failure) {
+        WebExtension extension = extensions.get(key);
+        if (extension == null || closing) { failure.run(); return; }
+        WebExtensionController controller = runtime.getWebExtensionController();
+        GeckoResult<WebExtension> result = enabled
+                ? controller.enable(extension, WebExtensionController.EnableSource.USER)
+                : controller.disable(extension, WebExtensionController.EnableSource.USER);
+        result.accept(updated -> ui.post(() -> {
+            if (closing) return;
+            extensions.put(key, updated);
+            session.reload();
+            success.run();
+        }), error -> ui.post(() -> {
+            Log.e("OnlyTube", "Could not change extension: " + key, error);
+            if (!closing) failure.run();
+        }));
     }
 
     private void startPageWhenProtected() {
