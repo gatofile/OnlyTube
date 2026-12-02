@@ -24,7 +24,7 @@ public final class TubeApp extends Application {
     double position, duration, playbackRate = 1;
     long positionUpdatedAt = SystemClock.elapsedRealtime(), mediaFeatures, artworkGeneration;
     Bitmap artwork;
-    boolean canGoBack;
+    boolean canGoBack, homePage;
     WeakReference<MainActivity> activity = new WeakReference<>(null);
     final Map<String, WebExtension> extensions = new LinkedHashMap<>();
     int pending;
@@ -106,7 +106,7 @@ public final class TubeApp extends Application {
         reuseOrInstall(installed, "ublock", "uBlock0@raymondhill.net", "1.76.0");
         reuseOrInstall(installed, "sponsorblock", "sponsorBlocker@ajay.app", "6.1.7");
         reuseOrInstall(installed, "background", "video-bg-play@timdream.org", "1.8.1");
-        reuseOrInstall(installed, "appearance", "appearance@tubeonly.app", "1.3.0");
+        reuseOrInstall(installed, "appearance", "appearance@tubeonly.app", "1.4.0");
     }
 
     private void reuseOrInstall(List<WebExtension> installed, String folder, String id, String version) {
@@ -128,14 +128,20 @@ public final class TubeApp extends Application {
                 new WebExtension.MessageDelegate() {
                     @Override public GeckoResult<Object> onMessage(String nativeApp, Object message,
                             WebExtension.MessageSender sender) {
-                        if ("open-settings".equals(message) && sender.session == session && sender.url != null) {
-                            Uri url = Uri.parse(sender.url);
-                            if ("https".equals(url.getScheme()) && "m.youtube.com".equals(url.getHost())) {
-                                ui.post(() -> {
-                                    MainActivity current = activity.get();
-                                    if (!closing && current != null) current.showSettings();
-                                });
-                            }
+                        if (sender.session != session || sender.url == null) return GeckoResult.fromValue(null);
+                        Uri url = Uri.parse(sender.url);
+                        if (!"https".equals(url.getScheme()) || !"m.youtube.com".equals(url.getHost())) {
+                            return GeckoResult.fromValue(null);
+                        }
+                        if ("open-settings".equals(message)) {
+                            ui.post(() -> {
+                                MainActivity current = activity.get();
+                                if (!closing && current != null) current.showSettings();
+                            });
+                        } else if ("refresh-home".equals(message)) {
+                            ui.post(() -> {
+                                if (!closing && homePage) session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
+                            });
                         }
                         return GeckoResult.fromValue(null);
                     }

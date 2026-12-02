@@ -4,16 +4,18 @@ OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock O
 
 ## Download and install
 
-**[Download OnlyTube v1.7.0 for Android](https://github.com/gatofile/OnlyTube/releases/download/v1.7.0/OnlyTube-1.7.0.apk)** · Android 8.0+ · 257 MB
+**[Download OnlyTube v1.7.1 for Android](https://github.com/gatofile/OnlyTube/releases/download/v1.7.1/OnlyTube-1.7.1.apk)** · Android 8.0+ · 257 MB
 
 1. Download the APK to your Android device and open it.
 2. If Android asks for permission, enable **Allow from this source** for the app that opened the APK.
 3. Tap **Install**, then open OnlyTube.
 
-If you used OnlyTube 1.6.1 or TubeTest, install 1.7.0 manually and sign in
+If you used OnlyTube 1.6.1 or TubeTest, install the current version manually and sign in
 once. It can sit alongside either older app. For subsequent releases, tap
 **You → Settings → OnlyTube settings → Check for updates**, then accept the download and Android's
 installation prompt.
+
+On Home, tap the YouTube logo or pull down from the top of the feed to refresh.
 
 See [GitHub Releases](https://github.com/gatofile/OnlyTube/releases) for the APK and its SHA-256 checksum.
 
