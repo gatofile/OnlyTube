@@ -12,6 +12,17 @@ OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock O
 
 See [GitHub Releases](https://github.com/gatofile/OnlyTube/releases) for the APK and its SHA-256 checksum.
 
+## Technical details
+
+| Component | Technology |
+| --- | --- |
+| App code | Java |
+| Bundled dependencies | Kotlin standard library |
+| Browser engine | Mozilla GeckoView |
+| Content blocker | uBlock Origin 1.76.0 WebExtension |
+| Build system | Gradle and the Android SDK |
+| Android package | `app.tubeonly` |
+
 ## About
 
 OnlyTube is an independent app, unaffiliated with YouTube or OnlyFans.
