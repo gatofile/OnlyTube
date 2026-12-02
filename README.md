@@ -16,12 +16,32 @@ See [GitHub Releases](https://github.com/gatofile/OnlyTube/releases) for the APK
 
 | Component | Technology |
 | --- | --- |
-| App code | Java |
+| App code | Java 17 |
 | Bundled dependencies | Kotlin standard library |
-| Browser engine | Mozilla GeckoView |
+| Browser engine | Mozilla GeckoView 160 |
 | Content blocker | uBlock Origin 1.76.0 WebExtension |
-| Build system | Gradle and the Android SDK |
+| Build system | Gradle 9.3.1, Android Gradle Plugin 9.1.1, Android SDK 37 |
 | Android package | `app.tubeonly` |
+
+## Build from source
+
+Install JDK 17 or later, Android SDK Platform 37 and Android Build Tools
+36.0.0. Set `ANDROID_HOME` to your SDK directory and run the Gradle wrapper
+from the repository root.
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+On Windows, run `gradlew.bat :app:assembleDebug`. Gradle writes the APK to
+`app/build/outputs/apk/debug/`. See the [app notes](README.txt) for release
+signing and device tests.
+
+## License
+
+The application source is licensed under the [GNU GPL v3](LICENSE).
+See [Third-party notices](THIRD_PARTY_NOTICES.txt) for bundled components and
+their licenses.
 
 ## About
 

@@ -1,0 +1,111 @@
+package app.tubeonly;
+
+import android.app.Instrumentation;
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.util.Base64;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Device integration check: real Gecko video playback and Android lock-screen media controls. */
+public final class SmokeInstrumentation extends Instrumentation {
+    @Override public void onCreate(Bundle arguments) { super.onCreate(arguments); start(); }
+
+    private void check(boolean value, String message) {
+        if (!value) throw new AssertionError(message);
+    }
+
+    private void await(java.util.function.BooleanSupplier condition, String message) {
+        long deadline = SystemClock.elapsedRealtime() + 60_000L;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            AtomicBoolean value = new AtomicBoolean();
+            runOnMainSync(() -> value.set(condition.getAsBoolean()));
+            if (value.get()) return;
+            SystemClock.sleep(200L);
+        }
+        throw new AssertionError(message);
+    }
+
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        try {
+            Intent intent = new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            MainActivity activity = (MainActivity)startActivitySync(intent);
+            TubeApp app = (TubeApp)activity.getApplication();
+            Bitmap launch = getUiAutomation().takeScreenshot();
+            if (launch != null) {
+                int pixel = launch.getPixel(Math.max(1, launch.getWidth()/16), launch.getHeight()/2);
+                check(android.graphics.Color.red(pixel) < 100 && android.graphics.Color.green(pixel) < 100 && android.graphics.Color.blue(pixel) < 100, "Launch canvas must be dark");
+                launch.recycle();
+            }
+            await(() -> app.ready, "Extensions did not become ready: " + app.error);
+            check(app.extensions.size() == 4, "All four extensions must load");
+            byte[] clip;
+            try (java.io.InputStream stream = getContext().getAssets().open("pip-test.webm")) {
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[4096]; int n;
+                while ((n = stream.read(buffer)) != -1) bytes.write(buffer, 0, n);
+                clip = bytes.toByteArray();
+            }
+            String html = "<html style='background:#0f0f0f'><body style='margin:0;background:#0f0f0f'>" +
+                "<video style='width:100%' autoplay loop playsinline controls src='data:video/webm;base64," +
+                Base64.encodeToString(clip, Base64.NO_WRAP) + "'></video><script>" +
+                "navigator.mediaSession.metadata=new MediaMetadata({title:'OnlyTube Test'});" +
+                "navigator.mediaSession.setActionHandler('play',()=>document.querySelector('video').play());" +
+                "navigator.mediaSession.setActionHandler('pause',()=>document.querySelector('video').pause());" +
+                "document.querySelector('video').play();</script></body></html>";
+            String uri = "data:text/html;base64," + Base64.encodeToString(html.getBytes(java.nio.charset.StandardCharsets.UTF_8), Base64.NO_WRAP);
+            runOnMainSync(() -> {
+                app.session.setNavigationDelegate(null);
+                app.session.loadUri(uri);
+            });
+            await(() -> app.playing, "Local video did not play");
+            await(() -> PlaybackService.sessionToken() != null, "Android media session was not created");
+            android.media.session.MediaController controller = new android.media.session.MediaController(activity, PlaybackService.sessionToken());
+            await(() -> controller.getPlaybackState() != null && controller.getPlaybackState().getState() == android.media.session.PlaybackState.STATE_PLAYING,
+                "Android player did not report playing");
+            await(() -> controller.getMetadata() != null && "OnlyTube Test".equals(controller.getMetadata().getString(android.media.MediaMetadata.METADATA_KEY_TITLE)),
+                "Lock-screen metadata did not contain the video title");
+            check(activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 1,
+                "Playback must expose exactly one media notification");
+            android.app.Notification posted = activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications()[0].getNotification();
+            android.media.session.MediaSession.Token postedToken = posted.extras.getParcelable(android.app.Notification.EXTRA_MEDIA_SESSION);
+            check(controller.getSessionToken().equals(postedToken), "The notification must link to the active Android media session");
+            android.app.NotificationChannel channel = activity.getSystemService(android.app.NotificationManager.class).getNotificationChannel("media_playback");
+            check(channel != null && channel.getSound() == null && channel.getImportance() <= android.app.NotificationManager.IMPORTANCE_LOW,
+                "The playback notification must be silent");
+            AtomicBoolean movedBack = new AtomicBoolean();
+            runOnMainSync(() -> movedBack.set(activity.moveTaskToBack(true)));
+            check(movedBack.get(), "The activity could not move to the background");
+            await(() -> activity.getWindow().getDecorView().getWindowVisibility() != android.view.View.VISIBLE,
+                "The activity must be hidden before testing background audio");
+            SystemClock.sleep(3_000L);
+            AtomicBoolean stillPlaying = new AtomicBoolean();
+            runOnMainSync(() -> stillPlaying.set(app.playing && !activity.isInPictureInPictureMode()));
+            check(stillPlaying.get(), "Audio must continue in the background without PiP");
+            controller.getTransportControls().pause();
+            await(() -> !app.playing, "Lock-screen pause did not pause the browser video");
+            await(() -> controller.getPlaybackState().getState() == android.media.session.PlaybackState.STATE_PAUSED,
+                "Android player did not report paused");
+            controller.getTransportControls().play();
+            await(() -> app.playing, "Lock-screen play did not resume the browser video in the background");
+            await(() -> controller.getPlaybackState().getState() == android.media.session.PlaybackState.STATE_PLAYING,
+                "Android player did not report resumed playback");
+            runOnMainSync(() -> activity.startActivity(intent));
+            await(() -> app.playing, "Returning interrupted playback");
+            controller.getTransportControls().stop();
+            await(() -> PlaybackService.sessionToken() == null, "Stopping playback did not release the Android media session");
+            check(activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 0,
+                "Stopping playback must remove the media notification");
+            result.putString("stream", "PASS: dark launch, extensions, silent media notification, video title, background playback, Android player pause/resume, no PiP and notification cleanup.\n");
+            activity.runOnUiThread(() -> new android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed(activity::finishAndRemoveTask, 2_000L));
+            finish(Activity.RESULT_OK, result);
+        } catch (Throwable error) {
+            result.putString("stream", "FAIL: " + android.util.Log.getStackTraceString(error));
+            finish(Activity.RESULT_CANCELED, result);
+        }
+    }
+}

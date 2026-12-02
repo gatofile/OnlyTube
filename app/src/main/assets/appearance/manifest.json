@@ -1,0 +1,11 @@
+{
+  "manifest_version": 2,
+  "name": "OnlyTube appearance",
+  "version": "1.2.0",
+  "browser_specific_settings": {"gecko": {"id": "appearance@tubeonly.app"}},
+  "content_scripts": [{
+    "matches": ["https://*.youtube.com/*", "https://youtube.com/*"],
+    "css": ["dark.css"],
+    "run_at": "document_start"
+  }]
+}

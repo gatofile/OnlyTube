@@ -1,0 +1,20 @@
+OnlyTube application source: GNU GPL version 3.
+
+GeckoView 160.0.20261104181552 (unmodified), Mozilla Public License 2.0.
+Engine source: https://github.com/mozilla-firefox/firefox/tree/FIREFOX_160_0_RELEASE
+Java source artifact: https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/160.0.20261104181552/geckoview-160.0.20261104181552-sources.jar
+
+uBlock Origin 1.76.0, Raymond Hill and contributors, GPL-3.0-only.
+Source: https://github.com/gorhill/uBlock/tree/1.76.0
+
+SponsorBlock 6.1.7, Ajay Ramachandran and contributors, LGPL-3.0-only.
+Source: https://github.com/ajayyy/SponsorBlock/tree/6.1.7
+
+Video Background Play Fix 1.8.1, Mozilla and contributors, MIT.
+Source: https://github.com/mozilla/video-bg-play/tree/v1.8.1
+
+The three third-party extensions are unmodified Mozilla Add-ons packages, extracted into app assets.
+Upstream source archives and exact license texts are supplied alongside the application source.
+All upstream copyright and license notices remain in their original files.
+
+Loading-screen wordmark uses original vector outlines created from Montserrat (weight 250) and Damion, both under the SIL Open Font License 1.1. This is an OnlyFans-style treatment rather than the proprietary OnlyFans logotype. License texts are included under app/src/main/assets/licenses; original fonts are included under upstream/fonts.

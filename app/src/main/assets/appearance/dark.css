@@ -1,0 +1,2 @@
+/* Paint a dark page canvas immediately, before YouTube's styles arrive. */
+html, body { background-color: #0f0f0f !important; color-scheme: dark !important; }

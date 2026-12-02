@@ -1,0 +1,19 @@
+OnlyTube 1.6.1
+
+A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
+
+PiP is disabled. Home or screen lock keeps audio playing. Active playback uses a media foreground service and one silent MediaStyle notification linked to an Android MediaSession, enabling lock-screen and notification-shade controls, title, channel/artist, duration and artwork when provided by YouTube. Media-session notifications are exempt from Android 13's POST_NOTIFICATIONS runtime permission; this app does not request general notification permission. Paused controls remain available for resume until the session ends; stopping playback or dismissing the app from Recents removes the player. Lock-screen appearance follows the device's Android settings.
+
+The launcher icon is cyan blue across both adaptive layers, with only a white play triangle. The dark loading screen shows that logo above an OnlyFans-style OnlyTube vector wordmark in light lettering and blue script. The wordmark uses OFL-licensed font artwork; no fonts are downloaded at runtime. OnlyTube is independent and not affiliated with YouTube, Google or OnlyFans.
+
+Launch and page canvas are dark. Rendering begins once uBlock Origin and dark styling are ready; other extensions start in parallel. Installed extensions are reused, the engine and YouTube connections are warmed, visible/playing sessions receive high retention priority, and unused web-manifest downloads are disabled. Mozilla's normal cache and connection reuse remain enabled. No speed benchmark on a physical phone is claimed.
+
+Sign-in stays in the existing non-private browser profile until app data is cleared, the app is uninstalled, the user signs out, or Google expires the session. Install new signed versions over the existing app to retain this data.
+
+Settings: long-press the launcher icon and choose Settings. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
+
+Checks GitHub for a newer stable release when opened. A prompt asks before opening the APK download in the browser; Android confirms installation. An in-memory five-minute cooldown avoids repeated requests during quick app switching. Checks do not block playback. The release feed becomes active when the public GitHub release is published.
+
+Build: JDK 17+, Android SDK Platform 37.0 and Build Tools 36.0.0. Set ANDROID_HOME, then run ./gradlew :app:assembleDebug. For release, set TUBEONLY_KEYSTORE and TUBEONLY_KEY_PASSWORD (alias tubeonly), then run ./gradlew :app:assembleRelease :app:lintRelease. The private signing key is not included in this source package.
+
+Device integration tests: ./gradlew :app:connectedReleaseAndroidTest (requires a connected device and signing environment). The test checks dark launch, extension startup, local video playback, background audio and absence of PiP, silent media notification, Android media-controller pause/resume and cleanup.

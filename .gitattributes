@@ -1,0 +1,4 @@
+app/src/main/assets/ublock/** linguist-vendored
+app/src/main/assets/background/** linguist-vendored
+app/src/main/assets/sponsorblock/** linguist-vendored
+upstream/** linguist-vendored
