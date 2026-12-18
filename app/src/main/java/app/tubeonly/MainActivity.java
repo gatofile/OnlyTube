@@ -23,6 +23,8 @@ public final class MainActivity extends Activity {
     private LinearLayout optionsPanel;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private UpdateChecker updates;
+    private AlertDialog firstLinkPrompt;
+    private boolean activityResumed;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -298,7 +300,7 @@ public final class MainActivity extends Activity {
         String[] entries = {"Extensions", "About OnlyTube", "Check for updates", "Automatic updates", "Open YouTube links by default"};
         new AlertDialog.Builder(this).setTitle("OnlyTube settings").setItems(entries, (d, which) -> {
             if (which == 0) extensions();
-            if (which == 1) new AlertDialog.Builder(this).setTitle("About OnlyTube 1.7.3")
+            if (which == 1) new AlertDialog.Builder(this).setTitle("About OnlyTube 1.7.4")
                 .setMessage("An independent mobile YouTube browser.\n\nGeckoView · Mozilla Public License 2.0\nuBlock Origin · GPLv3\nSponsorBlock · LGPLv3\nVideo Background Play Fix · MIT\n\nSponsorBlock sends the video's ID to sponsor.ajay.app to retrieve community skip segments.")
                 .setPositiveButton("Close", null).show();
             if (which == 2) updates.check(true);
@@ -307,21 +309,71 @@ public final class MainActivity extends Activity {
         }).show();
     }
 
+    private boolean allYouTubeLinksEnabled() {
+        if (Build.VERSION.SDK_INT < 31) return false;
+        try {
+            android.content.pm.verify.domain.DomainVerificationManager manager =
+                    getSystemService(android.content.pm.verify.domain.DomainVerificationManager.class);
+            if (manager == null) return false;
+            android.content.pm.verify.domain.DomainVerificationUserState state =
+                    manager.getDomainVerificationUserState(getPackageName());
+            if (state == null || !state.isLinkHandlingAllowed()) return false;
+            for (String domain : new String[]{"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"}) {
+                Integer value = state.getHostToStateMap().get(domain);
+                if (value == null || (value != android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_SELECTED
+                        && value != android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_VERIFIED)) return false;
+            }
+            return true;
+        } catch (Exception unavailable) {
+            return false;
+        }
+    }
+
+    private boolean maybeShowFirstLinkPrompt() {
+        if (firstLinkPrompt != null && firstLinkPrompt.isShowing()) return true;
+        SharedPreferences prefs = getSharedPreferences("onlytube", MODE_PRIVATE);
+        if (prefs.getBoolean("linkSetupPromptShown", false)) return false;
+        if (allYouTubeLinksEnabled()) {
+            prefs.edit().putBoolean("linkSetupPromptShown", true).apply();
+            return false;
+        }
+        firstLinkPrompt = new AlertDialog.Builder(this)
+            .setTitle("Open YouTube links in OnlyTube")
+            .setMessage("Watch YouTube links from messages directly in OnlyTube. Tap Enable links, turn on Open supported links, and select all four YouTube domains. If another YouTube app owns the links, turn off its supported links first.")
+            .setPositiveButton("Enable links", (d,w) -> openAndroidLinkSettings())
+            .setNegativeButton("Later", null)
+            .create();
+        firstLinkPrompt.setOnDismissListener(d -> {
+            firstLinkPrompt = null;
+            if (activityResumed && !isFinishing() && !isDestroyed()) updates.resume();
+        });
+        firstLinkPrompt.show();
+        prefs.edit().putBoolean("linkSetupPromptShown", true).apply();
+        return true;
+    }
+
     private void openLinkSettings() {
         new AlertDialog.Builder(this).setTitle("Open YouTube links in OnlyTube")
             .setMessage("Enable Open supported links in Android settings, then select youtube.com, www.youtube.com, m.youtube.com and youtu.be. Android may require you to disable those links for the official YouTube app first.")
-            .setPositiveButton("Open Android settings", (d,w) -> {
-                Uri pkg = Uri.parse("package:" + getPackageName());
-                try {
-                    if (Build.VERSION.SDK_INT >= 31) {
-                        startActivity(new Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, pkg));
-                    } else {
-                        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
-                    }
-                } catch (ActivityNotFoundException e) {
-                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
-                }
-            }).setNegativeButton("Later", null).show();
+            .setPositiveButton("Enable links", (d,w) -> openAndroidLinkSettings())
+            .setNegativeButton("Later", null).show();
+    }
+
+    private void openAndroidLinkSettings() {
+        Uri pkg = Uri.parse("package:" + getPackageName());
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                startActivity(new Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, pkg));
+                return;
+            }
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            // Fall back to the app info screen on devices with custom settings.
+        }
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            Toast.makeText(this, "Open Android Settings, then Apps > OnlyTube > Open by default.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private boolean startShare(String title, String text, String url) {
@@ -450,7 +502,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        updates.resume();
+        activityResumed = true;
+        if (!maybeShowFirstLinkPrompt()) updates.resume();
         startService(new Intent(this, TaskLifecycleService.class));
         app.session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
         app.session.setActive(true);
@@ -458,6 +511,7 @@ public final class MainActivity extends Activity {
         else optionsSession.setFocused(true);
     }
     @Override protected void onPause() {
+        activityResumed = false;
         updates.pause();
         app.session.setFocused(false);
         if (optionsSession != null) optionsSession.setFocused(false);
@@ -468,6 +522,8 @@ public final class MainActivity extends Activity {
         super.onStop();
     }
     @Override protected void onDestroy() {
+        activityResumed = false;
+        if (firstLinkPrompt != null) firstLinkPrompt.dismiss();
         updates.close();
         ui.removeCallbacksAndMessages(null);
         closeExtensionOptions();

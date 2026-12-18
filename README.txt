@@ -1,4 +1,4 @@
-OnlyTube 1.7.3
+OnlyTube 1.7.4
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
@@ -9,6 +9,8 @@ The launcher icon is cyan blue across both adaptive layers, with only a white pl
 Launch and page canvas are dark. Rendering begins once uBlock Origin and dark styling are ready; other extensions start in parallel. Installed extensions are reused, the engine and YouTube connections are warmed, visible/playing sessions receive high retention priority, and unused web-manifest downloads are disabled. Mozilla's normal cache and connection reuse remain enabled. No speed benchmark on a physical phone is claimed.
 
 Sign-in stays in the existing non-private browser profile until app data is cleared, the app is uninstalled, the user signs out, or Google expires the session. Install new signed versions over the existing app to retain this data.
+
+One-time link setup: on the first launch after installing or upgrading to 1.7.4, OnlyTube offers an Enable links button that opens Android's Open by default screen. It won't prompt again after dismissal, and skips the prompt if all four domains are already enabled on Android 12+.
 
 YouTube link integration: enable the supported YouTube domains in Android's Open by default screen via the OnlyTube settings menu. Links are normalized to mobile YouTube and loaded after the browser is initialized; the share target also accepts text containing a YouTube link. No unrelated web domains are registered.
 
