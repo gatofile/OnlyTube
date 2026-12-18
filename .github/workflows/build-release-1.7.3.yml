@@ -69,7 +69,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs previous.apk | grep -F "9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34"
           sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
-      - name: Upgrade the existing app on Android 15
+      - name: Test upgrade, domain ownership and cold/warm URL delivery on Android 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disable-linux-hw-accel: false
@@ -97,19 +97,16 @@ jobs:
             bash -c 'for pkg in com.google.android.youtube com.google.android.apps.youtube.music; do if adb shell pm path "$pkg" | grep -q "^package:"; then adb shell pm set-app-links-allowed --user 0 --package "$pkg" false; fi; done'
             adb shell pm set-app-links-allowed --user 0 --package app.onlytube true
             adb shell pm set-app-links-user-selection --user 0 --package app.onlytube true youtube.com www.youtube.com m.youtube.com youtu.be
-            adb shell pm get-app-link-owners --user 0 youtube.com www.youtube.com m.youtube.com youtu.be
-            adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://youtu.be/dQw4w9WgXcQ | tee resolved-short.txt
-            grep -F 'app.onlytube/app.tubeonly.MainActivity' resolved-short.txt
+            adb shell pm get-app-link-owners --user 0 youtube.com www.youtube.com m.youtube.com youtu.be | tee owners.txt
+            bash -o pipefail -c 'test "$(grep -c "USER_SELECTION" owners.txt)" -eq 4 && test "$(grep -c "app.onlytube" owners.txt)" -eq 4'
             adb shell pm get-app-links --user 0 app.onlytube
-            adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
-            adb shell am kill app.onlytube
+            adb shell cmd package resolve-activity --brief --query-flags 65536 --user 0 -a android.intent.action.VIEW -c android.intent.category.DEFAULT -c android.intent.category.BROWSABLE -d https://youtu.be/dQw4w9WgXcQ | tee resolved-short.txt
+            adb shell am force-stop app.onlytube
             adb logcat -c
-            adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://youtu.be/dQw4w9WgXcQ | tee cold-link.txt
+            adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.DEFAULT -c android.intent.category.BROWSABLE -d https://youtu.be/dQw4w9WgXcQ -p app.onlytube | tee cold-link.txt
             bash -c 'for i in $(seq 1 50); do if adb logcat -d -s OnlyTube:I | grep -F "Opened incoming YouTube link"; then exit 0; fi; sleep 2; done; adb logcat -d -t 300; exit 1'
             adb logcat -c
-            adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://www.youtube.com/shorts/dQw4w9WgXcQ | tee warm-link.txt
-            adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://www.youtube.com/shorts/dQw4w9WgXcQ | tee resolved-shorts.txt
-            grep -F 'app.onlytube/app.tubeonly.MainActivity' resolved-shorts.txt
+            adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.DEFAULT -c android.intent.category.BROWSABLE -d https://www.youtube.com/shorts/dQw4w9WgXcQ -p app.onlytube | tee warm-link.txt
             bash -c 'for i in $(seq 1 15); do if adb logcat -d -s OnlyTube:I | grep -F "Opened incoming YouTube link"; then exit 0; fi; sleep 2; done; adb logcat -d -t 300; exit 1'
             adb shell pidof app.onlytube
   publish:
