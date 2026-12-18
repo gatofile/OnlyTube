@@ -25,7 +25,12 @@ android {
             }
         }
     }
-    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    buildTypes {
+        release {
+            if (System.getenv('TUBEONLY_KEYSTORE')) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
     testBuildType 'release'
     packaging { jniLibs { useLegacyPackaging = true } }
     // WebExtensions require _locales and other files excluded by Android's default asset pattern.

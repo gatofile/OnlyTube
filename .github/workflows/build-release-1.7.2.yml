@@ -40,7 +40,7 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || test "${PIPESTATUS[1]}" = 0
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;35.0.0" "build-tools;36.0.0"
-      - name: Build release APK
+      - name: Build unsigned release APK
         shell: bash
         run: |
           for attempt in 1 2 3; do
