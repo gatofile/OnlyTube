@@ -13,6 +13,10 @@ OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock O
 If you used OnlyTube 1.6.1 or TubeTest, install the current version manually and sign in
 once. It can sit alongside either older app. Starting in 1.7.2, OnlyTube downloads updates inside the app, verifies the APK checksum, package, version and signer, then opens Android’s installer. Open **You → Settings → OnlyTube settings → Check for updates** or long-press the launcher icon and choose **Settings**. Under **Automatic updates**, choose automatic downloads on unmetered networks or the default ask-first behavior. Android still requires your approval to install. Install over 1.7.1 to preserve sign-in.
 
+## Open shared YouTube links
+
+Starting in 1.7.3, OnlyTube handles YouTube watch, Shorts, live, channel, playlist and youtu.be links. Open **You → Settings → OnlyTube settings → Open YouTube links by default**. In Android's settings, enable **Open supported links** and select youtube.com, www.youtube.com, m.youtube.com and youtu.be. If the official YouTube app already owns these domains, turn off its supported links first. Android requires the user's approval because OnlyTube is an independent app and cannot verify YouTube's domains. You can also use Android's share menu to send a YouTube link to OnlyTube.
+
 On Home, tap the YouTube logo or pull down from the top of the feed to refresh.
 
 See [GitHub Releases](https://github.com/gatofile/OnlyTube/releases) for the APK and its SHA-256 checksum.

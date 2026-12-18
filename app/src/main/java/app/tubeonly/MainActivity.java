@@ -275,22 +275,53 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent); }
     private void handleIntent(Intent intent) {
         if (intent == null) return;
-        if ("app.tubeonly.SETTINGS".equals(intent.getAction())) root.post(this::showSettings);
-        if ("app.tubeonly.HOME".equals(intent.getAction()) && app.ready) app.session.loadUri("https://m.youtube.com/");
+        String action = intent.getAction();
+        if ("app.tubeonly.SETTINGS".equals(action)) root.post(this::showSettings);
+        if ("app.tubeonly.HOME".equals(action)) app.openIncomingLink("https://m.youtube.com/");
+        String target = null;
+        if (Intent.ACTION_VIEW.equals(action)) target = YouTubeLink.normalize(intent.getDataString());
+        if (Intent.ACTION_SEND.equals(action)) target = YouTubeLink.fromSharedText(intent.getCharSequenceExtra(Intent.EXTRA_TEXT));
+        if (target != null) {
+            closeExtensionOptions();
+            if (fullscreen) app.session.exitFullScreen();
+            app.openIncomingLink(target);
+        } else if (Intent.ACTION_VIEW.equals(action) || Intent.ACTION_SEND.equals(action)) {
+            Toast.makeText(this, "No supported YouTube link found", Toast.LENGTH_SHORT).show();
+        }
         intent.setAction(Intent.ACTION_MAIN);
+        intent.setData(null);
+        intent.removeExtra(Intent.EXTRA_TEXT);
     }
 
     void showSettings() {
         if (isFinishing() || isDestroyed() || fullscreen || optionsSession != null) return;
-        String[] entries = {"Extensions", "About OnlyTube", "Check for updates", "Automatic updates"};
+        String[] entries = {"Extensions", "About OnlyTube", "Check for updates", "Automatic updates", "Open YouTube links by default"};
         new AlertDialog.Builder(this).setTitle("OnlyTube settings").setItems(entries, (d, which) -> {
             if (which == 0) extensions();
-            if (which == 1) new AlertDialog.Builder(this).setTitle("About OnlyTube 1.7.2")
+            if (which == 1) new AlertDialog.Builder(this).setTitle("About OnlyTube 1.7.3")
                 .setMessage("An independent mobile YouTube browser.\n\nGeckoView · Mozilla Public License 2.0\nuBlock Origin · GPLv3\nSponsorBlock · LGPLv3\nVideo Background Play Fix · MIT\n\nSponsorBlock sends the video's ID to sponsor.ajay.app to retrieve community skip segments.")
                 .setPositiveButton("Close", null).show();
             if (which == 2) updates.check(true);
             if (which == 3) updates.preferences();
+            if (which == 4) openLinkSettings();
         }).show();
+    }
+
+    private void openLinkSettings() {
+        new AlertDialog.Builder(this).setTitle("Open YouTube links in OnlyTube")
+            .setMessage("Enable Open supported links in Android settings, then select youtube.com, www.youtube.com, m.youtube.com and youtu.be. Android may require you to disable those links for the official YouTube app first.")
+            .setPositiveButton("Open Android settings", (d,w) -> {
+                Uri pkg = Uri.parse("package:" + getPackageName());
+                try {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        startActivity(new Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, pkg));
+                    } else {
+                        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
+                    }
+                } catch (ActivityNotFoundException e) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
+                }
+            }).setNegativeButton("Later", null).show();
     }
 
     private boolean startShare(String title, String text, String url) {

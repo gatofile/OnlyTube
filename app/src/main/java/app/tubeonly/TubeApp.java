@@ -20,6 +20,7 @@ public final class TubeApp extends Application {
     org.mozilla.geckoview.MediaSession media;
     private PlaybackController playback;
     boolean playing, ready, loading, pagePainted, closing, navigationStarted;
+    private String pendingIncomingLink;
     String title = "YouTube", artist = "", error;
     double position, duration, playbackRate = 1;
     long positionUpdatedAt = SystemClock.elapsedRealtime(), mediaFeatures, artworkGeneration;
@@ -170,13 +171,32 @@ public final class TubeApp extends Application {
         }));
     }
 
+    void openIncomingLink(String target) {
+        if (closing || target == null) return;
+        if (!navigationStarted) {
+            pendingIncomingLink = target;
+            return;
+        }
+        loadIncomingLink(target);
+    }
+
+    private void loadIncomingLink(String target) {
+        session.loadUri(target);
+        // Never log the URL or its identifying query parameters.
+        Log.i("OnlyTube", "Opened incoming YouTube link");
+    }
+
     private void startPageWhenProtected() {
         // Start networking and rendering as soon as blocking and dark canvas support are ready.
         // SponsorBlock and background support can finish starting in parallel with the page.
         if (!navigationStarted && error == null && extensions.containsKey("ublock") && extensions.containsKey("appearance")) {
             navigationStarted = true;
             runtime.getWebExtensionController().setTabActive(session, true);
-            session.loadUri("https://m.youtube.com/");
+            if (pendingIncomingLink != null) {
+                String target = pendingIncomingLink;
+                pendingIncomingLink = null;
+                loadIncomingLink(target);
+            } else session.loadUri("https://m.youtube.com/");
         }
     }
 
