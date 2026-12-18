@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       TAG: v1.7.2
       EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
@@ -41,7 +41,15 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || test "${PIPESTATUS[1]}" = 0
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;35.0.0" "build-tools;36.0.0"
       - name: Build release APK
-        run: ./gradlew --no-daemon :app:assembleRelease
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon --refresh-dependencies :app:assembleRelease; then
+              exit 0
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 15; fi
+          done
+          exit 1
       - name: Validate, align and sign APK
         shell: bash
         env:
@@ -72,7 +80,7 @@ jobs:
             update.json
   upgrade:
     needs: release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@v4
@@ -104,7 +112,7 @@ jobs:
   publish:
     needs: upgrade
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
