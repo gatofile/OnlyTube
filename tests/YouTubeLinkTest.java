@@ -15,7 +15,7 @@ public final class YouTubeLinkTest {
         expect("https://youtube.com/playlist?list=PLabc%2Fdef#x", "https://m.youtube.com/playlist?list=PLabc%2Fdef#x");
         expect("https://www.youtube.com/@channel", "https://m.youtube.com/@channel");
         expect("https://YOUTUBE.COM", "https://m.youtube.com/");
-        expect("https://youtu.be/not-a-video", null);
+        expect("https://youtu.be/too-short", null);
         expect("https://youtube.com.evil.example/watch?v=x", null);
         expect("https://youtube.com@evil.example/watch?v=x", null);
         expect("https://evil.example@youtube.com/watch?v=x", null);

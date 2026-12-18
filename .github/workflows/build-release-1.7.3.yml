@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-      - name: Check release version and update handling
+      - name: Check release version, link routing, and update handling
         run: |
           grep -Fq "versionName '${TAG#v}'" app/build.gradle
           javac -d "$RUNNER_TEMP" app/src/main/java/app/tubeonly/UpdateInfo.java app/src/main/java/app/tubeonly/UpdateDownload.java app/src/main/java/app/tubeonly/YouTubeLink.java tests/UpdateInfoTest.java tests/UpdateDownloadTest.java tests/YouTubeLinkTest.java
