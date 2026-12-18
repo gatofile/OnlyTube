@@ -17,60 +17,36 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     env:
       TAG: v1.7.3
       EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
       ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
-      - name: Check release version, link routing, and update handling
+          fetch-depth: 0
+      - name: Confirm APK source has not changed
         run: |
-          grep -Fq "versionName '${TAG#v}'" app/build.gradle
-          javac -d "$RUNNER_TEMP" app/src/main/java/app/tubeonly/UpdateInfo.java app/src/main/java/app/tubeonly/UpdateDownload.java app/src/main/java/app/tubeonly/YouTubeLink.java tests/UpdateInfoTest.java tests/UpdateDownloadTest.java tests/YouTubeLinkTest.java
-          java -cp "$RUNNER_TEMP" app.tubeonly.UpdateInfoTest
-          java -cp "$RUNNER_TEMP" app.tubeonly.UpdateDownloadTest
-          java -cp "$RUNNER_TEMP" app.tubeonly.YouTubeLinkTest
-      - name: Install Android SDK components
-        run: |
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || test "${PIPESTATUS[1]}" = 0
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;35.0.0" "build-tools;36.0.0"
-      - name: Build unsigned release APK
+          git diff --exit-code 8e025586e38fe37abe91f2c354d82f7e267747b5 "$GITHUB_SHA" -- . ':!.github/workflows/build-release-1.7.3.yml'
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-release
+          run-id: 50195089536
+          github-token: ${{ github.token }}
+      - name: Reverify the successful signed build
         shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            if ./gradlew --no-daemon --refresh-dependencies :app:assembleRelease; then
-              exit 0
-            fi
-            if [[ "$attempt" != 3 ]]; then sleep 15; fi
-          done
-          exit 1
-      - name: Validate, align and sign APK
-        shell: bash
-        env:
-          KEYSTORE_B64: ${{ secrets.ONLYTUBE_RELEASE_KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ONLYTUBE_RELEASE_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          umask 077
-          trap 'rm -f release.p12 aligned.apk' EXIT
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
-          unsigned="app/build/outputs/apk/release/app-release-unsigned.apk"
-          test -f "$unsigned"
-          python3 scripts/update-metadata.py "$TAG" "$unsigned" --aapt2 "$sdk_tools/aapt2" --check-only
-          test -n "$KEYSTORE_B64" && test -n "$KEYSTORE_PASSWORD"
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > release.p12
-          "$sdk_tools/zipalign" -f -P 16 4 "$unsigned" aligned.apk
-          "$sdk_tools/apksigner" sign --ks release.p12 --ks-key-alias tubeonly --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false --out OnlyTube-1.7.3.apk aligned.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
           cert=$("$sdk_tools/apksigner" verify --print-certs OnlyTube-1.7.3.apk | awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}')
           test "$cert" = "$EXPECTED_CERT"
-          python3 scripts/update-metadata.py "$TAG" OnlyTube-1.7.3.apk --aapt2 "$sdk_tools/aapt2" > update.json
+          python3 scripts/update-metadata.py "$TAG" OnlyTube-1.7.3.apk --aapt2 "$sdk_tools/aapt2" > verified.json
+          cmp update.json verified.json
+          echo "$(jq -r .sha256 update.json)  OnlyTube-1.7.3.apk" | sha256sum -c -
       - uses: actions/upload-artifact@v4
         with:
           name: signed-release
@@ -118,16 +94,22 @@ jobs:
             adb shell dumpsys package app.onlytube | grep -F 'versionName=1.7.3'
             adb shell am start -W -n app.onlytube/app.tubeonly.MainActivity
             adb shell pidof app.onlytube
+            bash -c 'for pkg in com.google.android.youtube com.google.android.apps.youtube.music; do if adb shell pm path "$pkg" | grep -q "^package:"; then adb shell pm set-app-links-allowed --user 0 --package "$pkg" false; fi; done'
+            adb shell pm set-app-links-allowed --user 0 --package app.onlytube true
             adb shell pm set-app-links-user-selection --user 0 --package app.onlytube true youtube.com www.youtube.com m.youtube.com youtu.be
+            adb shell pm get-app-link-owners --user 0 youtube.com www.youtube.com m.youtube.com youtu.be
+            adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://youtu.be/dQw4w9WgXcQ | tee resolved-short.txt
+            grep -F 'app.onlytube/app.tubeonly.MainActivity' resolved-short.txt
             adb shell pm get-app-links --user 0 app.onlytube
-            adb shell am force-stop app.onlytube
+            adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
+            adb shell am kill app.onlytube
             adb logcat -c
             adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://youtu.be/dQw4w9WgXcQ | tee cold-link.txt
-            adb shell cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://youtu.be/dQw4w9WgXcQ | grep -F 'app.onlytube/app.tubeonly.MainActivity'
             bash -c 'for i in $(seq 1 50); do if adb logcat -d -s OnlyTube:I | grep -F "Opened incoming YouTube link"; then exit 0; fi; sleep 2; done; adb logcat -d -t 300; exit 1'
             adb logcat -c
             adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://www.youtube.com/shorts/dQw4w9WgXcQ | tee warm-link.txt
-            adb shell cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://www.youtube.com/shorts/dQw4w9WgXcQ | grep -F 'app.onlytube/app.tubeonly.MainActivity'
+            adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://www.youtube.com/shorts/dQw4w9WgXcQ | tee resolved-shorts.txt
+            grep -F 'app.onlytube/app.tubeonly.MainActivity' resolved-shorts.txt
             bash -c 'for i in $(seq 1 15); do if adb logcat -d -s OnlyTube:I | grep -F "Opened incoming YouTube link"; then exit 0; fi; sleep 2; done; adb logcat -d -t 300; exit 1'
             adb shell pidof app.onlytube
   publish:
