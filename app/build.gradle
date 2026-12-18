@@ -11,8 +11,8 @@ android {
         applicationId 'app.onlytube'
         minSdk 26
         targetSdk 35
-        versionCode 11
-        versionName '1.7.1'
+        versionCode 12
+        versionName '1.7.2'
         testInstrumentationRunner 'app.tubeonly.SmokeInstrumentation'
     }
     signingConfigs {
@@ -33,6 +33,7 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
+    implementation 'androidx.core:core:1.15.0'
     implementation 'org.mozilla.geckoview:geckoview:160.0.20261104181552'
     implementation 'androidx.annotation:annotation-experimental:1.6.0'
 }

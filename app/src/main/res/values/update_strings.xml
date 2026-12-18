@@ -1,0 +1,18 @@
+<resources>
+    <string name="update_version_label">OnlyTube %1$s</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_body">Your YouTube sign-in will stay in place after the update.</string>
+    <string name="update_download_action">Download update</string>
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_progress_description">Update download progress</string>
+    <string name="update_starting">Starting download…</string>
+    <string name="update_verifying">Verifying the download…</string>
+    <string name="update_downloaded_amount">%1$d MB downloaded</string>
+    <string name="update_ready_title">Ready to install</string>
+    <string name="update_ready_body">The download is verified. Android will ask you to confirm installation.</string>
+    <string name="update_install_action">Install update</string>
+    <string name="update_later_action">Later</string>
+    <string name="update_failed_title">Couldn’t download the update</string>
+    <string name="update_failed_body">Check your connection and free space, then try again.</string>
+    <string name="update_retry_action">Retry download</string>
+</resources>

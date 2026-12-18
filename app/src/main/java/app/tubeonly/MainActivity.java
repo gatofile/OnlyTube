@@ -275,19 +275,21 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent); }
     private void handleIntent(Intent intent) {
         if (intent == null) return;
+        if ("app.tubeonly.SETTINGS".equals(intent.getAction())) root.post(this::showSettings);
         if ("app.tubeonly.HOME".equals(intent.getAction()) && app.ready) app.session.loadUri("https://m.youtube.com/");
         intent.setAction(Intent.ACTION_MAIN);
     }
 
     void showSettings() {
         if (isFinishing() || isDestroyed() || fullscreen || optionsSession != null) return;
-        String[] entries = {"Extensions", "About OnlyTube", "Check for updates"};
+        String[] entries = {"Extensions", "About OnlyTube", "Check for updates", "Automatic updates"};
         new AlertDialog.Builder(this).setTitle("OnlyTube settings").setItems(entries, (d, which) -> {
             if (which == 0) extensions();
-            if (which == 1) new AlertDialog.Builder(this).setTitle("About OnlyTube")
+            if (which == 1) new AlertDialog.Builder(this).setTitle("About OnlyTube 1.7.2")
                 .setMessage("An independent mobile YouTube browser.\n\nGeckoView · Mozilla Public License 2.0\nuBlock Origin · GPLv3\nSponsorBlock · LGPLv3\nVideo Background Play Fix · MIT\n\nSponsorBlock sends the video's ID to sponsor.ajay.app to retrieve community skip segments.")
                 .setPositiveButton("Close", null).show();
             if (which == 2) updates.check(true);
+            if (which == 3) updates.preferences();
         }).show();
     }
 
