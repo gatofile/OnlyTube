@@ -11,12 +11,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Device integration check: real Gecko video playback and Android lock-screen media controls. */
 public final class SmokeInstrumentation extends Instrumentation {
-    private boolean menus;
+    private static int opened() { return EventLog.recent(5000).split("Picture-in-picture: opened", -1).length; }
+    private boolean menus, lab;
     private volatile String pageTitle = "";
 
     /** With "-e menus true" it goes through the menus instead of playing a video. */
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
+        lab = arguments != null && "true".equals(arguments.getString("lab"));
         menus = arguments != null && "true".equals(arguments.getString("menus"));
         start();
     }
@@ -180,6 +182,30 @@ public final class SmokeInstrumentation extends Instrumentation {
                 .put("left", 0).put("top", 0).put("right", 1080).put("bottom", 608);
             runOnMainSync(() -> activity.pictureInPicture.showsVideo(shown));
             SystemClock.sleep(1_000L);
+            if (lab) {
+                long[] waits = {1_000L, 3_000L, 6_000L};
+                long end = SystemClock.elapsedRealtime() + 330_000L;
+                for (int turn = 0; SystemClock.elapsedRealtime() < end; turn++) {
+                    int opened = opened();
+                    long wait = waits[turn % 3];
+                    SystemClock.sleep(wait);
+                    android.util.Log.i("PipLab", "HOME turn " + turn + " wait " + wait);
+                    getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+                    long limit = SystemClock.elapsedRealtime() + 8_000L, at = SystemClock.elapsedRealtime();
+                    while (opened() == opened && SystemClock.elapsedRealtime() < limit) SystemClock.sleep(50L);
+                    long took = SystemClock.elapsedRealtime() - at;
+                    SystemClock.sleep(1_500L);
+                    android.util.Log.i("PipLab", "RESULT wait " + wait + (opened() == opened ? " MISS" : " ok") + " took " + took + " flag " + activity.isInPictureInPictureMode() +
+                        " playing " + app.playing + " focus " + activity.hasWindowFocus() + " page " + pageTitle);
+                    getTargetContext().startActivity(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                    limit = SystemClock.elapsedRealtime() + 10_000L;
+                    while ((activity.isInPictureInPictureMode() || !activity.hasWindowFocus()) && SystemClock.elapsedRealtime() < limit) SystemClock.sleep(50L);
+                    android.util.Log.i("PipLab", "BACK flag " + activity.isInPictureInPictureMode() + " focus " + activity.hasWindowFocus());
+                }
+                result.putString("stream", "PASS: lab\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             check(getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME), "Home did not work");
             await(activity::isInPictureInPictureMode, "Leaving the app did not open picture-in-picture");
             SystemClock.sleep(3_000L);
