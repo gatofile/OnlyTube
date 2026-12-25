@@ -123,6 +123,12 @@ final class MenuChecks {
 
     /** YouTube must use its dark colors: no large light areas, and text that can be read. */
     private void checkDarkPage(String name) {
+        // A slow phone may still be loading the page. It has to be there within this time.
+        long deadline = SystemClock.elapsedRealtime() + 45_000L;
+        while (!looksDark(name, false) && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(2_000L);
+        looksDark(name, true);
+    }
+    private boolean looksDark(String name, boolean must) {
         Bitmap screen = test.getUiAutomation().takeScreenshot();
         check(screen != null, "No picture of " + name);
         Bitmap seen = screen.copy(Bitmap.Config.ARGB_8888, false);
@@ -136,8 +142,10 @@ final class MenuChecks {
                 if (brightness > .35f) readable++;
             }
         Log.i("OnlyTubeTest", name + ": light " + light + ", readable " + readable + " of " + all);
+        if (!must) return light < all * .06f && readable > all * .002f;
         check(light < all * .06f, name + " has light areas on a dark page: " + light + " of " + all);
         check(readable > all * .002f, name + " has no text that can be read: " + readable + " of " + all);
+        return true;
     }
 
     private Set<Integer> webPages() {
