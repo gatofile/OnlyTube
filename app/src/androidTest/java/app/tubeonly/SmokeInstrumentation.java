@@ -12,11 +12,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Device integration check: real Gecko video playback and Android lock-screen media controls. */
 public final class SmokeInstrumentation extends Instrumentation {
     private boolean menus;
+    private String lab;
 
     /** With "-e menus true" it goes through the menus instead of playing a video. */
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
         menus = arguments != null && "true".equals(arguments.getString("menus"));
+        lab = arguments == null ? null : arguments.getString("lab");
         start();
     }
 
@@ -91,6 +93,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
             watchForFreezes();
+            if (lab != null) { PipLab.run(this, activity, "texture".equals(lab)); finish(Activity.RESULT_OK, result); return; }
             if (menus) {
                 new MenuChecks(this, activity).run();
                 result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");
