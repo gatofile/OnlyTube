@@ -100,11 +100,16 @@ jobs:
   upgrade:
     needs: release
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [playback, menus]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          pattern: "{signed-release,device-test}"
           merge-multiple: true
       - name: Fetch and verify the previous signed APK
         run: |
@@ -112,7 +117,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs previous.apk | grep -F "$EXPECTED_CERT"
           sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
-      - name: Test upgrade, playback, menus, first-run popup and links on Android 15
+      - name: Test the upgrade on Android 15 (${{ matrix.part }})
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disable-linux-hw-accel: false
@@ -123,11 +128,11 @@ jobs:
           disk-size: 8192M
           ram-size: 3072M
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
-          script: bash tests/device.sh previous.apk 1.7.4 "$APK" "$VERSION" device-test.apk
+          script: bash tests/device.sh ${{ matrix.part }} previous.apk 1.7.4 "$APK" "$VERSION" device-test.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: device-results
+          name: device-results-${{ matrix.part }}
           retention-days: 7
           path: device-results
       - name: Print small pictures of the menus

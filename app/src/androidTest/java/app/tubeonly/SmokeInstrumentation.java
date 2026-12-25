@@ -32,7 +32,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             if (value.get()) return;
             SystemClock.sleep(200L);
         }
-        throw new AssertionError(message);
+        throw new AssertionError(message + "\n" + EventLog.recent(40));
     }
 
     @Override public void onStart() {
@@ -55,6 +55,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             }
             await(() -> app.ready, "Extensions did not become ready: " + app.error);
             check(app.extensions.size() == 4, "All four extensions must load");
+            // YouTube's own page must not arrive after the test page and replace it.
+            await(() -> app.navigationStarted && app.pagePainted, "YouTube did not open before the video test");
             byte[] clip;
             try (java.io.InputStream stream = getContext().getAssets().open("pip-test.webm")) {
                 java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
