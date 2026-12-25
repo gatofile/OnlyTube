@@ -59,8 +59,6 @@
         }
         else if (message?.type === 'volume' && Number.isFinite(message.level)) { level = Math.min(1, Math.max(0, message.level)); fade(); return; }
         else if (message?.type === 'pip') { showSmall(message.enabled === true); return; }
-        // The page plays a video that the app does not hear of.
-        else if (message?.type === 'unheard') { page.beHeard?.(message.asked); return; }
         // The app is about to pause the video, and means it.
         else if (message?.type === 'rest') { page.restUntil = Date.now() + 2000; return; }
         else if (message?.type === 'update') root?.toggleAttribute('data-onlytube-update', message.available === true);

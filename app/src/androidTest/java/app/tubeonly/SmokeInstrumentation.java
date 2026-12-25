@@ -13,12 +13,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class SmokeInstrumentation extends Instrumentation {
     private boolean menus;
     private volatile String pageTitle = "";
-    private String lab;
 
     /** With "-e menus true" it goes through the menus instead of playing a video. */
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
-        lab = arguments == null ? null : arguments.getString("lab");
         menus = arguments != null && "true".equals(arguments.getString("menus"));
         start();
     }
@@ -108,7 +106,6 @@ public final class SmokeInstrumentation extends Instrumentation {
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
             watchForFreezes();
-            if (lab != null) { StartLab.run(this, app, lab); finish(Activity.RESULT_OK, result); return; }
             if (menus) {
                 new MenuChecks(this, activity).run();
                 result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");
@@ -138,29 +135,30 @@ public final class SmokeInstrumentation extends Instrumentation {
                 clip = bytes.toByteArray();
             }
             String html = "<html style='background:#0f0f0f'><body style='margin:0;background:#0f0f0f'>" +
-                "<video style='width:100%' autoplay loop playsinline controls src='data:video/webm;base64," +
-                Base64.encodeToString(clip, Base64.NO_WRAP) + "'></video><script>" +
+                "<video style='width:100%' autoplay loop playsinline controls></video><script>" +
+                // The page hands the video over in parts, as YouTube does. With a plain address the engine takes a video that
+                // is started before its length is known for a mere sound effect, and never says that it plays.
+                "const media=new MediaSource();media.addEventListener('sourceopen',()=>{" +
+                "const part=media.addSourceBuffer('video/webm; codecs=\"vp8,opus\"');" +
+                "part.addEventListener('updateend',()=>media.endOfStream(),{once:true});" +
+                "part.appendBuffer(Uint8Array.from(atob('" + Base64.encodeToString(clip, Base64.NO_WRAP) + "'),c=>c.charCodeAt(0)))},{once:true});" +
+                "document.querySelector('video').src=URL.createObjectURL(media);" +
                 "navigator.mediaSession.metadata=new MediaMetadata({title:'OnlyTube Test'});" +
                 "navigator.mediaSession.setActionHandler('play',()=>document.querySelector('video').play());" +
                 "navigator.mediaSession.setActionHandler('pause',()=>document.querySelector('video').pause());" +
                 "let drawn=0;(function draw(){drawn++;requestAnimationFrame(draw)})();" +
                 // What the page notices, in its title, where the test can read it.
-                "setInterval(()=>{const v=document.querySelector('video');document.title=" +
-                "[document.visibilityState,document.hasFocus(),drawn,v.getVideoPlaybackQuality().totalVideoFrames,v.paused].join(' ')},500);" +
+                // The browser counts the frames from zero again when the video starts over.
+                "let frames=0,counted=0;setInterval(()=>{const v=document.querySelector('video'),now=v.getVideoPlaybackQuality().totalVideoFrames;" +
+                "frames+=now<counted?now:now-counted;counted=now;document.title=" +
+                "[document.visibilityState,document.hasFocus(),drawn,frames,v.paused].join(' ')},500);" +
                 "document.querySelector('video').play();</script></body></html>";
             String uri = "data:text/html;base64," + Base64.encodeToString(html.getBytes(java.nio.charset.StandardCharsets.UTF_8), Base64.NO_WRAP);
             runOnMainSync(() -> {
                 app.session.setNavigationDelegate(null);
                 readTitles(app.session);
             });
-            // The engine sometimes misses that a video starts. On YouTube the app's page script then starts it again,
-            // but that script is not on this page, so the page is loaded again.
-            for (int load = 1; load <= 4 && !app.playing; load++) {
-                android.util.Log.i("OnlyTubeTest", "Local video, load " + load);
-                runOnMainSync(() -> app.session.loadUri(uri));
-                long limit = android.os.SystemClock.elapsedRealtime() + 12_000L;
-                while (!app.playing && android.os.SystemClock.elapsedRealtime() < limit) android.os.SystemClock.sleep(100L);
-            }
+            runOnMainSync(() -> app.session.loadUri(uri));
             await(() -> app.playing, "Local video did not play");
             await(() -> PlaybackService.sessionToken() != null, "Android media session was not created");
             android.media.session.MediaController controller = new android.media.session.MediaController(activity, PlaybackService.sessionToken());

@@ -95,7 +95,6 @@
             state = { width: video.videoWidth, height: video.videoHeight };
             for (const side of ['left', 'top', 'right', 'bottom']) state[side] = Math.round(box[side] * scale);
         }
-        if (state) state.silent = video.muted || video.volume === 0 || video.readyState < 3;
         const now = JSON.stringify(state);
         if (now !== told && page.tell({ video: state })) told = now;
     }
@@ -148,16 +147,6 @@
         watching = setInterval(checkPicture, 1000);
         goOn();
     }
-    /**
-     * The browser sometimes misses that a video starts: then it plays, but the app has no player, no notification and
-     * nothing that keeps it alive in the background. Starting it once more, too short to notice, makes the browser look again.
-     */
-    page.beHeard = asked => {
-        const video = playingVideo();
-        if (!video || video.muted || video.volume === 0 || video.readyState < 3 || Date.now() < page.restUntil) return;
-        video.pause();
-        setTimeout(() => { if (video.isConnected && video.paused) video.play().catch(() => {}); }, [60, 250][asked - 1] || 1000);
-    };
     page.pip = on => {
         const changes = on !== alone;
         alone = on;
