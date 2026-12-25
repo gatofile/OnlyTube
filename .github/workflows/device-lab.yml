@@ -1,5 +1,5 @@
 # Runs the test of the release many times; removed again before the release.
-name: Open picture-in-picture again and again on six devices
+name: With the autoplay fix, the playback test again and again on six devices
 on:
   push:
     branches: [claude/clever-hawking-iowt93]
@@ -37,29 +37,20 @@ jobs:
           adb logcat -G 32M; adb logcat -c; adb install a.apk && adb install t.apk
           adb shell settings put global hide_error_dialogs 1
           adb shell am start -W -n app.onlytube/app.tubeonly.MainActivity; sleep 12; adb shell am force-stop app.onlytube
-          mkdir -p out
-          adb logcat -b events -c
-          timeout 900 adb shell am instrument -w -e lab true app.onlytube.test/app.tubeonly.SmokeInstrumentation
-          adb logcat -b main,system,events -d -v time > lab.txt
-          echo "== RESULTS"; grep -a "PipLab.*RESULT" lab.txt
-          python3 - <<'PY'
-          import re
-          lines = open("lab.txt", errors="replace").read().split("\n")
-          keep = re.compile(r"PipLab|[Pp]ip|[Pp]icture|wm_|WindowManager|ActivityTaskManager|ShellTransitions|WindowManagerShell|Transition|Recents|Launcher|OnlyTube|Player|MediaSession")
-          home = [i for i, l in enumerate(lines) if "PipLab" in l and "HOME turn" in l] + [len(lines)]
-          shown = {"MISS": 0, "ok": 0}
-          for a, b in zip(home, home[1:]):
-              part = lines[max(0, a - 0):b]
-              result = next((l for l in part if "RESULT" in l), "")
-              kind = "MISS" if " MISS" in result else "ok"
-              if not result or shown[kind] >= (4 if kind == "MISS" else 1): continue
-              shown[kind] += 1
-              # From the return before it to the result.
-              start = max(i for i in range(a + 1) if i == 0 or "PipLab" in lines[i] and "RESULT" in lines[i] or i == a - 1500)
-              stop = next(i for i in range(a, b) if "RESULT" in lines[i])
-              print("== CASE", kind)
-              print("\n".join(l[:300] for l in lines[start:stop + 1] if keep.search(l))[:24000])
-          PY
+          echo "== CONTROL: as before, where the video has to wait for an answer"
+          timeout 400 adb shell am instrument -w -e control true app.onlytube.test/app.tubeonly.SmokeInstrumentation | grep -E "PASS:|FAIL:"
+          adb shell am force-stop app.onlytube; echo "== NOW"
+          mkdir -p out; good=0; bad=0; end=$((SECONDS + 420))
+          while [ $SECONDS -lt $end ]; do
+              timeout 400 adb shell am instrument -w app.onlytube.test/app.tubeonly.SmokeInstrumentation > said.txt
+              if grep -q PASS: said.txt && ! grep -q FAIL: said.txt; then good=$((good + 1)); else bad=$((bad + 1)); cat said.txt; adb exec-out screencap -p > out/failed-$bad.png; fi
+              adb shell am force-stop app.onlytube; sleep 1
+          done
+          adb logcat -d -v time > lab.txt
+          adb pull /sdcard/Android/data/app.onlytube/files/menus out/ >/dev/null
+          echo "== TESTS good $good bad $bad"
+          grep -aE "OnlyTubeTest|OnlyTube *\(|ANR in|Process: app.onlytube" lab.txt | cut -c1-220 | tail -150
+          [ $good -gt 0 ] && [ $bad = 0 ]
           SH
       - uses: reactivecircus/android-emulator-runner@v2
         with:

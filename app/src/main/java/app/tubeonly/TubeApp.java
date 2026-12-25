@@ -121,6 +121,12 @@ public final class TubeApp extends Application {
             .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_DARK)
             .webManifest(false).remoteDebuggingEnabled(false).consoleOutput(false).build());
         // The color scheme above does not always reach the pages, and YouTube then draws black text for a white page.
+        // Videos may always start. Otherwise the engine asks the app for every page, and a video that starts before
+        // the answer is there, as on a slow first start, stays paused.
+        GeckoPreferenceController.setGeckoPref("media.autoplay.default", 0, GeckoPreferenceController.PREF_BRANCH_USER)
+            .accept(done -> {}, error -> EventLog.w("OnlyTube", "Videos could not be allowed to start", error));
+        GeckoPreferenceController.setGeckoPref("media.geckoview.autoplay.request", false, GeckoPreferenceController.PREF_BRANCH_USER)
+            .accept(done -> {}, error -> EventLog.w("OnlyTube", "Videos could not be allowed to start", error));
         GeckoPreferenceController.setGeckoPref("layout.css.prefers-color-scheme.content-override", 0, GeckoPreferenceController.PREF_BRANCH_USER)
             .accept(done -> {}, error -> EventLog.w("OnlyTube", "Cannot ask YouTube for its dark colors", error));
         runtime.warmUp();
