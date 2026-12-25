@@ -10,11 +10,11 @@ env:
 jobs:
   lab:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        backend: [one, two, three, four, five]
+        backend: [data-1, data-2, youtube-1, youtube-2, youtube-3, youtube-4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,6 +23,15 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" >/dev/null
+          python3 - <<'PY'
+          import base64, json
+          clip = base64.b64encode(open("app/src/androidTest/assets/pip-test.webm", "rb").read()).decode()
+          folder = "app/src/main/assets/appearance/"
+          open(folder + "lab.js", "w").write("const CLIP='data:video/webm;base64," + clip + "';\n" + open("tests/lab-youtube.js").read())
+          manifest = json.load(open(folder + "manifest.json"))
+          manifest["content_scripts"].append({"matches": ["https://m.youtube.com/*"], "js": ["lab.js"], "run_at": "document_idle"})
+          json.dump(manifest, open(folder + "manifest.json", "w"))
+          PY
           ./gradlew --no-daemon -q :app:assembleRelease :app:assembleReleaseAndroidTest
           keytool -genkeypair -keystore lab.jks -storepass labonly -alias lab -keyalg RSA -dname CN=lab
           find app/build/outputs/apk -name '*.apk'
@@ -35,11 +44,12 @@ jobs:
           cat > lab.sh <<'SH'
           adb logcat -c; adb install a.apk && adb install t.apk
           adb shell am start -W -n app.onlytube/app.tubeonly.MainActivity; sleep 12; adb shell am force-stop app.onlytube
-          timeout 420 adb shell am instrument -w -e lab $1 app.onlytube.test/app.tubeonly.SmokeInstrumentation
+          timeout 800 adb shell am instrument -w -e lab $1 app.onlytube.test/app.tubeonly.SmokeInstrumentation
           adb logcat -d -v time > lab.txt
           mkdir -p out; adb pull /sdcard/Android/data/app.onlytube/files/menus out/ >/dev/null
           echo "== LAB"; grep -a "StartLab\|FROZEN" lab.txt
-          echo "== SYSTEM"; grep -aiE "requestAudioFocus|cubeb|AudioTrack|autoplay|JavaScript Error|lowmemory|OnlyTube *\(" lab.txt | grep -av "Native manifests" | tail -80
+          echo "== SYSTEM"; grep -aiE "requestAudioFocus|cubeb|AudioTrack|autoplay|JavaScript Error|lowmemory|OnlyTube *\(" lab.txt | grep -av "Native manifests" | tail -60
+          echo "== MODULE"; grep -a "GeckoViewMediaControl\|BrowserRemoteness" lab.txt | grep -av "handlePosition" | cut -c1-200 | tail -400
           SH
       - uses: reactivecircus/android-emulator-runner@v2
         with:

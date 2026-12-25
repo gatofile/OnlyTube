@@ -108,7 +108,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
             watchForFreezes();
-            if (lab != null) { StartLab.run(this, app); finish(Activity.RESULT_OK, result); return; }
+            if (lab != null) { StartLab.run(this, app, lab); finish(Activity.RESULT_OK, result); return; }
             if (menus) {
                 new MenuChecks(this, activity).run();
                 result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");
