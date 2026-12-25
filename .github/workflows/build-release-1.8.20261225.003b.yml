@@ -1,4 +1,4 @@
-# Fifth build, which waits for a go-ahead: the app hears of every video, also when the browser did not tell it.
+# Sixth build, which waits for a go-ahead: the playback test uses a video that loads as on YouTube.
 name: Build and publish OnlyTube 1.8.20261225.003b
 
 on:
