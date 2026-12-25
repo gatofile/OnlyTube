@@ -126,7 +126,8 @@ jobs:
           target: google_apis
           profile: pixel_7
           disk-size: 8192M
-          ram-size: 3072M
+          ram-size: 6144M
+          cores: 4
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           script: bash tests/device.sh ${{ matrix.part }} previous.apk 1.7.4 "$APK" "$VERSION" device-test.apk
       - uses: actions/upload-artifact@v4

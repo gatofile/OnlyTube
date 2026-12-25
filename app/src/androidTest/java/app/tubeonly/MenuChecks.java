@@ -180,18 +180,19 @@ final class MenuChecks {
         button(this::opened, AlertDialog.BUTTON_POSITIVE);
         await(() -> open(main()), "What's new did not go back");
         press(this::main, "onlytube-more");
+        // Starting the app after an update cleans too, so only a later time counts.
+        android.content.SharedPreferences storage = activity.getSharedPreferences("storage-maintenance", 0);
+        long before = storage.getLong("cache-cleaned", 0);
         press(this::more, "onlytube-storage");
         shot("storage");
-        long cleaned = SystemClock.elapsedRealtime();
-        await(() -> activity.getSharedPreferences("storage-maintenance", 0).getLong("cache-cleaned", 0) > 0 ||
-            SystemClock.elapsedRealtime() - cleaned > 30_000L, "Free up space did not finish");
-        check(activity.getSharedPreferences("storage-maintenance", 0).getLong("cache-cleaned", 0) > 0, "Free up space failed");
+        await(() -> storage.getLong("cache-cleaned", 0) > before, "Free up space did not finish");
     }
 
     private void looks() {
         openMain();
         press(this::main, "onlytube-more");
         setSwitch("onlytube-black", true);
+        shot("more-black");
         check(Theme.black() && Theme.page == 0xff000000, "The theme did not turn black");
         press(this::more, "onlytube-accent");
         await(() -> open(opened()) && opened().getListView() != null, "The colors did not open");

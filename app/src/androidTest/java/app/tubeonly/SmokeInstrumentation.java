@@ -35,12 +35,35 @@ public final class SmokeInstrumentation extends Instrumentation {
         throw new AssertionError(message + "\n" + EventLog.recent(40));
     }
 
+    /** Writes down where the app is stuck: a frozen app cannot say it itself, and Android ends the test. */
+    private static void watchForFreezes() {
+        android.os.Looper main = android.os.Looper.getMainLooper();
+        android.os.Handler handler = new android.os.Handler(main);
+        Thread watch = new Thread(() -> {
+            while (true) {
+                java.util.concurrent.CountDownLatch answered = new java.util.concurrent.CountDownLatch(1);
+                handler.post(answered::countDown);
+                try {
+                    if (!answered.await(15, java.util.concurrent.TimeUnit.SECONDS)) {
+                        StringBuilder where = new StringBuilder("FROZEN for 15 seconds at");
+                        for (StackTraceElement line : main.getThread().getStackTrace()) where.append("\n  ").append(line);
+                        android.util.Log.e("OnlyTubeTest", where.toString());
+                    }
+                    Thread.sleep(2_000L);
+                } catch (InterruptedException stopped) { return; }
+            }
+        }, "onlytube-test-watch");
+        watch.setDaemon(true);
+        watch.start();
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
             Intent intent = new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
+            watchForFreezes();
             if (menus) {
                 new MenuChecks(this, activity).run();
                 result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");
