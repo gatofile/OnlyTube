@@ -1,4 +1,4 @@
-OnlyTube 1.7.4
+OnlyTube 1.8.20261225.001b (beta)
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
@@ -18,8 +18,12 @@ Refresh Home by tapping the YouTube logo or pulling down from the top of the fee
 
 Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
 
-Checks GitHub for a newer stable release when opened. Downloads stay inside OnlyTube, with progress and SHA-256, package, version and signature verification. Automatic downloads on unmetered networks are optional; Android always confirms installation. An in-memory five-minute cooldown avoids repeated requests during quick app switching. Checks do not block playback. The release feed becomes active when the public GitHub release is published.
+OnlyTube settings also has the sleep timer, black theme, accent color, menu animations, languages, reload player, free up space, beta updates, What's new, report a problem and restore defaults. Translations are in app/src/main/assets/languages, with the English text as the key.
+
+Checks GitHub for a newer release when opened, unless automatic checks are off. Pre-releases are offered only with Beta updates on. Downloads stay inside OnlyTube, with progress and SHA-256, package, version and signature verification. Automatic downloads on unmetered networks are optional; Android always confirms installation. An in-memory five-minute cooldown avoids repeated requests during quick app switching. Checks do not block playback. The release feed becomes active when the public GitHub release is published.
 
 Build: JDK 17+, Android SDK Platform 37.2 and Build Tools 36.0.0. Set ANDROID_HOME, then run ./gradlew :app:assembleDebug. For release, set TUBEONLY_KEYSTORE and TUBEONLY_KEY_PASSWORD (alias tubeonly), then run ./gradlew :app:assembleRelease :app:lintRelease. The private signing key is not included in this source package.
+
+Tests without a device: node tests/languages.cjs, node tests/page-scripts.cjs (requires Playwright), and the Java tests in tests/, which need only a JDK.
 
 Device integration tests: ./gradlew :app:connectedReleaseAndroidTest (requires a connected device and signing environment). The test checks dark launch, extension startup, local video playback, background audio and absence of PiP, silent media notification, Android media-controller pause/resume and cleanup.

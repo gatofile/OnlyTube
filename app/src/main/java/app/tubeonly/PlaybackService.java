@@ -30,7 +30,7 @@ public final class PlaybackService extends Service {
         }
         try { app.startForegroundService(new Intent(app, PlaybackService.class)); }
         catch (RuntimeException error) {
-            android.util.Log.w("OnlyTube", "Playback service start restricted", error);
+            EventLog.w("OnlyTube", "Playback service start restricted", error);
             app.holdPlaybackFocus();
         }
     }
@@ -46,11 +46,7 @@ public final class PlaybackService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         app = (TubeApp)getApplication();
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Media playback", NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("Silent playback controls for the lock screen and notification shade");
-        channel.setSound(null, null); channel.enableVibration(false); channel.setShowBadge(false);
-        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        getSystemService(NotificationManager.class).createNotificationChannel(channel);
+        createChannel();
         session = new MediaSession(this, "OnlyTube");
         session.setPlaybackToLocal(new android.media.AudioAttributes.Builder()
             .setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE).build());
@@ -68,6 +64,28 @@ public final class PlaybackService extends Service {
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setActive(true);
         current = this;
+    }
+
+    /** Also gives an existing channel its name in another language. */
+    private void createChannel() {
+        NotificationChannel channel = new NotificationChannel(CHANNEL, Texts.t("Media playback"), NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription(Texts.t("Silent playback controls for the lock screen and notification shade"));
+        channel.setSound(null, null); channel.enableVibration(false); channel.setShowBadge(false);
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        getSystemService(NotificationManager.class).createNotificationChannel(channel);
+    }
+
+    static void languageChanged() {
+        if (current == null) return;
+        current.createChannel();
+        lookChanged();
+    }
+
+    /** The notification is drawn again with the new words or color. */
+    static void lookChanged() {
+        if (current == null) return;
+        current.stateKnown = false;
+        current.update(false);
     }
 
     private void command(String action) {
@@ -141,10 +159,10 @@ public final class PlaybackService extends Service {
             .setSmallIcon(R.drawable.ic_play).setContentTitle(app.title).setContentText(app.artist)
             .setCategory(Notification.CATEGORY_TRANSPORT).setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openApp()).setOnlyAlertOnce(true).setShowWhen(false)
-            .setOngoing(app.playing || waitingForNext).setColor(0xff00aff0)
+            .setOngoing(app.playing || waitingForNext).setColor(Theme.accent)
             .addAction(new Notification.Action.Builder(app.playing ? R.drawable.ic_pause : R.drawable.ic_play,
-                app.playing ? "Pause" : "Play", action(app.playing ? "pause" : "play")).build())
-            .addAction(new Notification.Action.Builder(R.drawable.ic_close, "Stop", action("stop")).build())
+                Texts.t(app.playing ? "Pause" : "Play"), action(app.playing ? "pause" : "play")).build())
+            .addAction(new Notification.Action.Builder(R.drawable.ic_close, Texts.t("Stop"), action("stop")).build())
             .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1));
         if (app.artwork != null) builder.setLargeIcon(app.artwork);
         return builder.build();

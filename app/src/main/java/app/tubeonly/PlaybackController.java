@@ -68,6 +68,9 @@ final class PlaybackController {
         if (!resumeOnFocus) { audio.abandonAudioFocusRequest(focus); focusHeld = false; }
     }
 
+    /** The person, or the sleep timer, wants it to stay paused after a call. */
+    void cancelResume() { resumeOnFocus = false; }
+
     void stop() { resumeOnFocus = false; pause(); }
 
     void dispose() { stop(); app.unregisterReceiver(noisy); }

@@ -11,7 +11,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Device integration check: real Gecko video playback and Android lock-screen media controls. */
 public final class SmokeInstrumentation extends Instrumentation {
-    @Override public void onCreate(Bundle arguments) { super.onCreate(arguments); start(); }
+    private boolean menus;
+
+    /** With "-e menus true" it goes through the menus instead of playing a video. */
+    @Override public void onCreate(Bundle arguments) {
+        super.onCreate(arguments);
+        menus = arguments != null && "true".equals(arguments.getString("menus"));
+        start();
+    }
 
     private void check(boolean value, String message) {
         if (!value) throw new AssertionError(message);
@@ -34,6 +41,12 @@ public final class SmokeInstrumentation extends Instrumentation {
             Intent intent = new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
+            if (menus) {
+                new MenuChecks(this, activity).run();
+                result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             Bitmap launch = getUiAutomation().takeScreenshot();
             if (launch != null) {
                 int pixel = launch.getPixel(Math.max(1, launch.getWidth()/16), launch.getHeight()/2);
@@ -95,11 +108,18 @@ public final class SmokeInstrumentation extends Instrumentation {
                 "Android player did not report resumed playback");
             runOnMainSync(() -> activity.startActivity(intent));
             await(() -> app.playing, "Returning interrupted playback");
+            // The sleep timer pauses the video, and the next one is as loud as before.
+            runOnMainSync(() -> app.sleepTimer.start(3_000L));
+            await(() -> app.sleepTimer.volume() < 1, "The sleep timer did not fade the sound");
+            await(() -> !app.playing && !app.sleepTimer.active(), "The sleep timer did not pause the video");
+            await(() -> app.sleepTimer.volume() == 1, "The sound stayed quiet after the sleep timer");
+            controller.getTransportControls().play();
+            await(() -> app.playing, "The video did not play again after the sleep timer");
             controller.getTransportControls().stop();
             await(() -> PlaybackService.sessionToken() == null, "Stopping playback did not release the Android media session");
             check(activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 0,
                 "Stopping playback must remove the media notification");
-            result.putString("stream", "PASS: dark launch, extensions, silent media notification, video title, background playback, Android player pause/resume, no PiP and notification cleanup.\n");
+            result.putString("stream", "PASS: dark launch, extensions, silent media notification, video title, background playback, Android player pause/resume, no PiP, sleep timer and notification cleanup.\n");
             activity.runOnUiThread(() -> new android.os.Handler(android.os.Looper.getMainLooper())
                 .postDelayed(activity::finishAndRemoveTask, 2_000L));
             finish(Activity.RESULT_OK, result);

@@ -22,7 +22,7 @@ final class UpdatePrompt extends Dialog {
     private final ProgressBar progress;
     private final TextView progressLabel;
 
-    UpdatePrompt(Activity activity, Stage stage, String version, Runnable primaryAction, Runnable cancelDownload) {
+    UpdatePrompt(Activity activity, Stage stage, String version, String notes, Runnable primaryAction, Runnable cancelDownload) {
         super(activity);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.update_prompt);
@@ -30,9 +30,13 @@ final class UpdatePrompt extends Dialog {
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         window.setDimAmount(.64f);
+        TubeDialog.animate(window);
+        // Before it shows: a later change of width would make the prompt jump.
+        int available = activity.getResources().getDisplayMetrics().widthPixels - dp(32);
+        window.setLayout(Math.min(available, dp(400)), WindowManager.LayoutParams.WRAP_CONTENT);
 
         View card = findViewById(R.id.update_card);
-        card.setBackground(shape(0xff181b21, 0xff323943, 24));
+        card.setBackground(TubeDialog.shape(activity,Theme.card,Theme.border,24));
         TextView versionLabel = findViewById(R.id.update_version);
         versionLabel.setText(activity.getString(R.string.update_version_label, version));
         versionLabel.setBackground(shape(0xff243443, Color.TRANSPARENT, 12));
@@ -46,8 +50,12 @@ final class UpdatePrompt extends Dialog {
         Button secondary = findViewById(R.id.update_secondary);
         progress = findViewById(R.id.update_progress);
         progressLabel = findViewById(R.id.update_progress_label);
-        primary.setBackground(buttonBackground(activity.getColor(R.color.brand_blue), Color.TRANSPARENT, 0x30000000));
-        secondary.setBackground(buttonBackground(0xff20242b, 0xff363e49, 0x25ffffff));
+        ((TextView)findViewById(R.id.update_notes_title)).setText(text(R.string.update_notes_title));
+        progress.setContentDescription(text(R.string.update_progress_description));
+        progressLabel.setText(text(R.string.update_starting));
+        secondary.setText(text(R.string.update_later_action));
+        primary.setBackground(TubeDialog.action(activity,true));
+        secondary.setBackground(TubeDialog.action(activity,false));
         primary.setOnClickListener(view -> {
             dismiss();
             if (primaryAction != null) primaryAction.run();
@@ -59,50 +67,52 @@ final class UpdatePrompt extends Dialog {
 
         switch (stage) {
             case AVAILABLE:
-                title.setText(R.string.update_available_title);
-                body.setText(R.string.update_available_body);
-                primary.setText(R.string.update_download_action);
+                title.setText(text(R.string.update_available_title));
+                body.setText(text(R.string.update_available_body));
+                if (notes != null && !notes.isEmpty()) {
+                    findViewById(R.id.update_notes_title).setVisibility(View.VISIBLE);
+                    TextView added = findViewById(R.id.update_notes);
+                    added.setText(notes);
+                    added.setVisibility(View.VISIBLE);
+                }
+                primary.setText(text(R.string.update_download_action));
                 break;
             case DOWNLOADING:
-                title.setText(R.string.update_downloading_title);
+                title.setText(text(R.string.update_downloading_title));
                 body.setVisibility(View.GONE);
                 findViewById(R.id.update_progress_group).setVisibility(View.VISIBLE);
                 progress.setIndeterminate(true);
                 primary.setVisibility(View.GONE);
-                secondary.setText(android.R.string.cancel);
+                secondary.setText(Texts.t("Cancel"));
                 setCancelable(false);
                 break;
             case READY:
-                title.setText(R.string.update_ready_title);
-                body.setText(R.string.update_ready_body);
-                primary.setText(R.string.update_install_action);
+                title.setText(text(R.string.update_ready_title));
+                body.setText(text(R.string.update_ready_body));
+                primary.setText(text(R.string.update_install_action));
                 break;
             case FAILED:
-                title.setText(R.string.update_failed_title);
-                body.setText(R.string.update_failed_body);
-                primary.setText(R.string.update_retry_action);
+                title.setText(text(R.string.update_failed_title));
+                body.setText(text(R.string.update_failed_body));
+                primary.setText(text(R.string.update_retry_action));
                 break;
         }
     }
 
-    @Override public void show() {
-        super.show();
-        int available = getContext().getResources().getDisplayMetrics().widthPixels - dp(32);
-        getWindow().setLayout(Math.min(available, dp(400)), WindowManager.LayoutParams.WRAP_CONTENT);
-    }
-
     void setDownloadProgress(int percent) {
         if (percent >= 100) {
-            progressLabel.setText(R.string.update_verifying);
+            progressLabel.setText(text(R.string.update_verifying));
             progress.setIndeterminate(true);
         } else if (percent >= 0) {
             progress.setIndeterminate(false);
             progress.setProgress(percent);
             progressLabel.setText(NumberFormat.getPercentInstance().format(percent / 100.0));
         } else if (percent < -2) {
-            progressLabel.setText(getContext().getString(R.string.update_downloaded_amount, -percent - 2));
+            progressLabel.setText(Texts.t(getContext().getString(R.string.update_downloaded_amount), -percent - 2));
         }
     }
+
+    private String text(int id) { return Texts.t(getContext().getString(id)); }
 
     private int dp(int value) {
         return Math.round(value * getContext().getResources().getDisplayMetrics().density);

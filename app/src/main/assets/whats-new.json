@@ -1,0 +1,51 @@
+[
+ {
+  "tag_name": "v1.8.20261225.001b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-25T12:15:54Z",
+  "body": "• Sleep timer: up to 24 hours or until the video ends, with a gentle fade\n• New settings menu with icons, and animations you can turn off\n• Black theme and accent colors\n• 32 languages, following YouTube's by default\n• OnlyTube recovers by itself when the browser closes unexpectedly\n• The loading screen shows progress, tries again with a tap, and continues when the connection returns\n• Reload player, for when YouTube stops responding\n• Free up space weekly or on demand, without signing you out\n• Choose whether to get beta versions and automatic update checks\n• Interrupted update downloads continue where they stopped\n• What's new shows the notes of every version, also before updating\n• A dot on You, at the bottom, when an update is ready\n• Report a problem with a private log that you can read first\n• Restore default settings without signing out\n• Links to GitHub, Ko-fi and other projects"
+ },
+ {
+  "tag_name": "v1.7.4",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-18T07:39:49Z",
+  "body": "• A one-time popup leads to Android's settings for opening YouTube links in OnlyTube"
+ },
+ {
+  "tag_name": "v1.7.3",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-18T00:58:26Z",
+  "body": "• YouTube links from other apps open in OnlyTube, once turned on in Android's settings\n• Links can also be sent with Android's share menu"
+ },
+ {
+  "tag_name": "v1.7.2",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-18T00:38:45Z",
+  "body": "• Updates download inside the app, with progress and verification\n• Optional automatic downloads on unmetered networks"
+ },
+ {
+  "tag_name": "v1.7.1",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-02T23:19:09Z",
+  "body": "• Tap the YouTube logo or pull down on Home to refresh the feed"
+ },
+ {
+  "tag_name": "v1.7.0",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-02T23:05:46Z",
+  "body": "• Extension settings for SponsorBlock and uBlock Origin\n• Links in video descriptions open through Android\n• Sharing uses Android's share menu"
+ },
+ {
+  "tag_name": "v1.7.0-preview",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-02T22:44:37Z",
+  "body": "• Test build of extension settings, description links and Android sharing"
+ }
+]

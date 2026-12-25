@@ -17,3 +17,17 @@
 OnlyTube 1.7.0 introduced the current signing key and app ID. Install that
 version or a later stable release manually when switching from 1.6.1 or
 TubeTest.
+
+## Beta versions
+
+1. Raise `versionCode` and set a `versionName` that ends in `b`, such as
+   `1.8.20261225.001b`.
+2. Write `release-notes/<version>.txt` (1 to 1500 characters) and run
+   `python3 scripts/update-history.py <version>`. It saves the notes in the
+   app for What's new.
+3. Copy the latest `.github/workflows/build-release-*.yml`, change the version
+   and push it. It builds, signs and tests the app, then publishes a
+   pre-release with the APK and `update.json`. The latest stable release stays
+   the same.
+
+Every later stable release needs a higher `versionCode` than the betas before it.

@@ -3,7 +3,10 @@ package app.tubeonly;
 import android.app.Application;
 import android.content.Intent;
 import android.net.Uri;
-import android.util.Log;
+import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -29,7 +32,81 @@ public final class TubeApp extends Application {
     WeakReference<MainActivity> activity = new WeakReference<>(null);
     final Map<String, WebExtension> extensions = new LinkedHashMap<>();
     int pending;
+    private int extensionAttempt;
+    private boolean extensionsRetried;
+    private String network = "";
+    final SleepTimer sleepTimer = new SleepTimer(this);
+    final PhoneUiBridge phoneUi = new PhoneUiBridge(this);
     private final Handler ui = new Handler(Looper.getMainLooper());
+
+    private SharedPreferences prefs() { return getSharedPreferences("onlytube", MODE_PRIVATE); }
+    boolean animations() { return prefs().getBoolean("player_animation", true); }
+    void saveAnimations(boolean animate) { prefs().edit().putBoolean("player_animation", animate).apply(); }
+    /** The time the sleep timer was last set to, which its menu opens with. */
+    int sleepMinutes() {
+        int minutes = prefs().getInt("sleep_minutes", 30);
+        return SleepTimer.offered(minutes) ? minutes : 30;
+    }
+    void saveSleepMinutes(int minutes) { prefs().edit().putInt("sleep_minutes", minutes).apply(); }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        // The browser engine runs in processes of its own, which start this class too.
+        if (mainProcess()) { EventLog.start(this); logNetwork(); }
+        Texts.load(this);
+        Theme.load(this);
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration changed) {
+        super.onConfigurationChanged(changed);
+        // Until YouTube has said its language, the phone's own is used.
+        if (runtime != null && Texts.load(this)) languageChanged();
+    }
+
+    private boolean mainProcess() {
+        if (android.os.Build.VERSION.SDK_INT >= 28) return getPackageName().equals(getProcessName());
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader("/proc/self/cmdline"))) {
+            return getPackageName().equals(reader.readLine().split("\0")[0]);
+        } catch (java.io.IOException | RuntimeException error) { return false; }
+    }
+
+    private void logNetwork() {
+        try {
+            getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+                @Override public void onCapabilitiesChanged(Network which, NetworkCapabilities can) {
+                    now((can.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi" :
+                        can.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "mobile data" : "other network") +
+                        (can.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ? " with VPN" : "") +
+                        (can.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ? "" : ", no internet yet"));
+                }
+                @Override public void onLost(Network which) { now("no connection"); }
+                private void now(String state) {
+                    if (state.equals(network)) return;
+                    network = state;
+                    EventLog.add("Network", state);
+                }
+            });
+        } catch (RuntimeException error) { EventLog.w("OnlyTube", "Cannot follow the connection", error); }
+    }
+    String network() { return network.isEmpty() ? "unknown" : network; }
+
+    /** Everything that is on screen now; the rest asks for its text when it shows. */
+    void languageChanged() {
+        phoneUi.sendTexts();
+        PlaybackService.languageChanged();
+        MainActivity phone = activity.get();
+        if (phone != null) phone.languageChanged();
+    }
+
+    String extensionStates() {
+        StringBuilder states = new StringBuilder();
+        for (Map.Entry<String, WebExtension> entry : extensions.entrySet()) {
+            WebExtension extension = entry.getValue();
+            boolean on = extension.metaData != null && extension.metaData.disabledFlags == 0;
+            states.append(states.length() == 0 ? "" : ", ").append(entry.getKey()).append(on ? " on" : " off");
+        }
+        return states.length() == 0 ? "not started" : states.toString();
+    }
 
     void initialize() {
         if (runtime != null) return;
@@ -51,23 +128,27 @@ public final class TubeApp extends Application {
                 playing = false; media = null; if (playback != null) playback.stop();
                 PlaybackService.ended();
                 session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
+                sleepTimer.playbackChanged();
             }
             @Override public void onPlay(GeckoSession s, org.mozilla.geckoview.MediaSession m) {
                 if (closing) return;
                 media = m; playing = true; positionUpdatedAt = SystemClock.elapsedRealtime();
                 PlaybackService.playing(TubeApp.this);
                 session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
+                sleepTimer.playbackChanged();
             }
             @Override public void onPause(GeckoSession s, org.mozilla.geckoview.MediaSession m) {
                 position = currentPosition(); positionUpdatedAt = SystemClock.elapsedRealtime();
                 playing = false; if (playback != null) playback.pause();
                 PlaybackService.refresh();
                 session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
+                sleepTimer.playbackChanged();
             }
             @Override public void onStop(GeckoSession s, org.mozilla.geckoview.MediaSession m) {
                 playing = false; if (playback != null) playback.stop();
                 PlaybackService.ended();
                 session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
+                sleepTimer.playbackChanged();
             }
             @Override public void onMetadata(GeckoSession s, org.mozilla.geckoview.MediaSession m, org.mozilla.geckoview.MediaSession.Metadata data) {
                 String nextTitle = data.title == null ? "YouTube" : data.title;
@@ -75,6 +156,7 @@ public final class TubeApp extends Application {
                 title = nextTitle;
                 artist = data.artist == null ? "" : data.artist;
                 PlaybackService.refresh();
+                sleepTimer.playbackChanged();
                 long request = ++artworkGeneration;
                 if (data.artwork != null) data.artwork.getBitmap(384).accept(bitmap -> ui.post(() -> {
                     if (!closing && request == artworkGeneration) { artwork = bitmap; PlaybackService.refresh(); }
@@ -86,6 +168,7 @@ public final class TubeApp extends Application {
                 playbackRate = Double.isFinite(state.playbackRate) && state.playbackRate > 0 ? state.playbackRate : 1;
                 positionUpdatedAt = SystemClock.elapsedRealtime();
                 PlaybackService.refresh();
+                sleepTimer.playbackChanged();
             }
             @Override public void onFeatures(GeckoSession s, org.mozilla.geckoview.MediaSession m, long features) {
                 mediaFeatures = features; PlaybackService.refresh();
@@ -93,32 +176,59 @@ public final class TubeApp extends Application {
         });
         session.open(runtime);
         session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
+        StorageMaintenance.start(this);
         installExtensions();
     }
 
     void installExtensions() {
         if (loading) return;
         error = null; loading = true; pending = 4;
-        runtime.getWebExtensionController().list().accept(installed -> ui.post(() -> useInstalled(installed)),
-            exception -> ui.post(() -> useInstalled(java.util.Collections.emptyList())));
+        int attempt = ++extensionAttempt;
+        ui.postDelayed(() -> {
+            if (closing || !loading || extensionAttempt != attempt) return;
+            loading = false; extensionAttempt++;
+            EventLog.w("OnlyTube", "The extensions did not start in time");
+            if (!extensionsRetried) { extensionsRetried = true; installExtensions(); return; }
+            // A page that already opened must not be covered again.
+            if (navigationStarted) return;
+            error = Texts.t("Startup is taking longer than expected.");
+            MainActivity a = activity.get(); if (a != null) a.showStartupState();
+        }, 18_000L);
+        runtime.getWebExtensionController().list().accept(installed -> ui.post(() -> useInstalled(installed, attempt)),
+            exception -> ui.post(() -> useInstalled(java.util.Collections.emptyList(), attempt)));
     }
 
-    private void useInstalled(List<WebExtension> installed) {
-        reuseOrInstall(installed, "ublock", "uBlock0@raymondhill.net", "1.76.0");
-        reuseOrInstall(installed, "sponsorblock", "sponsorBlocker@ajay.app", "6.1.7");
-        reuseOrInstall(installed, "background", "video-bg-play@timdream.org", "1.8.1");
-        reuseOrInstall(installed, "appearance", "appearance@tubeonly.app", "1.4.0");
+    private void useInstalled(List<WebExtension> installed, int attempt) {
+        if (attempt != extensionAttempt) return;
+        reuseOrInstall(installed, "ublock", "uBlock0@raymondhill.net", attempt);
+        reuseOrInstall(installed, "sponsorblock", "sponsorBlocker@ajay.app", attempt);
+        reuseOrInstall(installed, "background", "video-bg-play@timdream.org", attempt);
+        reuseOrInstall(installed, "appearance", "appearance@tubeonly.app", attempt);
     }
 
-    private void reuseOrInstall(List<WebExtension> installed, String folder, String id, String version) {
+    /** The version that comes with the app. An older installed copy is never used again. */
+    private String bundledVersion(String folder) {
+        try (java.io.InputStream input = getAssets().open(folder + "/manifest.json");
+             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            for (int count; (count = input.read(buffer)) != -1;) bytes.write(buffer, 0, count);
+            return new org.json.JSONObject(bytes.toString("UTF-8")).getString("version");
+        } catch (java.io.IOException | org.json.JSONException unreadable) {
+            EventLog.e("OnlyTube", "Cannot read the manifest of " + folder, unreadable);
+            return null;
+        }
+    }
+
+    private void reuseOrInstall(List<WebExtension> installed, String folder, String id, int attempt) {
+        String version = bundledVersion(folder);
         for (WebExtension extension : installed) {
             if (id.equals(extension.id) && extension.metaData != null &&
-                version.equals(extension.metaData.version)) {
+                version != null && version.equals(extension.metaData.version)) {
                 register(folder, extension);
                 return;
             }
         }
-        install(folder, id);
+        install(folder, id, attempt);
     }
 
     private void register(String folder, WebExtension extension) {
@@ -139,6 +249,11 @@ public final class TubeApp extends Application {
                                 MainActivity current = activity.get();
                                 if (!closing && current != null) current.showSettings();
                             });
+                        } else if ("open-sleep-timer".equals(message)) {
+                            ui.post(() -> {
+                                MainActivity current = activity.get();
+                                if (!closing && current != null) current.showSleepTimer(null);
+                            });
                         } else if ("refresh-home".equals(message)) {
                             ui.post(() -> {
                                 if (!closing && homePage) session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
@@ -147,8 +262,9 @@ public final class TubeApp extends Application {
                         return GeckoResult.fromValue(null);
                     }
                 }, "onlytube_settings");
+            session.getWebExtensionController().setMessageDelegate(extension, phoneUi, "onlytube_phone");
         }
-        Log.i("OnlyTube", "Started extension: " + folder);
+        EventLog.i("OnlyTube", "Started extension: " + folder);
         startPageWhenProtected();
         completeInstall();
     }
@@ -166,7 +282,7 @@ public final class TubeApp extends Application {
             session.reload();
             success.run();
         }), error -> ui.post(() -> {
-            Log.e("OnlyTube", "Could not change extension: " + key, error);
+            EventLog.e("OnlyTube", "Could not change extension: " + key, error);
             if (!closing) failure.run();
         }));
     }
@@ -181,9 +297,17 @@ public final class TubeApp extends Application {
     }
 
     private void loadIncomingLink(String target) {
+        openSession();
         session.loadUri(target);
         // Never log the URL or its identifying query parameters.
-        Log.i("OnlyTube", "Opened incoming YouTube link");
+        EventLog.i("OnlyTube", "Opened incoming YouTube link");
+    }
+
+    /** The browser engine can stop by itself, or be stopped by Android. The same session opens again. */
+    void openSession() {
+        if (session.isOpen()) return;
+        session.open(runtime);
+        runtime.getWebExtensionController().setTabActive(session, true);
     }
 
     private void startPageWhenProtected() {
@@ -200,12 +324,13 @@ public final class TubeApp extends Application {
         }
     }
 
-    private void install(String folder, String id) {
+    private void install(String folder, String id, int attempt) {
         runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/" + folder + "/", id).accept(extension -> ui.post(() -> {
-            register(folder, extension);
+            if (attempt == extensionAttempt) register(folder, extension);
         }), exception -> ui.post(() -> {
-            Log.e("OnlyTube", "Extension installation failed: " + folder, exception);
-            error = "Could not start " + folder + ". Tap Retry to try again.";
+            if (attempt != extensionAttempt) return;
+            EventLog.e("OnlyTube", "Extension installation failed: " + folder, exception);
+            error = Texts.t("Could not start %s.", folder);
             completeInstall();
         }));
     }
@@ -220,6 +345,15 @@ public final class TubeApp extends Application {
         }
         MainActivity a = activity.get(); if (a != null) a.showStartupState();
     }
+
+    void browserProcessStopped() {
+        playing = false; media = null; mediaFeatures = 0; artworkGeneration++;
+        if (playback != null) playback.stop();
+        PlaybackService.ended();
+        sleepTimer.playbackChanged();
+    }
+
+    void cancelFocusResume() { if (playback != null) playback.cancelResume(); }
 
     void holdPlaybackFocus() {
         if (closing || !playing) return;
