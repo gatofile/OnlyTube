@@ -1,4 +1,4 @@
-# Sixth build, which waits for a go-ahead: the playback test uses a video that loads as on YouTube.
+# Seventh build, which waits for a go-ahead: videos start without waiting for the app's permission.
 name: Build and publish OnlyTube 1.8.20261225.003b
 
 on:

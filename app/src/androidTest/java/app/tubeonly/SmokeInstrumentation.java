@@ -11,13 +11,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Device integration check: real Gecko video playback and Android lock-screen media controls. */
 public final class SmokeInstrumentation extends Instrumentation {
-    private boolean menus, control;
+    private boolean menus;
     private volatile String pageTitle = "";
 
     /** With "-e menus true" it goes through the menus instead of playing a video. */
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
-        control = arguments != null && "true".equals(arguments.getString("control"));
         menus = arguments != null && "true".equals(arguments.getString("menus"));
         start();
     }
@@ -167,11 +166,6 @@ public final class SmokeInstrumentation extends Instrumentation {
                 });
                 readTitles(app.session);
             });
-            if (control) {
-                runOnMainSync(() -> org.mozilla.geckoview.GeckoPreferenceController.setGeckoPref("media.geckoview.autoplay.request", true,
-                    org.mozilla.geckoview.GeckoPreferenceController.PREF_BRANCH_USER));
-                SystemClock.sleep(2_000L);
-            }
             runOnMainSync(() -> app.session.loadUri(uri));
             await(() -> app.playing, "Local video did not play");
             await(() -> PlaybackService.sessionToken() != null, "Android media session was not created");
