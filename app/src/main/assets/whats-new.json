@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261225.005b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-25T20:30:00Z",
+  "body": "• Default video quality: separate for Wi-Fi (1080p at first) and mobile data (480p at first)\n• Remember playback speed: new videos play at the speed you last chose\n• In fullscreen, swipe up or down on the left for brightness and on the right for volume\n• Dislike counts under the dislike button. They come from returnyoutubedislikeapi.com, which gets the video's ID\n• Audio only: a cover instead of the video, with the smallest picture YouTube has, to save data. Also in the player's settings\n• Hide Shorts, off until you turn it on\n• Each has its own switch in OnlyTube settings → More settings → Video"
+ },
+ {
   "tag_name": "v1.8.20261225.004b",
   "draft": false,
   "prerelease": true,

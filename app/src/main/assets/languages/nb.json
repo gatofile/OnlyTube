@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Bare lyd",
   "Off": "Av",
+  "On": "På",
   "OnlyTube settings": "OnlyTube-innstillinger",
   "Sleep timer": "Innsovningstimer"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Lyden tones ned mot slutten.",
   "Pause the video before clearing cache.": "Sett videoen på pause før du frigjør plass.",
   "Your YouTube sign-in will stay in place after the update.": "Du forblir logget på YouTube etter oppdateringen.",
-  "Green": "Grønn"
+  "Green": "Grønn",
+  "Video": "Video",
+  "Default video quality": "Standard videokvalitet",
+  "Videos start in the quality you choose": "Videoer starter i kvaliteten du velger",
+  "Quality on Wi-Fi": "Kvalitet på Wi-Fi",
+  "Quality on mobile data": "Kvalitet på mobildata",
+  "Automatic": "Automatisk",
+  "Remember playback speed": "Husk avspillingshastighet",
+  "New videos play at the speed you last chose": "Nye videoer spilles av i hastigheten du valgte sist",
+  "Swipe for brightness and volume": "Sveip for lysstyrke og volum",
+  "In fullscreen: brightness on the left, volume on the right": "I fullskjerm: lysstyrke til venstre, volum til høyre",
+  "Dislike counts": "Antall misliker",
+  "How many people disliked a video": "Hvor mange som misliker en video",
+  "A cover instead of the video, to save data": "Et omslag i stedet for videoen, for å spare data",
+  "Hide Shorts": "Skjul Shorts",
+  "No Shorts in lists, search and the bar below": "Ingen Shorts i lister, søk og linjen nederst",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Antall misliker kommer fra returnyoutubedislikeapi.com, som får videoens ID."
  }
 }

@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Solo audio",
   "Off": "Disattivato",
+  "On": "Attivo",
   "OnlyTube settings": "Impostazioni di OnlyTube",
   "Sleep timer": "Timer di spegnimento"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Il suono si abbassa gradualmente alla fine.",
   "Pause the video before clearing cache.": "Metti in pausa il video prima di liberare spazio.",
   "Your YouTube sign-in will stay in place after the update.": "Resterai connesso a YouTube dopo l’aggiornamento.",
-  "Green": "Verde"
+  "Green": "Verde",
+  "Video": "Video",
+  "Default video quality": "Qualità video predefinita",
+  "Videos start in the quality you choose": "I video iniziano nella qualità che scegli",
+  "Quality on Wi-Fi": "Qualità su Wi-Fi",
+  "Quality on mobile data": "Qualità su dati mobili",
+  "Automatic": "Automatica",
+  "Remember playback speed": "Ricorda la velocità di riproduzione",
+  "New videos play at the speed you last chose": "I nuovi video usano l’ultima velocità scelta",
+  "Swipe for brightness and volume": "Scorri per luminosità e volume",
+  "In fullscreen: brightness on the left, volume on the right": "A schermo intero: luminosità a sinistra, volume a destra",
+  "Dislike counts": "Numero di Non mi piace",
+  "How many people disliked a video": "A quante persone non è piaciuto un video",
+  "A cover instead of the video, to save data": "Una copertina al posto del video, per risparmiare dati",
+  "Hide Shorts": "Nascondi Shorts",
+  "No Shorts in lists, search and the bar below": "Niente Shorts negli elenchi, nella ricerca e nella barra in basso",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "I Non mi piace arrivano da returnyoutubedislikeapi.com, che riceve l’ID del video."
  }
 }

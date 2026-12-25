@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "OnlyTube appearance",
-  "version": "1.8.0",
-  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "https://m.youtube.com/*", "https://www.youtube.com/*"],
+  "version": "1.9.0",
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "https://m.youtube.com/*", "https://www.youtube.com/*", "https://returnyoutubedislikeapi.com/*"],
   "browser_specific_settings": {"gecko": {"id": "appearance@tubeonly.app"}},
   "content_scripts": [{
     "matches": ["https://*.youtube.com/*", "https://youtube.com/*"],
@@ -11,11 +11,11 @@
   }, {
     "matches": ["https://m.youtube.com/*"],
     "css": ["look.css", "motion.css"],
-    "js": ["theme.js", "app-link.js", "motion.js"],
+    "js": ["theme.js", "app-link.js", "choices.js", "motion.js"],
     "run_at": "document_start"
   }, {
     "matches": ["https://m.youtube.com/*"],
-    "js": ["settings.js", "player.js", "home-refresh.js"],
+    "js": ["settings.js", "player.js", "video.js", "home-refresh.js"],
     "run_at": "document_idle"
   }]
 }

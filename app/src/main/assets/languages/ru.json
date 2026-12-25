@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Только звук",
   "Off": "Выключен",
+  "On": "Вкл.",
   "OnlyTube settings": "Настройки OnlyTube",
   "Sleep timer": "Таймер сна"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "В конце звук плавно затихает.",
   "Pause the video before clearing cache.": "Поставьте видео на паузу, прежде чем освобождать место.",
   "Your YouTube sign-in will stay in place after the update.": "После обновления вы останетесь в аккаунте YouTube.",
-  "Green": "Зелёный"
+  "Green": "Зелёный",
+  "Video": "Видео",
+  "Default video quality": "Качество видео по умолчанию",
+  "Videos start in the quality you choose": "Видео начинаются в выбранном качестве",
+  "Quality on Wi-Fi": "Качество по Wi-Fi",
+  "Quality on mobile data": "Качество по мобильной сети",
+  "Automatic": "Автоматически",
+  "Remember playback speed": "Запоминать скорость",
+  "New videos play at the speed you last chose": "Новые видео идут с последней выбранной скоростью",
+  "Swipe for brightness and volume": "Яркость и громкость жестами",
+  "In fullscreen: brightness on the left, volume on the right": "На весь экран: слева яркость, справа громкость",
+  "Dislike counts": "Число дизлайков",
+  "How many people disliked a video": "Скольким людям не понравилось видео",
+  "A cover instead of the video, to save data": "Обложка вместо видео, чтобы экономить трафик",
+  "Hide Shorts": "Скрыть Shorts",
+  "No Shorts in lists, search and the bar below": "Без Shorts в списках, поиске и на нижней панели",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Число дизлайков приходит с returnyoutubedislikeapi.com, который получает идентификатор видео."
  }
 }

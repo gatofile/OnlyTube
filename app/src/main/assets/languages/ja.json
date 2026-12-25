@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "音声のみ",
   "Off": "オフ",
+  "On": "オン",
   "OnlyTube settings": "OnlyTubeの設定",
   "Sleep timer": "スリープタイマー"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "最後に音が少しずつ小さくなります。",
   "Pause the video before clearing cache.": "空き容量を増やす前に動画を一時停止してください。",
   "Your YouTube sign-in will stay in place after the update.": "アップデート後もYouTubeへのログイン状態は保たれます。",
-  "Green": "グリーン"
+  "Green": "グリーン",
+  "Video": "動画",
+  "Default video quality": "既定の画質",
+  "Videos start in the quality you choose": "選んだ画質で動画を開始します",
+  "Quality on Wi-Fi": "Wi-Fi での画質",
+  "Quality on mobile data": "モバイルデータでの画質",
+  "Automatic": "自動",
+  "Remember playback speed": "再生速度を記憶",
+  "New videos play at the speed you last chose": "新しい動画を最後に選んだ速度で再生します",
+  "Swipe for brightness and volume": "スワイプで明るさと音量を調整",
+  "In fullscreen: brightness on the left, volume on the right": "全画面表示中：左側で明るさ、右側で音量",
+  "Dislike counts": "低評価の数",
+  "How many people disliked a video": "動画を低評価した人の数",
+  "A cover instead of the video, to save data": "動画の代わりにカバー画像を表示してデータを節約",
+  "Hide Shorts": "ショートを非表示",
+  "No Shorts in lists, search and the bar below": "一覧、検索、下のバーにショートを表示しません",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "低評価の数は returnyoutubedislikeapi.com から取得し、動画の ID が送信されます。"
  }
 }

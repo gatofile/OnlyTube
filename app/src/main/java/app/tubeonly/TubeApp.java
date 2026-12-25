@@ -40,6 +40,9 @@ public final class TubeApp extends Application {
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     private SharedPreferences prefs() { return getSharedPreferences("onlytube", MODE_PRIVATE); }
+    final VideoChoices video = new VideoChoices(this);
+    private volatile boolean mobileData;
+    boolean onMobileData() { return mobileData; }
     boolean animations() { return prefs().getBoolean("player_animation", true); }
     void saveAnimations(boolean animate) { prefs().edit().putBoolean("player_animation", animate).apply(); }
     /** The time the sleep timer was last set to, which its menu opens with. */
@@ -74,6 +77,8 @@ public final class TubeApp extends Application {
         try {
             getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
                 @Override public void onCapabilitiesChanged(Network which, NetworkCapabilities can) {
+                    boolean mobile = !can.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && can.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR);
+                    if (mobile != mobileData) { mobileData = mobile; ui.post(phoneUi::sendChoices); }
                     now((can.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi" :
                         can.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "mobile data" : "other network") +
                         (can.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ? " with VPN" : "") +

@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "오디오만",
   "Off": "꺼짐",
+  "On": "켜짐",
   "OnlyTube settings": "OnlyTube 설정",
   "Sleep timer": "취침 타이머"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "마지막에 소리가 서서히 줄어듭니다.",
   "Pause the video before clearing cache.": "공간을 확보하기 전에 동영상을 일시중지하세요.",
   "Your YouTube sign-in will stay in place after the update.": "업데이트 후에도 YouTube 로그인이 유지됩니다.",
-  "Green": "초록"
+  "Green": "초록",
+  "Video": "동영상",
+  "Default video quality": "기본 동영상 화질",
+  "Videos start in the quality you choose": "선택한 화질로 동영상을 시작합니다",
+  "Quality on Wi-Fi": "Wi-Fi 화질",
+  "Quality on mobile data": "모바일 데이터 화질",
+  "Automatic": "자동",
+  "Remember playback speed": "재생 속도 기억",
+  "New videos play at the speed you last chose": "새 동영상을 마지막으로 선택한 속도로 재생합니다",
+  "Swipe for brightness and volume": "밀어서 밝기와 음량 조절",
+  "In fullscreen: brightness on the left, volume on the right": "전체 화면에서 왼쪽은 밝기, 오른쪽은 음량",
+  "Dislike counts": "싫어요 수",
+  "How many people disliked a video": "동영상을 싫어하는 사람 수",
+  "A cover instead of the video, to save data": "데이터 절약을 위해 동영상 대신 커버 표시",
+  "Hide Shorts": "Shorts 숨기기",
+  "No Shorts in lists, search and the bar below": "목록, 검색, 하단 바에 Shorts를 표시하지 않습니다",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "싫어요 수는 returnyoutubedislikeapi.com에서 가져오며, 동영상 ID가 전송됩니다."
  }
 }

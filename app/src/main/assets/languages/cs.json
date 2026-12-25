@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Pouze zvuk",
   "Off": "Vypnuto",
+  "On": "Zapnuto",
   "OnlyTube settings": "Nastavení OnlyTube",
   "Sleep timer": "Časovač vypnutí"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Zvuk na konci postupně zeslábne.",
   "Pause the video before clearing cache.": "Před uvolněním místa pozastav video.",
   "Your YouTube sign-in will stay in place after the update.": "Po aktualizaci zůstaneš přihlášen k YouTube.",
-  "Green": "Zelená"
+  "Green": "Zelená",
+  "Video": "Video",
+  "Default video quality": "Výchozí kvalita videa",
+  "Videos start in the quality you choose": "Videa začnou ve zvolené kvalitě",
+  "Quality on Wi-Fi": "Kvalita na Wi-Fi",
+  "Quality on mobile data": "Kvalita na mobilních datech",
+  "Automatic": "Automaticky",
+  "Remember playback speed": "Pamatovat rychlost přehrávání",
+  "New videos play at the speed you last chose": "Nová videa se přehrají naposledy zvolenou rychlostí",
+  "Swipe for brightness and volume": "Jas a hlasitost přejetím prstu",
+  "In fullscreen: brightness on the left, volume on the right": "Na celé obrazovce: vlevo jas, vpravo hlasitost",
+  "Dislike counts": "Počty nelíbí se",
+  "How many people disliked a video": "Kolika lidem se video nelíbí",
+  "A cover instead of the video, to save data": "Obal místo videa, šetří data",
+  "Hide Shorts": "Skrýt Shorts",
+  "No Shorts in lists, search and the bar below": "Žádné Shorts v seznamech, hledání ani na dolní liště",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Počty nelíbí se pocházejí z returnyoutubedislikeapi.com, kam se posílá ID videa."
  }
 }

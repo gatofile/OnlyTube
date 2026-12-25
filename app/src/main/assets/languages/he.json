@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "שמע בלבד",
   "Off": "כבוי",
+  "On": "פועל",
   "OnlyTube settings": "הגדרות OnlyTube",
   "Sleep timer": "טיימר שינה"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "הצליל נחלש בהדרגה בסוף.",
   "Pause the video before clearing cache.": "יש להשהות את הסרטון לפני פינוי מקום.",
   "Your YouTube sign-in will stay in place after the update.": "החשבון ב-YouTube יישאר מחובר אחרי העדכון.",
-  "Green": "ירוק"
+  "Green": "ירוק",
+  "Video": "וידאו",
+  "Default video quality": "איכות וידאו כברירת מחדל",
+  "Videos start in the quality you choose": "סרטונים מתחילים באיכות שבחרת",
+  "Quality on Wi-Fi": "איכות ב-Wi-Fi",
+  "Quality on mobile data": "איכות בנתונים סלולריים",
+  "Automatic": "אוטומטי",
+  "Remember playback speed": "לזכור את מהירות ההפעלה",
+  "New videos play at the speed you last chose": "סרטונים חדשים יופעלו במהירות האחרונה שנבחרה",
+  "Swipe for brightness and volume": "החלקה לבהירות ולעוצמת קול",
+  "In fullscreen: brightness on the left, volume on the right": "במסך מלא: בהירות משמאל, עוצמת קול מימין",
+  "Dislike counts": "מספר ה״לא אהבתי״",
+  "How many people disliked a video": "כמה אנשים לא אהבו סרטון",
+  "A cover instead of the video, to save data": "תמונה במקום הסרטון, לחיסכון בנתונים",
+  "Hide Shorts": "הסתרת Shorts",
+  "No Shorts in lists, search and the bar below": "בלי Shorts ברשימות, בחיפוש ובסרגל התחתון",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "מספרי ה״לא אהבתי״ מגיעים מ-returnyoutubedislikeapi.com, שמקבל את מזהה הסרטון."
  }
 }

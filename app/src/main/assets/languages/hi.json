@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "सिर्फ़ ऑडियो",
   "Off": "बंद",
+  "On": "चालू",
   "OnlyTube settings": "OnlyTube सेटिंग",
   "Sleep timer": "स्लीप टाइमर"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "अंत में आवाज़ धीरे-धीरे कम होती है।",
   "Pause the video before clearing cache.": "जगह खाली करने से पहले वीडियो रोकें।",
   "Your YouTube sign-in will stay in place after the update.": "अपडेट के बाद भी आप YouTube में साइन इन रहेंगे।",
-  "Green": "हरा"
+  "Green": "हरा",
+  "Video": "वीडियो",
+  "Default video quality": "वीडियो की डिफ़ॉल्ट क्वालिटी",
+  "Videos start in the quality you choose": "वीडियो आपकी चुनी हुई क्वालिटी में शुरू होते हैं",
+  "Quality on Wi-Fi": "Wi-Fi पर क्वालिटी",
+  "Quality on mobile data": "मोबाइल डेटा पर क्वालिटी",
+  "Automatic": "अपने-आप",
+  "Remember playback speed": "चलाने की स्पीड याद रखें",
+  "New videos play at the speed you last chose": "नए वीडियो आपकी पिछली चुनी हुई स्पीड पर चलते हैं",
+  "Swipe for brightness and volume": "चमक और आवाज़ के लिए स्वाइप करें",
+  "In fullscreen: brightness on the left, volume on the right": "फ़ुल स्क्रीन में: बाईं ओर चमक, दाईं ओर आवाज़",
+  "Dislike counts": "नापसंद की संख्या",
+  "How many people disliked a video": "कितने लोगों ने वीडियो नापसंद किया",
+  "A cover instead of the video, to save data": "डेटा बचाने के लिए वीडियो की जगह कवर",
+  "Hide Shorts": "Shorts छिपाएं",
+  "No Shorts in lists, search and the bar below": "सूचियों, खोज और नीचे के बार में Shorts नहीं",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "नापसंद की संख्या returnyoutubedislikeapi.com से आती है, जिसे वीडियो का आईडी मिलता है।"
  }
 }

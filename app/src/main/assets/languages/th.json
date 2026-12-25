@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "เฉพาะเสียง",
   "Off": "ปิด",
+  "On": "เปิด",
   "OnlyTube settings": "การตั้งค่า OnlyTube",
   "Sleep timer": "ตั้งเวลาปิด"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "เสียงจะค่อยๆ เบาลงในตอนท้าย",
   "Pause the video before clearing cache.": "หยุดวิดีโอชั่วคราวก่อนเพิ่มพื้นที่ว่าง",
   "Your YouTube sign-in will stay in place after the update.": "คุณจะยังลงชื่อเข้าใช้ YouTube อยู่หลังอัปเดต",
-  "Green": "เขียว"
+  "Green": "เขียว",
+  "Video": "วิดีโอ",
+  "Default video quality": "คุณภาพวิดีโอเริ่มต้น",
+  "Videos start in the quality you choose": "วิดีโอจะเริ่มด้วยคุณภาพที่คุณเลือก",
+  "Quality on Wi-Fi": "คุณภาพเมื่อใช้ Wi-Fi",
+  "Quality on mobile data": "คุณภาพเมื่อใช้เน็ตมือถือ",
+  "Automatic": "อัตโนมัติ",
+  "Remember playback speed": "จำความเร็วในการเล่น",
+  "New videos play at the speed you last chose": "วิดีโอใหม่จะเล่นด้วยความเร็วล่าสุดที่คุณเลือก",
+  "Swipe for brightness and volume": "ปัดเพื่อปรับความสว่างและเสียง",
+  "In fullscreen: brightness on the left, volume on the right": "เมื่อเต็มหน้าจอ: ซ้ายปรับความสว่าง ขวาปรับเสียง",
+  "Dislike counts": "จำนวนไม่ชอบ",
+  "How many people disliked a video": "จำนวนคนที่ไม่ชอบวิดีโอ",
+  "A cover instead of the video, to save data": "แสดงภาพปกแทนวิดีโอเพื่อประหยัดเน็ต",
+  "Hide Shorts": "ซ่อน Shorts",
+  "No Shorts in lists, search and the bar below": "ไม่มี Shorts ในรายการ การค้นหา และแถบด้านล่าง",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "จำนวนไม่ชอบมาจาก returnyoutubedislikeapi.com ซึ่งจะได้รับรหัสของวิดีโอ"
  }
 }

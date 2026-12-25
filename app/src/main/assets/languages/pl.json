@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Tylko dźwięk",
   "Off": "Wyłączony",
+  "On": "Wł.",
   "OnlyTube settings": "Ustawienia OnlyTube",
   "Sleep timer": "Wyłącznik czasowy"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Pod koniec dźwięk stopniowo cichnie.",
   "Pause the video before clearing cache.": "Wstrzymaj film przed zwolnieniem miejsca.",
   "Your YouTube sign-in will stay in place after the update.": "Aktualizacja nie wyloguje cię z YouTube.",
-  "Green": "Zielony"
+  "Green": "Zielony",
+  "Video": "Wideo",
+  "Default video quality": "Domyślna jakość wideo",
+  "Videos start in the quality you choose": "Filmy zaczynają się w wybranej jakości",
+  "Quality on Wi-Fi": "Jakość przez Wi-Fi",
+  "Quality on mobile data": "Jakość przez dane mobilne",
+  "Automatic": "Automatyczna",
+  "Remember playback speed": "Pamiętaj szybkość odtwarzania",
+  "New videos play at the speed you last chose": "Nowe filmy odtwarzają się z ostatnio wybraną szybkością",
+  "Swipe for brightness and volume": "Przesuwanie: jasność i głośność",
+  "In fullscreen: brightness on the left, volume on the right": "Na pełnym ekranie: po lewej jasność, po prawej głośność",
+  "Dislike counts": "Liczba łapek w dół",
+  "How many people disliked a video": "Ilu osobom film się nie podoba",
+  "A cover instead of the video, to save data": "Okładka zamiast filmu, by oszczędzać dane",
+  "Hide Shorts": "Ukryj Shorts",
+  "No Shorts in lists, search and the bar below": "Bez Shorts na listach, w wyszukiwaniu i na dolnym pasku",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Liczba łapek w dół pochodzi z returnyoutubedislikeapi.com, który otrzymuje identyfikator filmu."
  }
 }

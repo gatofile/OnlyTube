@@ -5,7 +5,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.mozilla.geckoview.WebExtension;
 
-/** Tells YouTube's page about the choices made in the app: colors, words, volume and the update dot. */
+/** Tells YouTube's page about the choices made in the app: colors, words, videos, volume and the update dot. */
 final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.PortDelegate {
     private final TubeApp app;
     private WebExtension.Port port;
@@ -25,6 +25,7 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         sendTexts();
         sendAnimations();
         sendTheme();
+        sendChoices();
         sendUpdate();
         MainActivity phone = app.activity.get();
         if (phone != null && phone.isInPictureInPictureMode()) sendPictureInPicture(true);
@@ -35,6 +36,12 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         if (from != port || !(message instanceof JSONObject state)) return;
         if (state.has("language") && Texts.youTubeUses(app, state.optString("language"))) app.languageChanged();
         if (state.has("video")) showsVideo(state.optJSONObject("video"));
+        if (state.has("speed")) app.video.saveSpeed(state.optDouble("speed", 1));
+        if (state.has("audio")) app.video.turn(VideoChoices.AUDIO, state.optBoolean("audio"));
+        if (state.has("swipe")) {
+            MainActivity phone = app.activity.get();
+            if (phone != null) phone.root.touchesVideo(state.optBoolean("swipe"));
+        }
         if (state.has("smallVideo")) smallVideo(state.optString("smallVideo"));
     }
 
@@ -75,6 +82,13 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
     void sendTexts() { send("texts", "texts", Texts.page()); sendSleepTimer(); }
     void sendAnimations() { send("animations", "enabled", app.animations()); }
     void sendTheme() { send("theme", "black", Theme.black(), "accent", Theme.pageAccent()); }
+    /** What videos and lists look like, with the quality for the connection there is now. */
+    void sendChoices() {
+        VideoChoices video = app.video;
+        send("choices", "hideShorts", video.on(VideoChoices.HIDE_SHORTS), "quality", video.level(app.onMobileData()),
+            "remember", video.on(VideoChoices.SPEED), "speed", video.on(VideoChoices.SPEED) ? video.speed() : 0,
+            "dislikes", video.on(VideoChoices.DISLIKES), "swipe", video.on(VideoChoices.SWIPES), "audio", video.on(VideoChoices.AUDIO));
+    }
     void sendSleepTimer() { send("sleepTimer", "active", app.sleepTimer.active(), "left", app.sleepTimer.left(),
         "label", app.sleepTimer.endOfVideo() ? Texts.t("End of this video") : ""); }
     /** The page shows nothing but its video in the small window. */

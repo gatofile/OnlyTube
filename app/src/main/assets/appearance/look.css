@@ -76,3 +76,50 @@ ytm-pivot-bar-renderer { border-top: 1px solid rgba(255, 255, 255, .07) !importa
     stroke: currentColor;
     stroke-width: 2;
 }
+
+/* Hide Shorts: the button at the bottom, the channel's tab, the shelves, and Shorts between other videos. */
+[data-onlytube-no-shorts] :is(ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, .big-shorts-singleton, yt-tab-shape[tab-title="Shorts"],
+    ytm-pivot-bar-item-renderer:has(.pivot-shorts), :is(grid-shelf-view-model, ytm-rich-section-renderer):has(ytm-shorts-lockup-view-model),
+    :is(ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-rich-item-renderer):has(a[href^="/shorts/"])) { display: none !important; }
+
+/* The number of dislikes, under the button. */
+dislike-button-view-model[data-onlytube-dislikes] { position: relative !important; }
+dislike-button-view-model[data-onlytube-dislikes]::after {
+    content: attr(data-onlytube-dislikes);
+    position: absolute;
+    top: calc(50% + 13px);
+    left: 50%;
+    transform: translateX(-50%);
+    color: #aaa;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Audio only. */
+[data-onlytube-audio] #movie_player video { opacity: 0 !important; }
+#onlytube-audio-cover {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+}
+#onlytube-audio-cover i { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .45; }
+#onlytube-audio-cover span {
+    position: absolute;
+    top: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(0, 0, 0, .6);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}

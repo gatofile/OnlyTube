@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Vain ääni",
   "Off": "Pois",
+  "On": "Päällä",
   "OnlyTube settings": "OnlyTuben asetukset",
   "Sleep timer": "Uniajastin"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Ääni hiljenee vähitellen lopussa.",
   "Pause the video before clearing cache.": "Keskeytä video ennen tilan vapauttamista.",
   "Your YouTube sign-in will stay in place after the update.": "Pysyt kirjautuneena YouTubeen päivityksen jälkeen.",
-  "Green": "Vihreä"
+  "Green": "Vihreä",
+  "Video": "Video",
+  "Default video quality": "Videon oletuslaatu",
+  "Videos start in the quality you choose": "Videot alkavat valitsemallasi laadulla",
+  "Quality on Wi-Fi": "Laatu Wi-Fi-verkossa",
+  "Quality on mobile data": "Laatu mobiilidatalla",
+  "Automatic": "Automaattinen",
+  "Remember playback speed": "Muista toistonopeus",
+  "New videos play at the speed you last chose": "Uudet videot toistetaan viimeksi valitulla nopeudella",
+  "Swipe for brightness and volume": "Kirkkaus ja äänenvoimakkuus pyyhkäisemällä",
+  "In fullscreen: brightness on the left, volume on the right": "Koko näytöllä: vasemmalla kirkkaus, oikealla äänenvoimakkuus",
+  "Dislike counts": "En tykkää -määrät",
+  "How many people disliked a video": "Kuinka moni ei tykännyt videosta",
+  "A cover instead of the video, to save data": "Kansikuva videon sijaan, säästää dataa",
+  "Hide Shorts": "Piilota Shorts",
+  "No Shorts in lists, search and the bar below": "Ei Shortseja luetteloissa, haussa eikä alapalkissa",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "En tykkää -määrät tulevat palvelusta returnyoutubedislikeapi.com, joka saa videon tunnuksen."
  }
 }

@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Csak hang",
   "Off": "Ki",
+  "On": "Be",
   "OnlyTube settings": "OnlyTube-beállítások",
   "Sleep timer": "Elalvási időzítő"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "A hang a végén fokozatosan elhalkul.",
   "Pause the video before clearing cache.": "Állítsd meg a videót a helyfelszabadítás előtt.",
   "Your YouTube sign-in will stay in place after the update.": "A frissítés után is bejelentkezve maradsz a YouTube-on.",
-  "Green": "Zöld"
+  "Green": "Zöld",
+  "Video": "Videó",
+  "Default video quality": "Alapértelmezett videóminőség",
+  "Videos start in the quality you choose": "A videók a választott minőségben indulnak",
+  "Quality on Wi-Fi": "Minőség Wi-Fi-n",
+  "Quality on mobile data": "Minőség mobiladattal",
+  "Automatic": "Automatikus",
+  "Remember playback speed": "Lejátszási sebesség megjegyzése",
+  "New videos play at the speed you last chose": "Az új videók a legutóbb választott sebességgel indulnak",
+  "Swipe for brightness and volume": "Fényerő és hangerő húzással",
+  "In fullscreen: brightness on the left, volume on the right": "Teljes képernyőn: balra fényerő, jobbra hangerő",
+  "Dislike counts": "Nem tetszések száma",
+  "How many people disliked a video": "Hány embernek nem tetszett egy videó",
+  "A cover instead of the video, to save data": "Borító a videó helyett, adattakarékosan",
+  "Hide Shorts": "Shorts elrejtése",
+  "No Shorts in lists, search and the bar below": "Nincs Shorts a listákban, a keresésben és az alsó sávon",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "A nem tetszések száma a returnyoutubedislikeapi.com oldalról jön, amely megkapja a videó azonosítóját."
  }
 }

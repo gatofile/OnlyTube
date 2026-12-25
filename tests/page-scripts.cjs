@@ -32,15 +32,35 @@ const CARD = '<ytm-search><ytm-video-with-context-renderer><ytm-media-item><a id
 const LIST = `<div id="player-container-id" style="position:fixed;top:48px;left:0;right:0"></div><div style="height:300px"></div><div class="page-container">${CARD}</div>`;
 const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Account</p></ytm-setting-category-collection-renderer></ytm-settings>';
 
+// A page with the functions of YouTube's own player.
+const REAL = `<ytm-watch><div id="movie_player" class="html5-video-player" style="position:relative;width:400px;height:225px;background:#000"><div class="html5-video-container">
+<video muted loop src="/clip.webm" style="position:absolute;width:400px;height:225px"></video></div><button id="pause" style="position:absolute;z-index:20;top:80px;left:180px">Pause</button></div>
+<dislike-button-view-model><button style="width:48px;height:48px">D</button></dislike-button-view-model></ytm-watch>
+<div id="list" style="position:absolute;z-index:30;top:300px;height:80px;width:400px;overflow-y:auto"><div style="height:900px">More</div></div>
+<script>(() => { const player = document.getElementById('movie_player'), video = document.querySelector('video');
+window.yt = { levels: ['hd1080', 'hd720', 'large', 'tiny', 'auto'], id: new URLSearchParams(location.search).get('v') || location.pathname.split('/')[2], live: false, set: [] };
+Object.assign(player, { getAvailableQualityLevels: () => yt.levels, setPlaybackQualityRange: (a, b) => yt.set.push(a + ' ' + b), getVideoData: () => ({ video_id: yt.id, isLive: yt.live }),
+getPlaybackRate: () => video.playbackRate, setPlaybackRate: rate => { video.playbackRate = rate; } }); })();</script>`;
+const SHORTS = `<a href="/shorts/x" id="link">x</a><ytm-pivot-bar-item-renderer><div class="pivot-shorts">Shorts</div></ytm-pivot-bar-item-renderer><ytm-reel-shelf-renderer>Shelf</ytm-reel-shelf-renderer>
+<grid-shelf-view-model id="grid"><ytm-shorts-lockup-view-model>S</ytm-shorts-lockup-view-model></grid-shelf-view-model><grid-shelf-view-model id="other">Videos</grid-shelf-view-model>
+<ytm-rich-section-renderer><ytm-shorts-lockup-view-model>S</ytm-shorts-lockup-view-model></ytm-rich-section-renderer><yt-tab-shape tab-title="Shorts">Shorts</yt-tab-shape><yt-tab-shape tab-title="Videos">Videos</yt-tab-shape>
+<ytm-video-with-context-renderer id="short"><a href="/shorts/y">y</a></ytm-video-with-context-renderer><ytm-video-with-context-renderer id="long"><a href="/watch?v=y">y</a></ytm-video-with-context-renderer>`;
+const asked = [];
+
 (async () => {
     const browser = await chromium.launch();
     const context = await browser.newContext({ viewport: { width: 400, height: 800 }, hasTouch: true, isMobile: true });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
+        if (url.host === 'returnyoutubedislikeapi.com') {
+            asked.push(route.request());
+            if (url.searchParams.get('videoId') === 'broken-0000') return route.fulfill({ status: 500, body: 'no' });
+            return route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: '{"likes":5,"dislikes":12345}' });
+        }
         if (url.pathname.endsWith('.webm')) return route.fulfill({ contentType: 'video/webm', body: readFileSync(join(__dirname, '../app/src/androidTest/assets/pip-test.webm')) });
         if (url.pathname.endsWith('.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="teal"/></svg>' });
         if (url.pathname.endsWith('.css')) return route.fulfill({ contentType: 'text/css', body: CSS });
-        return route.fulfill({ contentType: 'text/html', body: PAGE({ '/select_site': SETTINGS, '/feed/library': YOU, '/watch': WATCH, '/results': LIST }[url.pathname] || BODY) });
+        return route.fulfill({ contentType: 'text/html', body: PAGE({ '/select_site': SETTINGS, '/feed/library': YOU, '/watch': url.searchParams.has('real') ? REAL : WATCH, '/results': LIST, '/live/abcdefghij4': REAL, '/shorts/abcdefghij5': REAL, '/channel': SHORTS }[url.pathname] || BODY) });
     });
     // The app's side of the connection.
     await context.addInitScript(() => {
@@ -60,6 +80,7 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     });
     await context.addInitScript(read('theme.js'));
     await context.addInitScript(read('app-link.js'));
+    await context.addInitScript(read('choices.js'));
     await context.addInitScript(read('motion.js'));
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
@@ -68,7 +89,7 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     const open = async path => {
         await page.goto('https://m.youtube.com' + path);
         await page.addStyleTag({ content: read('dark.css') + read('look.css') + read('motion.css') });
-        for (const name of ['settings.js', 'player.js', 'home-refresh.js']) await page.evaluate(read(name));
+        for (const name of ['settings.js', 'player.js', 'video.js', 'home-refresh.js']) await page.evaluate(read(name));
     };
     const send = message => page.evaluate(m => window.app.send(m), message);
     const style = (selector, name, part) => page.evaluate(([s, n, p]) => getComputedStyle(document.querySelector(s), p)[n], [selector, name, part]);
@@ -152,7 +173,7 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     await openSheet();
     await page.waitForSelector(TIMER);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.ytListItemViewModelTitle')].map(e => e.textContent)),
-        ['Quality', 'Captions', 'Sleep timer', 'Loop', 'Copy']);
+        ['Quality', 'Captions', 'Audio only', 'Sleep timer', 'Loop', 'Copy']);
     const value = () => page.textContent(TIMER + ' .ytListItemViewModelTrailingSelectionText');
     assert.equal(await value(), 'Off');
     assert.equal(await page.getAttribute(TIMER, 'aria-label'), null);
@@ -296,6 +317,155 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     // The room beside the pictures.
     assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.video-thumbnail-container-large').getBoundingClientRect(); return [b.left, b.right]; }).then(([l, r]) => r - l < 400 || [l, r]), true, 'A picture goes from edge to edge');
 
+    // Hide Shorts, off until it is turned on, and right away on the next page.
+    const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false };
+    const choose = more => send({ ...CHOICES, ...more });
+    const hidden = () => page.evaluate(() => [...document.querySelectorAll('ytm-pivot-bar-item-renderer:has(.pivot-shorts), ytm-reel-shelf-renderer, #grid, #other, ytm-rich-section-renderer, yt-tab-shape, #short, #long, #home')]
+        .filter(part => getComputedStyle(part).display === 'none').length);
+    await open('/channel');
+    assert.equal(await hidden(), 0, 'Shorts were hidden without being asked');
+    await choose({ hideShorts: true });
+    assert.equal(await hidden(), 6, 'Shorts are still there, or something else went with them');
+    assert(await page.locator('#other').isVisible() && await page.locator('#long').isVisible() && await page.locator('[tab-title="Videos"]').isVisible());
+    await open('/channel');
+    assert.equal(await hidden(), 6, 'Shorts came back on the next page');
+    await choose({});
+    assert.equal(await hidden(), 0);
+
+    // The quality: once for each video, the best one up to the chosen one, and again for another connection.
+    const set = () => page.evaluate(() => window.yt.set);
+    const until = async (what, wanted, name) => {
+        for (let i = 0; i < 60 && JSON.stringify(await what()) !== JSON.stringify(wanted); i++) await page.waitForTimeout(50);
+        assert.deepEqual(await what(), wanted, name);
+    };
+    const settle = () => page.waitForTimeout(400);
+    await open('/watch?v=abcdefghij1&real');
+    await settle();
+    assert.deepEqual(await set(), [], 'The quality changed without a choice');
+    await page.evaluate(() => { window.yt.known = window.yt.levels; window.yt.levels = []; });
+    await choose({ quality: 'hd1440' });
+    await settle();
+    assert.deepEqual(await set(), [], 'A quality was set before the player knew them');
+    await page.evaluate(() => { window.yt.levels = window.yt.known; });
+    await until(set, ['hd1080 hd1080'], 'The nearest quality');
+    await page.evaluate(() => document.body.append(document.createElement('p')));
+    await settle();
+    assert.equal((await set()).length, 1, 'The quality was set twice, over a choice in the menu');
+    await choose({ quality: 'large' });
+    await until(set, ['hd1080 hd1080', 'large large'], 'The quality for mobile data');
+    await page.evaluate(() => { window.yt.id = 'abcdefghij2'; document.body.append(document.createElement('p')); });
+    await until(set, ['hd1080 hd1080', 'large large', 'large large'], 'The next video');
+    await choose({});
+    await until(set, ['hd1080 hd1080', 'large large', 'large large', 'auto auto'], 'Turned off');
+    await open('/');
+    await page.evaluate(() => { const player = document.createElement('div'); player.id = 'movie_player'; window.previewed = 0;
+        Object.assign(player, { getPlaybackRate: () => 1, getVideoData: () => ({ video_id: 'abcdefghij1' }), getAvailableQualityLevels: () => ['tiny'], setPlaybackQualityRange: () => window.previewed++ }); document.body.append(player); });
+    await choose({ quality: 'hd720' });
+    await settle();
+    assert.equal(await page.evaluate(() => window.previewed), 0, 'A preview in a list got the quality');
+
+    // The speed: from a menu it is remembered, from a finger that rests on the video it is not.
+    const rate = () => page.evaluate(() => document.querySelector('video').playbackRate);
+    const heard = name => page.evaluate(n => window.app.told.filter(m => n in m).map(m => m[n]), name);
+    const speedMenu = () => page.evaluate(() => { const menu = document.createElement('bottom-sheet-container'); menu.innerHTML = '<button id="faster" style="position:fixed;z-index:99;bottom:80px;left:0">1.5x</button>';
+        menu.firstChild.onclick = () => { document.querySelector('video').playbackRate = 1.5; menu.remove(); }; document.body.append(menu); });
+    await choose({ remember: true, speed: 1 });
+    await open('/watch?v=abcdefghij1&real');
+    await choose({ remember: true, speed: 1 });
+    await page.evaluate(() => { document.body.classList.add('prevent-highlights'); document.querySelector('video').playbackRate = 2; });
+    await settle();
+    await page.evaluate(() => { document.querySelector('video').playbackRate = 1; document.body.classList.remove('prevent-highlights'); });
+    await settle();
+    assert.deepEqual(await heard('speed'), [], 'The speed of a resting finger was remembered');
+    await speedMenu();
+    await page.click('#faster');
+    await until(() => heard('speed'), [1.5], 'The app was not told the speed');
+    await open('/watch?v=abcdefghij2&real');
+    await until(rate, 1.5, 'The next video plays at another speed');
+    await page.evaluate(() => { window.yt.live = true; document.querySelector('video').playbackRate = 1; document.body.append(document.createElement('p')); });
+    await settle();
+    assert.equal(await rate(), 1, 'A live video was sped up');
+    await choose({ speed: 1.5 });
+    await open('/watch?v=abcdefghij2&real');
+    await settle();
+    assert.equal(await rate(), 1, 'The speed was kept although that is off');
+
+    // Dislikes: only the ID leaves, once, and nothing is shown when there is no answer.
+    const dislikes = () => page.evaluate(() => document.querySelector('dislike-button-view-model').getAttribute('data-onlytube-dislikes'));
+    assert.equal(asked.length, 0, 'The service was asked while the counts are off');
+    await choose({ dislikes: true });
+    const written = new Intl.NumberFormat('pt-PT', { notation: 'compact', maximumFractionDigits: 0 }).format(12345);
+    await until(dislikes, written, 'No dislikes');
+    await shows('dislike-button-view-model', 'content', JSON.stringify(written), '::after');
+    await page.evaluate(() => document.body.append(document.createElement('p')));
+    await settle();
+    assert.equal(asked.length, 1, 'Asked more than once');
+    assert.equal(asked[0].url(), 'https://returnyoutubedislikeapi.com/votes?videoId=abcdefghij2');
+    const sentHeaders = await asked[0].allHeaders();
+    assert(!sentHeaders.referer && !sentHeaders.cookie, 'More than the ID was sent');
+    await page.evaluate(() => history.pushState({}, '', '/watch?v=broken-0000&real'));
+    await page.evaluate(() => document.body.append(document.createElement('p')));
+    await until(dislikes, null, 'The dislikes of another video stayed');
+    await choose({});
+    await until(dislikes, null);
+
+    // Audio only, from the player's menu and from the app.
+    await open('/watch?v=abcdefghij1&real');
+    await choose({ quality: 'hd720' });
+    await until(set, ['hd720 hd720']);
+    const COVER = '#onlytube-audio-cover', AUDIO = '#onlytube-player-audio';
+    assert.equal(await page.locator(COVER).count(), 0);
+    await page.evaluate(html => { const s = document.createElement('bottom-sheet-container'); s.style.cssText = 'position:fixed;z-index:99;bottom:0;background:#222'; s.innerHTML = html; document.body.append(s); }, SHEET);
+    await page.waitForSelector(AUDIO);
+    assert.equal(await page.locator(AUDIO + ' .ytListItemViewModelChevronIcon').count(), 0, 'A row that opens nothing has an arrow');
+    await page.evaluate(selector => document.querySelector(selector + ' button').click(), AUDIO);
+    assert.equal(await page.locator(COVER).count(), 0, 'A page script turned audio only on');
+    await page.evaluate(() => document.querySelector('video').play());
+    await until(async () => (await heard('video')).at(-1) != null, true, 'The app does not know the video');
+    await page.click(AUDIO);
+    await page.waitForSelector(COVER, { state: 'attached' });
+    assert.equal(await page.locator('player-settings-menu').count(), 0, 'The menu stayed open');
+    await until(() => heard('audio'), [true], 'The app was not told about audio only');
+    await until(set, ['hd720 hd720', 'tiny tiny'], 'Audio only takes the smallest picture');
+    assert.equal(await style('video', 'opacity'), '0');
+    assert(await style(COVER + ' i', 'backgroundImage') === 'url("https://i.ytimg.com/vi/abcdefghij1/hqdefault.jpg")');
+    await page.click('#pause', { trial: true });
+    assert.equal(await page.evaluate(() => document.querySelector('video').paused), false, 'The sound stopped');
+    if (process.env.PICTURES) await page.screenshot({ path: join(process.env.PICTURES, 'audio.png') });
+    await open('/shorts/abcdefghij5');
+    await settle();
+    assert.equal(await page.locator(COVER).count(), 0, 'A Short was covered');
+    await open('/live/abcdefghij4');
+    await page.waitForSelector(COVER, { state: 'attached' });
+    await choose({ quality: 'hd720' });
+    await until(() => page.locator(COVER).count(), 0);
+    await until(async () => (await set()).at(-1), 'hd720 hd720', 'The quality did not come back');
+    assert.equal(await style('video', 'opacity'), '1');
+
+    // Where a finger may swipe: on a fullscreen video, not on a list above it, and not when it is off.
+    const cdp = await context.newCDPSession(page);
+    const touchAt = async (x, y) => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(100);
+    };
+    await open('/watch?v=abcdefghij1&real');
+    await choose({ swipe: true });
+    await touchAt(50, 200);
+    assert.deepEqual(await heard('swipe'), [], 'A finger on the page was reported');
+    await page.evaluate(() => { document.querySelector('#pause').onclick = () => document.documentElement.requestFullscreen(); });
+    await page.click('#pause');
+    await page.waitForFunction(() => document.fullscreenElement);
+    const earlier = (await heard('swipe')).length;
+    const video = await page.locator('video').boundingBox(), list = await page.locator('#list').boundingBox();
+    await touchAt(50, video.y + 150);
+    await touchAt(50, list.y + 40);
+    assert.deepEqual((await heard('swipe')).slice(earlier), [true, false], 'The place of the finger');
+    await choose({});
+    await touchAt(50, video.y + 150);
+    assert.equal((await heard('swipe')).length, earlier + 2, 'Reported while off');
+    await page.evaluate(() => document.exitFullscreen());
+
     // Pulling Home down to refresh it.
     await open('/');
     const touch = await context.newCDPSession(page);
@@ -314,5 +484,5 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
 
     assert.deepEqual(errors, []);
     await browser.close();
-    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement and pulling to refresh.');
+    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement, Shorts, quality, speed, dislikes, audio only, swipes and pulling to refresh.');
 })().catch(error => { console.error('FAIL:', error); process.exit(1); });

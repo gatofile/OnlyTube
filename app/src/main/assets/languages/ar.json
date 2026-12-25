@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "الصوت فقط",
   "Off": "معطّل",
+  "On": "تشغيل",
   "OnlyTube settings": "إعدادات OnlyTube",
   "Sleep timer": "مؤقت النوم"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "ينخفض الصوت تدريجيًا في النهاية.",
   "Pause the video before clearing cache.": "أوقف الفيديو مؤقتًا قبل تحرير المساحة.",
   "Your YouTube sign-in will stay in place after the update.": "ستبقى مسجّل الدخول إلى YouTube بعد التحديث.",
-  "Green": "أخضر"
+  "Green": "أخضر",
+  "Video": "الفيديو",
+  "Default video quality": "جودة الفيديو الافتراضية",
+  "Videos start in the quality you choose": "تبدأ الفيديوهات بالجودة التي تختارها",
+  "Quality on Wi-Fi": "الجودة على Wi-Fi",
+  "Quality on mobile data": "الجودة على بيانات الجوّال",
+  "Automatic": "تلقائي",
+  "Remember playback speed": "تذكُّر سرعة التشغيل",
+  "New videos play at the speed you last chose": "تعمل الفيديوهات الجديدة بآخر سرعة اخترتها",
+  "Swipe for brightness and volume": "السحب للسطوع ومستوى الصوت",
+  "In fullscreen: brightness on the left, volume on the right": "في وضع ملء الشاشة: السطوع على اليسار والصوت على اليمين",
+  "Dislike counts": "عدد مرات عدم الإعجاب",
+  "How many people disliked a video": "عدد من لم يعجبهم الفيديو",
+  "A cover instead of the video, to save data": "غلاف بدلاً من الفيديو لتوفير البيانات",
+  "Hide Shorts": "إخفاء Shorts",
+  "No Shorts in lists, search and the bar below": "بدون Shorts في القوائم والبحث والشريط السفلي",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "تأتي أعداد عدم الإعجاب من returnyoutubedislikeapi.com، الذي يتلقى معرّف الفيديو."
  }
 }

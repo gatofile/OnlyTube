@@ -1,4 +1,4 @@
-// What OnlyTube adds to YouTube's player: the sleep timer in its settings menu and the video alone in
+// What OnlyTube adds to YouTube's player: two rows in its settings menu, and the video alone in
 // picture-in-picture. Also marks the You page, which dark.css keeps free of the color of the profile picture.
 (() => {
     'use strict';
@@ -15,34 +15,47 @@
         return svg;
     }
 
-    // The sleep timer, as one more row in the menu behind the player's gear.
+    // The sleep timer and sound alone, as more rows in the menu behind the player's gear.
     const VALUE = '.ytListItemViewModelTrailingSelectionText';
-    let row = null, ticking = null;
+    let ticking = null;
     function clock(milliseconds) {
         const seconds = Math.max(0, Math.ceil(milliseconds / 1000)), two = number => String(number).padStart(2, '0');
         const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds / 60) % 60;
         return (hours ? `${hours}:${two(minutes)}` : minutes) + `:${two(seconds % 60)}`;
     }
+    const ROWS = [{
+        id: 'onlytube-player-audio', title: 'Audio only', shape: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5ZM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5Z', row: null,
+        offered: () => !!page.choices && /^\/(?:watch|live)\b/.test(location.pathname),
+        value: () => page.say(page.choices.audio ? 'On' : 'Off'),
+        use() {
+            page.choices.audio = !page.choices.audio;
+            page.keepChoices();
+            page.tell({ audio: page.choices.audio });
+            for (const change of page.changes) change();
+        }
+    }, {
+        id: 'onlytube-player-sleep', title: 'Sleep timer', shape: 'M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z', row: null, opens: true,
+        offered: () => true,
+        value: () => !page.sleeping ? page.say('Off') : page.sleepLabel || clock(page.sleepsAt - Date.now()),
+        use: () => browser.runtime.sendNativeMessage('onlytube_settings', 'open-sleep-timer')
+            .catch(error => console.warn('OnlyTube could not open its menu', error))
+    }];
+    const OURS = ROWS.map(({ id }) => '#' + id).join(', ');
     function label(element, text) {
         if (element && element.textContent !== text) element.textContent = text;
     }
-    function tellTime() {
-        if (!row?.isConnected) { clearInterval(ticking); ticking = null; return; }
-        label(row.querySelector('.ytListItemViewModelTitle'), page.say('Sleep timer'));
-        label(row.querySelector(VALUE), !page.sleeping ? page.say('Off') : page.sleepLabel || clock(page.sleepsAt - Date.now()));
-    }
-    function openTimer(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!event.isTrusted) return;
-        row.closest('bottom-sheet-container')?.querySelector('.close-button')?.click();
-        browser.runtime.sendNativeMessage('onlytube_settings', 'open-sleep-timer')
-            .catch(error => console.warn('OnlyTube could not open its menu', error));
+    function tellRows() {
+        const shown = ROWS.filter(({ row }) => row?.isConnected);
+        if (!shown.length) { clearInterval(ticking); ticking = null; return; }
+        for (const { row, title, value } of shown) {
+            label(row.querySelector('.ytListItemViewModelTitle'), page.say(title));
+            label(row.querySelector(VALUE), value());
+        }
     }
     /** A copy of one of YouTube's own rows, so it looks like the others in every version. */
-    function makeRow(pattern) {
+    function makeRow(pattern, kind) {
         const made = pattern.cloneNode(true);
-        made.id = 'onlytube-player-sleep';
+        made.id = kind.id;
         for (const part of [made, ...made.querySelectorAll('*')]) {
             if (part !== made) part.removeAttribute('id');
             part.removeAttribute('aria-label');
@@ -51,29 +64,43 @@
             part.classList.remove('ytListItemViewModelDisabled', 'ytListItemViewModelHovered');
         }
         made.querySelector('.ytListItemViewModelSubtitleContainer')?.remove();
-        made.querySelector('.ytListItemViewModelLeading')?.replaceChildren(icon(24, 'M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z'));
-        // YouTube's own arrow may still be on its way.
+        made.querySelector('.ytListItemViewModelLeading')?.replaceChildren(icon(24, kind.shape));
+        // YouTube's own arrow may still be on its way. A row that only turns something on has none.
         const arrow = made.querySelector('.ytListItemViewModelChevronIcon');
-        if (arrow && !arrow.querySelector('svg')) arrow.replaceChildren(icon(18, 'm9 5 7 7-7 7'));
-        made.addEventListener('click', openTimer, true);
+        if (!kind.opens) arrow?.remove();
+        else if (arrow && !arrow.querySelector('svg')) arrow.replaceChildren(icon(18, 'm9 5 7 7-7 7'));
+        made.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.isTrusted) return;
+            made.closest('bottom-sheet-container')?.querySelector('.close-button')?.click();
+            kind.use();
+        }, true);
         return made;
     }
-    function addRow() {
+    function addRows() {
         const menu = [...document.querySelectorAll('player-settings-menu')].find(found => !found.closest('.onlytube-ghost'));
-        if (!menu) { row = null; return; }
-        const rows = [...menu.querySelectorAll('yt-list-item-view-model')].filter(item => item.id !== 'onlytube-player-sleep' && !item.closest('switch-list-item-view-model'));
+        if (!menu) { for (const kind of ROWS) kind.row = null; return; }
+        const rows = [...menu.querySelectorAll('yt-list-item-view-model')].filter(item => !item.matches(OURS) && !item.closest('switch-list-item-view-model'));
         const valued = rows.filter(item => item.querySelector(VALUE));
         const last = valued.at(-1) || rows.at(-1);
         if (!last) return;
-        // Made before the rows with a value were there.
-        if (row && menu.contains(row) && (row.querySelector(VALUE) || !valued.length)) return;
-        row?.remove();
-        row = makeRow(valued.findLast(item => !item.querySelector('.ytListItemViewModelDisabled')) || last);
         let place = last;
         while (place.parentElement !== menu) place = place.parentElement;
-        place.after(row);
-        tellTime();
-        ticking ??= setInterval(tellTime, 1000);
+        for (const kind of ROWS) {
+            const { row } = kind;
+            // Made again when it came before the rows with a value were there.
+            if (!row || !menu.contains(row) || !row.querySelector(VALUE) && valued.length) {
+                row?.remove();
+                kind.row = null;
+                if (!kind.offered()) continue;
+                kind.row = makeRow(valued.findLast(item => !item.querySelector('.ytListItemViewModelDisabled')) || last, kind);
+                place.after(kind.row);
+            }
+            place = kind.row;
+        }
+        tellRows();
+        ticking ??= setInterval(tellRows, 1000);
     }
 
     // The video that picture-in-picture would show. Silent previews in a list are not worth a window.
@@ -86,7 +113,8 @@
             .sort((a, b) => size(b) - size(a))[0] || null;
     }
     function tellVideo() {
-        const video = playingVideo();
+        // Sound alone has nothing to show in a small window.
+        const video = !alone && page.choices?.audio && root.hasAttribute('data-onlytube-audio') ? null : playingVideo();
         if (alone && !video) return;
         let state = null;
         if (alone) state = { width: video.videoWidth, height: video.videoHeight }; // Its place in the small window says nothing.
@@ -170,7 +198,7 @@
             root.toggleAttribute('data-onlytube-you', /^\/feed\/(?:you|library|account)\/?$/.test(path));
             videoChanged();
         }
-        addRow();
+        addRows();
     }
     let pending = false;
     const schedule = () => {
@@ -178,7 +206,8 @@
         pending = true;
         requestAnimationFrame(() => { pending = false; sync(); });
     };
-    page.changes.add(tellTime);
+    page.changes.add(tellRows);
+    page.changes.add(videoChanged);
     new MutationObserver(schedule).observe(root, { subtree: true, childList: true });
     window.addEventListener('popstate', schedule);
     sync();

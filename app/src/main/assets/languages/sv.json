@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Endast ljud",
   "Off": "Av",
+  "On": "På",
   "OnlyTube settings": "OnlyTube-inställningar",
   "Sleep timer": "Sovtimer"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Ljudet tonas ut på slutet.",
   "Pause the video before clearing cache.": "Pausa videon innan du frigör utrymme.",
   "Your YouTube sign-in will stay in place after the update.": "Du förblir inloggad på YouTube efter uppdateringen.",
-  "Green": "Grön"
+  "Green": "Grön",
+  "Video": "Video",
+  "Default video quality": "Standardkvalitet för video",
+  "Videos start in the quality you choose": "Videor startar i den kvalitet du väljer",
+  "Quality on Wi-Fi": "Kvalitet på wifi",
+  "Quality on mobile data": "Kvalitet på mobildata",
+  "Automatic": "Automatisk",
+  "Remember playback speed": "Kom ihåg uppspelningshastighet",
+  "New videos play at the speed you last chose": "Nya videor spelas i den hastighet du valde senast",
+  "Swipe for brightness and volume": "Svep för ljusstyrka och volym",
+  "In fullscreen: brightness on the left, volume on the right": "I helskärm: ljusstyrka till vänster, volym till höger",
+  "Dislike counts": "Antal ogillar",
+  "How many people disliked a video": "Hur många som ogillar en video",
+  "A cover instead of the video, to save data": "Ett omslag i stället för videon, för att spara data",
+  "Hide Shorts": "Dölj Shorts",
+  "No Shorts in lists, search and the bar below": "Inga Shorts i listor, sökning och fältet längst ned",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Antalet ogillar kommer från returnyoutubedislikeapi.com, som får videons ID."
  }
 }

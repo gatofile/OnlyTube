@@ -1,4 +1,4 @@
-OnlyTube 1.8.20261225.004b (beta)
+OnlyTube 1.8.20261225.005b (beta)
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
@@ -18,9 +18,9 @@ Refresh Home by tapping the YouTube logo or pulling down from the top of the fee
 
 Videos, pages and menus open and close with short animations. A tapped video grows into the player at once, above a sketch of its page, until YouTube has the page ready. They follow the Animations switch in OnlyTube settings and Android's own setting for reduced motion. The browser cache is emptied once a month, or on demand with Free up space.
 
-Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
+Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs. Dislike counts come from returnyoutubedislikeapi.com, which gets the ID of the opened video; the Dislike counts switch turns that off.
 
-OnlyTube settings also has the sleep timer, which is in the settings menu of YouTube's player too, black theme, accent color, menu animations, languages, reload player, free up space, beta updates, What's new, report a problem and restore defaults. Translations are in app/src/main/assets/languages, with the English text as the key.
+OnlyTube settings also has the sleep timer, which is in the settings menu of YouTube's player too, black theme, accent color, menu animations, languages, reload player, free up space, beta updates, What's new, report a problem and restore defaults. Under Video, each with its own switch: default quality for Wi-Fi and mobile data, remembered playback speed, swipes for brightness and volume in fullscreen, dislike counts, audio only and hiding Shorts. Translations are in app/src/main/assets/languages, with the English text as the key.
 
 Checks GitHub for a newer release when opened, unless automatic checks are off. Pre-releases are offered only with Beta updates on. Downloads stay inside OnlyTube, with progress and SHA-256, package, version and signature verification. Automatic downloads on unmetered networks are optional; Android always confirms installation. An in-memory five-minute cooldown avoids repeated requests during quick app switching. Checks do not block playback. The release feed becomes active when the public GitHub release is published.
 

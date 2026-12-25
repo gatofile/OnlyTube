@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Yalnızca ses",
   "Off": "Kapalı",
+  "On": "Açık",
   "OnlyTube settings": "OnlyTube ayarları",
   "Sleep timer": "Uyku zamanlayıcısı"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Ses sonunda yavaşça kısılır.",
   "Pause the video before clearing cache.": "Yer açmadan önce videoyu duraklat.",
   "Your YouTube sign-in will stay in place after the update.": "Güncellemeden sonra YouTube oturumun açık kalır.",
-  "Green": "Yeşil"
+  "Green": "Yeşil",
+  "Video": "Video",
+  "Default video quality": "Varsayılan video kalitesi",
+  "Videos start in the quality you choose": "Videolar seçtiğin kalitede başlar",
+  "Quality on Wi-Fi": "Wi-Fi’da kalite",
+  "Quality on mobile data": "Mobil veride kalite",
+  "Automatic": "Otomatik",
+  "Remember playback speed": "Oynatma hızını hatırla",
+  "New videos play at the speed you last chose": "Yeni videolar son seçtiğin hızda oynar",
+  "Swipe for brightness and volume": "Parlaklık ve ses için kaydır",
+  "In fullscreen: brightness on the left, volume on the right": "Tam ekranda: solda parlaklık, sağda ses",
+  "Dislike counts": "Beğenmeme sayısı",
+  "How many people disliked a video": "Bir videoyu kaç kişinin beğenmediği",
+  "A cover instead of the video, to save data": "Veri tasarrufu için video yerine kapak",
+  "Hide Shorts": "Shorts’u gizle",
+  "No Shorts in lists, search and the bar below": "Listelerde, aramada ve alt çubukta Shorts yok",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Beğenmeme sayıları, videonun kimliğini alan returnyoutubedislikeapi.com adresinden gelir."
  }
 }

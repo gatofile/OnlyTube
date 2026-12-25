@@ -156,6 +156,8 @@ final class MenuChecks {
         checkDarkPage("YouTube");
         menus();
         looks();
+        videoSettings();
+        swipes();
         extension();
         sleepTimer();
         recovery();
@@ -242,6 +244,119 @@ final class MenuChecks {
         checkDarkPage("YouTube with the black theme");
     }
 
+    private static final String[] CHOICES = {VideoChoices.QUALITY, VideoChoices.SPEED, VideoChoices.SWIPES, VideoChoices.DISLIKES, VideoChoices.AUDIO, VideoChoices.HIDE_SHORTS};
+    private static final String[] SWITCHES = {"onlytube-quality", "onlytube-speed", "onlytube-swipes", "onlytube-dislikes", "onlytube-audio", "onlytube-hide-shorts"};
+    private static boolean byDefault(String choice) { return !VideoChoices.AUDIO.equals(choice) && !VideoChoices.HIDE_SHORTS.equals(choice); }
+
+    private void show(String tag) {
+        test.runOnMainSync(() -> {
+            View row = more().getWindow().getDecorView().findViewWithTag(tag);
+            row.requestRectangleOnScreen(new android.graphics.Rect(0, 0, row.getWidth(), row.getHeight()), true);
+        });
+    }
+
+    private void videoSettings() {
+        openMain();
+        press(this::main, "onlytube-more");
+        await(() -> open(more()), "More settings did not open");
+        show("onlytube-hide-shorts");
+        shot("more-video");
+        for (int i = 0; i < CHOICES.length; i++) {
+            String choice = CHOICES[i];
+            check(app.video.on(choice) == byDefault(choice), choice + " starts the wrong way");
+            setSwitch(SWITCHES[i], !byDefault(choice));
+            check(app.video.on(choice) != byDefault(choice), choice + " did not change");
+        }
+        check(!onMain(() -> more().getWindow().getDecorView().findViewWithTag("onlytube-quality-wifi").isEnabled()), "The qualities can be chosen while they are off");
+        check(app.video.level(false).isEmpty(), "There is a quality while it is off");
+        shot("more-video-changed");
+        for (int i = 0; i < CHOICES.length; i++) if (byDefault(CHOICES[i])) setSwitch(SWITCHES[i], true);
+        check("hd1080".equals(app.video.level(false)) && "large".equals(app.video.level(true)), "The first qualities are wrong");
+        press(this::more, "onlytube-quality-mobile");
+        await(() -> open(opened()) && opened().getListView() != null, "The qualities did not open");
+        shot("quality-mobile");
+        test.runOnMainSync(() -> opened().getListView().performItemClick(null, 6, 6));
+        await(() -> open(more()) && "medium".equals(app.video.level(true)), "The quality did not change");
+        check("hd1080".equals(app.video.level(false)), "The quality on Wi-Fi changed too");
+        button(this::more, AlertDialog.BUTTON_POSITIVE);
+        button(this::main, AlertDialog.BUTTON_POSITIVE);
+        load("https://m.youtube.com/results?search_query=music", "results-without-shorts");
+        fromPage("{\"speed\":1.5}");
+        await(() -> app.video.speed() == 1.5, "The speed was not kept");
+    }
+
+    /** A message like the page's own. */
+    private void fromPage(String message) {
+        test.runOnMainSync(() -> {
+            try {
+                java.lang.reflect.Field port = PhoneUiBridge.class.getDeclaredField("port");
+                port.setAccessible(true);
+                app.phoneUi.onPortMessage(new org.json.JSONObject(message), (org.mozilla.geckoview.WebExtension.Port)port.get(app.phoneUi));
+            } catch (ReflectiveOperationException | org.json.JSONException error) { throw new AssertionError(error); }
+        });
+    }
+
+    /** One finger from one height to another, both as parts of the screen. */
+    private void swipe(float side, float from, float to, boolean onVideo, String name) {
+        int[] corner = new int[2];
+        test.runOnMainSync(() -> activity.root.getLocationOnScreen(corner));
+        float x = corner[0] + activity.root.getWidth() * side, top = corner[1], height = activity.root.getHeight();
+        long down = SystemClock.uptimeMillis();
+        touch(down, android.view.MotionEvent.ACTION_DOWN, x, top + height * from);
+        if (onVideo) fromPage("{\"swipe\":true}");
+        for (int i = 1; i <= 20; i++) { touch(down, android.view.MotionEvent.ACTION_MOVE, x, top + height * (from + (to - from) * i / 20)); SystemClock.sleep(10); }
+        touch(down, android.view.MotionEvent.ACTION_UP, x, top + height * to);
+        test.waitForIdleSync();
+        if (name != null) {
+            Bitmap screen = test.getUiAutomation().takeScreenshot();
+            if (screen == null) return;
+            try (FileOutputStream out = new FileOutputStream(new File(pictures, String.format(java.util.Locale.ROOT, "%02d-%s.png", ++picture, name)))) { screen.compress(Bitmap.CompressFormat.PNG, 100, out); }
+            catch (java.io.IOException error) { throw new AssertionError(error); }
+            screen.recycle();
+        }
+    }
+    private void touch(long down, int action, float x, float y) {
+        android.view.MotionEvent event = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
+        event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        check(test.getUiAutomation().injectInputEvent(event, true), "Android did not take the touch");
+        event.recycle();
+    }
+
+    private void swipes() {
+        android.media.AudioManager audio = activity.getSystemService(android.media.AudioManager.class);
+        int stream = android.media.AudioManager.STREAM_MUSIC, first = audio.getStreamVolume(stream), loudest = audio.getStreamMaxVolume(stream);
+        audio.setStreamVolume(stream, loudest / 2, 0);
+        int middle = audio.getStreamVolume(stream);
+        java.util.function.Supplier<Float> brightness = () -> onMain(() -> activity.getWindow().getAttributes().screenBrightness);
+        swipe(.1f, .4f, .6f, true, null);
+        check(brightness.get() < 0, "A swipe on a page changed the brightness");
+        test.runOnMainSync(() -> activity.setPlayerFullscreen(true));
+        SystemClock.sleep(3_000L);
+        swipe(.1f, .4f, .6f, false, null);
+        swipe(.5f, .4f, .6f, true, null);
+        check(brightness.get() < 0 && audio.getStreamVolume(stream) == middle, "A swipe beside the video or in its middle changed something");
+        swipe(.1f, .8f, .2f, true, "swipe-brightness");
+        float bright = brightness.get();
+        check(bright > .5f, "The brightness did not go up: " + bright);
+        swipe(.1f, .2f, .7f, true, null);
+        check(brightness.get() >= 0 && brightness.get() < bright - .3f, "The brightness did not go down: " + brightness.get());
+        SystemClock.sleep(1_200L);
+        swipe(.9f, .7f, .35f, true, "swipe-volume");
+        check(audio.getStreamVolume(stream) > middle, "The volume did not go up");
+        swipe(.9f, .2f, .85f, true, null);
+        check(audio.getStreamVolume(stream) < middle, "The volume did not go down");
+        app.video.turn(VideoChoices.SWIPES, false);
+        int now = audio.getStreamVolume(stream);
+        swipe(.9f, .8f, .3f, true, null);
+        check(audio.getStreamVolume(stream) == now, "A swipe did something while that is off");
+        app.video.turn(VideoChoices.SWIPES, true);
+        test.runOnMainSync(() -> activity.setPlayerFullscreen(false));
+        check(brightness.get() < 0, "The brightness stayed after the video");
+        audio.setStreamVolume(stream, first, 0);
+        SystemClock.sleep(2_000L);
+        load("https://m.youtube.com/", "youtube-after-swipes");
+    }
+
     private void extension() {
         for (boolean on : new boolean[]{false, true}) {
             openMain();
@@ -320,6 +435,8 @@ final class MenuChecks {
         await(() -> !Theme.black() && Theme.choice() == 0, "The defaults did not come back");
         check(Texts.SAME_AS_YOUTUBE.equals(Texts.chosen(activity)), "The language did not go back");
         check(activity.updates.betaUpdatesEnabled(), "Beta updates must stay on");
+        for (String choice : CHOICES) check(app.video.on(choice) == byDefault(choice), choice + " did not go back");
+        check(app.video.quality(true) == 5 && app.video.speed() == 1, "The quality or speed did not go back");
         shot("restored");
     }
 }

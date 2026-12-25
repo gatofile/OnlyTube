@@ -65,8 +65,10 @@ const strings = Object.fromEntries([...read(path.join(main,'res/values/update_st
   .map(([,name,value])=>[name,value.replace(/\\'/g,"'").replace(/\\n/g,'\n').replace(/&amp;/g,'&').replace(/^"|"$/g,'')]));
 for (const [name,value] of Object.entries(strings)) { literals.add(value); if (value !== 'OnlyTube %1$s') assert.ok(value in app,`${name} has no translations: ${value}`); }
 
-const script = ['settings.js','player.js'].map(name=>read(path.join(main,'assets/appearance',name))).join('\n');
+const script = ['settings.js','player.js','video.js'].map(name=>read(path.join(main,'assets/appearance',name))).join('\n');
 const named = calls(script,'say(').flatMap(args=>(args.match(/'[^'\n]*'/g) || []).map(value=>value.slice(1,-1)));
+// The names of the rows in the player's menu.
+for (const [,name] of script.matchAll(/\btitle: '([^'\n]*)'/g)) named.push(name);
 assert.ok(named.length >= 2,'The texts of the page were not found');
 assert.deepEqual([...new Set(named)].sort(),Object.keys(page).sort(),'The page and its translations differ');
 assert.deepEqual(Object.keys(app).filter(value=>!literals.has(value)),[],'Translations of texts that no longer exist');

@@ -1,0 +1,81 @@
+# Runs the test of the release many times; removed again before the release.
+name: The playback test again and again on six devices, and the menus on two of them
+on:
+  push:
+    branches: [claude/clever-hawking-iowt93]
+    paths: ['.github/workflows/device-lab.yml']
+permissions:
+  contents: read
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [one, two, three, four, five, six]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17', cache: gradle}
+      - name: Build with a key of its own
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" >/dev/null
+          ./gradlew --no-daemon -q :app:assembleRelease :app:assembleReleaseAndroidTest
+          keytool -genkeypair -keystore lab.jks -storepass labonly -alias lab -keyalg RSA -dname CN=lab
+          find app/build/outputs/apk -name '*.apk'
+          T="$ANDROID_HOME/build-tools/36.0.0"
+          "$T/zipalign" -f -P 16 4 "$(find app/build/outputs/apk/release -name '*.apk')" a.apk
+          "$T/zipalign" -f -P 16 4 "$(find app/build/outputs/apk/androidTest -name '*.apk')" t.apk
+          "$T/apksigner" sign --ks lab.jks --ks-pass pass:labonly a.apk
+          "$T/apksigner" sign --ks lab.jks --ks-pass pass:labonly t.apk
+          sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
+          cat > lab.sh <<'SH'
+          adb logcat -G 32M; adb logcat -c; adb install a.apk && adb install t.apk
+          adb shell settings put global hide_error_dialogs 1
+          adb shell am start -W -n app.onlytube/app.tubeonly.MainActivity; sleep 12; adb shell am force-stop app.onlytube
+          mkdir -p out; good=0; bad=0
+          if [ "$1" = one ] || [ "$1" = six ]; then
+              timeout 600 adb shell am instrument -w -e menus true app.onlytube.test/app.tubeonly.SmokeInstrumentation > said.txt
+              if grep -q PASS: said.txt && ! grep -q FAIL: said.txt; then good=1; echo "== MENUS good"; else bad=1; echo "== MENUS bad"; cat said.txt; adb exec-out screencap -p > out/failed-menus.png; fi
+              adb shell am force-stop app.onlytube; sleep 1
+          fi
+          end=$((SECONDS + 420))
+          while [ $SECONDS -lt $end ]; do
+              timeout 400 adb shell am instrument -w app.onlytube.test/app.tubeonly.SmokeInstrumentation > said.txt
+              if grep -q PASS: said.txt && ! grep -q FAIL: said.txt; then good=$((good + 1)); else bad=$((bad + 1)); cat said.txt; adb exec-out screencap -p > out/failed-$bad.png; fi
+              adb shell am force-stop app.onlytube; sleep 1
+          done
+          adb logcat -d -v time > lab.txt
+          adb pull /sdcard/Android/data/app.onlytube/files/menus out/ >/dev/null
+          echo "== TESTS good $good bad $bad"
+          grep -aE "OnlyTubeTest|OnlyTube *\(|ANR in|Process: app.onlytube" lab.txt | cut -c1-220 | tail -150
+          [ $good -gt 0 ] && [ $bad = 0 ]
+          SH
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          disable-linux-hw-accel: false
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disk-size: 8192M
+          ram-size: 6144M
+          cores: ${{ (matrix.backend == 'five' || matrix.backend == 'six') && 2 || 4 }}
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swangle_indirect -no-snapshot
+          script: bash lab.sh ${{ matrix.backend }}
+      - name: Print small pictures
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/p" && "$RUNNER_TEMP/p/bin/pip" -q install pillow
+          "$RUNNER_TEMP/p/bin/python" - <<'PY'
+          import base64, io, pathlib
+          from PIL import Image
+          for path in sorted(pathlib.Path("out").rglob("*.png")):
+              image = Image.open(path).convert("RGB"); image.thumbnail((360, 800))
+              out = io.BytesIO(); image.save(out, "JPEG", quality=70)
+              print("PICTURE", path.name.replace(" ", "-"), base64.b64encode(out.getvalue()).decode())
+          PY

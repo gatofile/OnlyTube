@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Audio lang",
   "Off": "Naka-off",
+  "On": "Naka-on",
   "OnlyTube settings": "Mga setting ng OnlyTube",
   "Sleep timer": "Sleep timer"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Unti-unting humihina ang tunog sa dulo.",
   "Pause the video before clearing cache.": "I-pause ang video bago magbakante ng espasyo.",
   "Your YouTube sign-in will stay in place after the update.": "Mananatili kang naka-sign in sa YouTube pagkatapos ng update.",
-  "Green": "Berde"
+  "Green": "Berde",
+  "Video": "Video",
+  "Default video quality": "Default na kalidad ng video",
+  "Videos start in the quality you choose": "Nagsisimula ang mga video sa kalidad na pipiliin mo",
+  "Quality on Wi-Fi": "Kalidad sa Wi-Fi",
+  "Quality on mobile data": "Kalidad sa mobile data",
+  "Automatic": "Awtomatiko",
+  "Remember playback speed": "Tandaan ang bilis ng pag-play",
+  "New videos play at the speed you last chose": "Nagpe-play ang mga bagong video sa huling bilis na pinili mo",
+  "Swipe for brightness and volume": "Mag-swipe para sa liwanag at volume",
+  "In fullscreen: brightness on the left, volume on the right": "Sa fullscreen: liwanag sa kaliwa, volume sa kanan",
+  "Dislike counts": "Bilang ng dislike",
+  "How many people disliked a video": "Ilang tao ang nag-dislike sa video",
+  "A cover instead of the video, to save data": "Cover sa halip na video, para makatipid sa data",
+  "Hide Shorts": "Itago ang Shorts",
+  "No Shorts in lists, search and the bar below": "Walang Shorts sa mga listahan, paghahanap at bar sa ibaba",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Galing ang bilang ng dislike sa returnyoutubedislikeapi.com, na nakakakuha ng ID ng video."
  }
 }

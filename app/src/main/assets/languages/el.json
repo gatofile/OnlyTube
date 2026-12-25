@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Μόνο ήχος",
   "Off": "Ανενεργό",
+  "On": "Ενεργό",
   "OnlyTube settings": "Ρυθμίσεις OnlyTube",
   "Sleep timer": "Χρονοδιακόπτης ύπνου"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Ο ήχος χαμηλώνει σταδιακά στο τέλος.",
   "Pause the video before clearing cache.": "Κάνε παύση στο βίντεο πριν ελευθερώσεις χώρο.",
   "Your YouTube sign-in will stay in place after the update.": "Θα παραμείνεις συνδεδεμένος στο YouTube μετά την ενημέρωση.",
-  "Green": "Πράσινο"
+  "Green": "Πράσινο",
+  "Video": "Βίντεο",
+  "Default video quality": "Προεπιλεγμένη ποιότητα βίντεο",
+  "Videos start in the quality you choose": "Τα βίντεο ξεκινούν στην ποιότητα που επιλέγεις",
+  "Quality on Wi-Fi": "Ποιότητα σε Wi-Fi",
+  "Quality on mobile data": "Ποιότητα σε δεδομένα κινητής",
+  "Automatic": "Αυτόματα",
+  "Remember playback speed": "Απομνημόνευση ταχύτητας αναπαραγωγής",
+  "New videos play at the speed you last chose": "Τα νέα βίντεο παίζουν στην τελευταία ταχύτητα που επέλεξες",
+  "Swipe for brightness and volume": "Σάρωση για φωτεινότητα και ένταση",
+  "In fullscreen: brightness on the left, volume on the right": "Σε πλήρη οθόνη: φωτεινότητα αριστερά, ένταση δεξιά",
+  "Dislike counts": "Αριθμός «Δεν μου αρέσει»",
+  "How many people disliked a video": "Σε πόσους δεν άρεσε ένα βίντεο",
+  "A cover instead of the video, to save data": "Εξώφυλλο αντί για βίντεο, για λιγότερα δεδομένα",
+  "Hide Shorts": "Απόκρυψη Shorts",
+  "No Shorts in lists, search and the bar below": "Χωρίς Shorts στις λίστες, την αναζήτηση και την κάτω γραμμή",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Οι αριθμοί «Δεν μου αρέσει» προέρχονται από το returnyoutubedislikeapi.com, που λαμβάνει το αναγνωριστικό του βίντεο."
  }
 }

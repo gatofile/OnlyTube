@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Kun lyd",
   "Off": "Fra",
+  "On": "Til",
   "OnlyTube settings": "OnlyTube-indstillinger",
   "Sleep timer": "Sleeptimer"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Lyden toner ud til sidst.",
   "Pause the video before clearing cache.": "Sæt videoen på pause, før du frigør plads.",
   "Your YouTube sign-in will stay in place after the update.": "Du forbliver logget ind på YouTube efter opdateringen.",
-  "Green": "Grøn"
+  "Green": "Grøn",
+  "Video": "Video",
+  "Default video quality": "Standardkvalitet for video",
+  "Videos start in the quality you choose": "Videoer starter i den kvalitet, du vælger",
+  "Quality on Wi-Fi": "Kvalitet på Wi-Fi",
+  "Quality on mobile data": "Kvalitet på mobildata",
+  "Automatic": "Automatisk",
+  "Remember playback speed": "Husk afspilningshastighed",
+  "New videos play at the speed you last chose": "Nye videoer afspilles med den hastighed, du sidst valgte",
+  "Swipe for brightness and volume": "Stryg for lysstyrke og lydstyrke",
+  "In fullscreen: brightness on the left, volume on the right": "I fuld skærm: lysstyrke til venstre, lydstyrke til højre",
+  "Dislike counts": "Antal af synes ikke om",
+  "How many people disliked a video": "Hvor mange der ikke synes om en video",
+  "A cover instead of the video, to save data": "Et cover i stedet for videoen, så du sparer data",
+  "Hide Shorts": "Skjul Shorts",
+  "No Shorts in lists, search and the bar below": "Ingen Shorts i lister, søgning og bjælken nederst",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Antallet af synes ikke om kommer fra returnyoutubedislikeapi.com, som får videoens ID."
  }
 }

@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Лише звук",
   "Off": "Вимкнено",
+  "On": "Увімк.",
   "OnlyTube settings": "Налаштування OnlyTube",
   "Sleep timer": "Таймер сну"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Наприкінці звук плавно стихає.",
   "Pause the video before clearing cache.": "Призупиніть відео, перш ніж звільняти місце.",
   "Your YouTube sign-in will stay in place after the update.": "Після оновлення ви залишитеся в акаунті YouTube.",
-  "Green": "Зелений"
+  "Green": "Зелений",
+  "Video": "Відео",
+  "Default video quality": "Якість відео за умовчанням",
+  "Videos start in the quality you choose": "Відео починаються у вибраній якості",
+  "Quality on Wi-Fi": "Якість через Wi-Fi",
+  "Quality on mobile data": "Якість через мобільні дані",
+  "Automatic": "Автоматично",
+  "Remember playback speed": "Запам’ятовувати швидкість",
+  "New videos play at the speed you last chose": "Нові відео йдуть з останньою вибраною швидкістю",
+  "Swipe for brightness and volume": "Яскравість і гучність жестами",
+  "In fullscreen: brightness on the left, volume on the right": "На весь екран: ліворуч яскравість, праворуч гучність",
+  "Dislike counts": "Кількість дизлайків",
+  "How many people disliked a video": "Скільком людям не сподобалося відео",
+  "A cover instead of the video, to save data": "Обкладинка замість відео, щоб заощадити трафік",
+  "Hide Shorts": "Сховати Shorts",
+  "No Shorts in lists, search and the bar below": "Без Shorts у списках, пошуку та на нижній панелі",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Кількість дизлайків надходить із returnyoutubedislikeapi.com, який отримує ідентифікатор відео."
  }
 }

@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "僅音訊",
   "Off": "關閉",
+  "On": "開啟",
   "OnlyTube settings": "OnlyTube 設定",
   "Sleep timer": "睡眠計時器"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "聲音會在最後逐漸減弱。",
   "Pause the video before clearing cache.": "請先暫停影片，再釋出空間。",
   "Your YouTube sign-in will stay in place after the update.": "更新後你會保持登入 YouTube。",
-  "Green": "綠色"
+  "Green": "綠色",
+  "Video": "影片",
+  "Default video quality": "預設影片畫質",
+  "Videos start in the quality you choose": "影片以你選擇的畫質開始播放",
+  "Quality on Wi-Fi": "Wi-Fi 時的畫質",
+  "Quality on mobile data": "行動數據時的畫質",
+  "Automatic": "自動",
+  "Remember playback speed": "記住播放速度",
+  "New videos play at the speed you last chose": "新影片以你上次選擇的速度播放",
+  "Swipe for brightness and volume": "滑動調整亮度和音量",
+  "In fullscreen: brightness on the left, volume on the right": "全螢幕時：左側調亮度，右側調音量",
+  "Dislike counts": "不喜歡人數",
+  "How many people disliked a video": "有多少人不喜歡某部影片",
+  "A cover instead of the video, to save data": "以封面代替影片，節省數據用量",
+  "Hide Shorts": "隱藏 Shorts",
+  "No Shorts in lists, search and the bar below": "清單、搜尋和底部列中不顯示 Shorts",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "不喜歡人數來自 returnyoutubedislikeapi.com，該網站會收到影片 ID。"
  }
 }

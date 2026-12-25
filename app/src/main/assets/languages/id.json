@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Audio saja",
   "Off": "Nonaktif",
+  "On": "Aktif",
   "OnlyTube settings": "Setelan OnlyTube",
   "Sleep timer": "Timer tidur"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Suara mengecil perlahan di akhir.",
   "Pause the video before clearing cache.": "Jeda video sebelum mengosongkan ruang.",
   "Your YouTube sign-in will stay in place after the update.": "Kamu tetap login ke YouTube setelah pembaruan.",
-  "Green": "Hijau"
+  "Green": "Hijau",
+  "Video": "Video",
+  "Default video quality": "Kualitas video default",
+  "Videos start in the quality you choose": "Video dimulai dengan kualitas pilihanmu",
+  "Quality on Wi-Fi": "Kualitas di Wi-Fi",
+  "Quality on mobile data": "Kualitas di data seluler",
+  "Automatic": "Otomatis",
+  "Remember playback speed": "Ingat kecepatan pemutaran",
+  "New videos play at the speed you last chose": "Video baru diputar dengan kecepatan terakhir pilihanmu",
+  "Swipe for brightness and volume": "Geser untuk kecerahan dan volume",
+  "In fullscreen: brightness on the left, volume on the right": "Di layar penuh: kecerahan di kiri, volume di kanan",
+  "Dislike counts": "Jumlah tidak suka",
+  "How many people disliked a video": "Berapa orang yang tidak menyukai video",
+  "A cover instead of the video, to save data": "Sampul sebagai ganti video, untuk menghemat data",
+  "Hide Shorts": "Sembunyikan Shorts",
+  "No Shorts in lists, search and the bar below": "Tanpa Shorts di daftar, penelusuran, dan bilah bawah",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Jumlah tidak suka berasal dari returnyoutubedislikeapi.com, yang menerima ID video."
  }
 }

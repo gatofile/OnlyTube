@@ -1,4 +1,4 @@
-// What the app says to the page: words, colors, the sleep timer's volume and the update dot.
+// What the app says to the page: words, colors, choices, the sleep timer's volume and the update dot.
 (() => {
     'use strict';
     let port = null, retry = null, waits = 0;
@@ -52,6 +52,7 @@
         const root = document.documentElement;
         if (message?.type === 'texts') page.texts = message.texts || {};
         else if (message?.type === 'theme') globalThis.onlytubeTheme?.(message);
+        else if (message?.type === 'choices') page.heardChoices?.(message);
         else if (message?.type === 'sleepTimer') {
             page.sleeping = message.active === true;
             page.sleepsAt = Date.now() + (Number(message.left) || 0);

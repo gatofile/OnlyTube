@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Chỉ âm thanh",
   "Off": "Tắt",
+  "On": "Bật",
   "OnlyTube settings": "Cài đặt OnlyTube",
   "Sleep timer": "Hẹn giờ ngủ"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Âm thanh nhỏ dần ở cuối.",
   "Pause the video before clearing cache.": "Hãy tạm dừng video trước khi giải phóng dung lượng.",
   "Your YouTube sign-in will stay in place after the update.": "Bạn vẫn đăng nhập YouTube sau khi cập nhật.",
-  "Green": "Xanh lục"
+  "Green": "Xanh lục",
+  "Video": "Video",
+  "Default video quality": "Chất lượng video mặc định",
+  "Videos start in the quality you choose": "Video bắt đầu ở chất lượng bạn chọn",
+  "Quality on Wi-Fi": "Chất lượng khi dùng Wi-Fi",
+  "Quality on mobile data": "Chất lượng khi dùng dữ liệu di động",
+  "Automatic": "Tự động",
+  "Remember playback speed": "Nhớ tốc độ phát",
+  "New videos play at the speed you last chose": "Video mới phát ở tốc độ bạn chọn gần nhất",
+  "Swipe for brightness and volume": "Vuốt để chỉnh độ sáng và âm lượng",
+  "In fullscreen: brightness on the left, volume on the right": "Khi toàn màn hình: bên trái là độ sáng, bên phải là âm lượng",
+  "Dislike counts": "Số lượt không thích",
+  "How many people disliked a video": "Bao nhiêu người không thích một video",
+  "A cover instead of the video, to save data": "Ảnh bìa thay cho video, để tiết kiệm dữ liệu",
+  "Hide Shorts": "Ẩn Shorts",
+  "No Shorts in lists, search and the bar below": "Không có Shorts trong danh sách, tìm kiếm và thanh dưới cùng",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Số lượt không thích lấy từ returnyoutubedislikeapi.com, nơi nhận ID của video."
  }
 }

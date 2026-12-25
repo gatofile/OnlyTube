@@ -22,6 +22,7 @@ final class ProblemReport {
             "\nBattery: " + battery(app) +
             "\nLanguage: " + Texts.code() +
             "\nBlack theme: " + onOff(Theme.black()) + ", accent: " + Theme.NAMES[Theme.choice()] + ", animations: " + onOff(app.animations()) +
+            "\n" + app.video +
             "\nExtensions: " + app.extensionStates() +
             "\nBeta updates: " + onOff(betas) +
             "\nNow: " + (app.playing ? "video playing" : app.media != null ? "video paused" : "no video") +

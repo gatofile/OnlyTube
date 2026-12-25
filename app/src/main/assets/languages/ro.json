@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "Doar audio",
   "Off": "Dezactivat",
+  "On": "Activat",
   "OnlyTube settings": "Setări OnlyTube",
   "Sleep timer": "Temporizator de somn"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "Sunetul scade treptat la final.",
   "Pause the video before clearing cache.": "Pune videoclipul pe pauză înainte de a elibera spațiu.",
   "Your YouTube sign-in will stay in place after the update.": "Vei rămâne conectat la YouTube după actualizare.",
-  "Green": "Verde"
+  "Green": "Verde",
+  "Video": "Video",
+  "Default video quality": "Calitate video implicită",
+  "Videos start in the quality you choose": "Videoclipurile încep la calitatea aleasă",
+  "Quality on Wi-Fi": "Calitate pe Wi-Fi",
+  "Quality on mobile data": "Calitate pe date mobile",
+  "Automatic": "Automată",
+  "Remember playback speed": "Reține viteza de redare",
+  "New videos play at the speed you last chose": "Videoclipurile noi folosesc ultima viteză aleasă",
+  "Swipe for brightness and volume": "Glisează pentru luminozitate și volum",
+  "In fullscreen: brightness on the left, volume on the right": "Pe tot ecranul: luminozitate în stânga, volum în dreapta",
+  "Dislike counts": "Număr de Nu-mi place",
+  "How many people disliked a video": "Câtor persoane nu le-a plăcut un videoclip",
+  "A cover instead of the video, to save data": "O copertă în locul videoclipului, pentru a economisi date",
+  "Hide Shorts": "Ascunde Shorts",
+  "No Shorts in lists, search and the bar below": "Fără Shorts în liste, căutare și bara de jos",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Numărul de Nu-mi place vine de la returnyoutubedislikeapi.com, care primește ID-ul videoclipului."
  }
 }

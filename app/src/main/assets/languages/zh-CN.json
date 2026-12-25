@@ -1,6 +1,8 @@
 {
  "page": {
+  "Audio only": "仅音频",
   "Off": "关闭",
+  "On": "开启",
   "OnlyTube settings": "OnlyTube 设置",
   "Sleep timer": "睡眠定时器"
  },
@@ -148,6 +150,22 @@
   "The sound fades out at the end.": "声音会在最后逐渐减弱。",
   "Pause the video before clearing cache.": "请先暂停视频，再释放空间。",
   "Your YouTube sign-in will stay in place after the update.": "更新后您会保持登录 YouTube。",
-  "Green": "绿色"
+  "Green": "绿色",
+  "Video": "视频",
+  "Default video quality": "默认视频画质",
+  "Videos start in the quality you choose": "视频以您选择的画质开始播放",
+  "Quality on Wi-Fi": "Wi-Fi 下的画质",
+  "Quality on mobile data": "移动数据下的画质",
+  "Automatic": "自动",
+  "Remember playback speed": "记住播放速度",
+  "New videos play at the speed you last chose": "新视频以您上次选择的速度播放",
+  "Swipe for brightness and volume": "滑动调节亮度和音量",
+  "In fullscreen: brightness on the left, volume on the right": "全屏时：左侧调亮度，右侧调音量",
+  "Dislike counts": "不喜欢人数",
+  "How many people disliked a video": "有多少人不喜欢某个视频",
+  "A cover instead of the video, to save data": "以封面代替视频，节省流量",
+  "Hide Shorts": "隐藏 Shorts",
+  "No Shorts in lists, search and the bar below": "列表、搜索和底部栏中不显示 Shorts",
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "不喜欢人数来自 returnyoutubedislikeapi.com，该网站会收到视频 ID。"
  }
 }

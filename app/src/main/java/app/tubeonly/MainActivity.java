@@ -12,9 +12,9 @@ import java.util.List;
 import org.mozilla.geckoview.*;
 
 public final class MainActivity extends Activity {
-    private TubeApp app;
+    TubeApp app;
     private GeckoView view;
-    private FrameLayout root;
+    VideoSwipes root;
     private LinearLayout startup;
     private TextView startupStatus;
     private ProgressBar startupProgress;
@@ -51,7 +51,7 @@ public final class MainActivity extends Activity {
         updates = new UpdateChecker(this);
         updates.prepare();
         useThemeInWindow();
-        root = new FrameLayout(this); root.setBackgroundColor(Theme.page);
+        root = new VideoSwipes(this); root.setBackgroundColor(Theme.page);
         view = new GeckoView(this);
         view.setBackgroundColor(Theme.page);
         root.addView(view, new FrameLayout.LayoutParams(-1,-1));
@@ -292,6 +292,7 @@ public final class MainActivity extends Activity {
 
     void setPlayerFullscreen(boolean enabled) {
         fullscreen = enabled;
+        root.fullscreen(enabled);
         Window window = getWindow();
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams attributes = window.getAttributes();
@@ -850,6 +851,19 @@ public final class MainActivity extends Activity {
             .setMessage("A silent media player appears on the lock screen and in the notification shade during playback. You can pause and resume there. Paused controls remain available until the session ends. Swiping OnlyTube away from Recents stops playback and closes the app.")
             .setPositiveButton("App settings", leaves(() -> startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))))
             .setNegativeButton("Close", null).show()));
+        list.group("Video");
+        VideoChoices video = app.video;
+        View[] qualities = new View[2];
+        Runnable showQualities = () -> { for (View row : qualities) { row.setEnabled(video.on(VideoChoices.QUALITY)); row.setAlpha(row.isEnabled() ? 1 : .4f); } };
+        videoToggle(list.toggle(R.drawable.ic_settings_quality, "Default video quality", "Videos start in the quality you choose", "onlytube-quality", video.on(VideoChoices.QUALITY)), VideoChoices.QUALITY, showQualities);
+        qualities[0] = list.entry(R.drawable.ic_settings_wifi, "Quality on Wi-Fi", VideoChoices.label(video.quality(false)), "onlytube-quality-wifi", open.apply(() -> qualitySettings(false)));
+        qualities[1] = list.entry(R.drawable.ic_settings_mobile, "Quality on mobile data", VideoChoices.label(video.quality(true)), "onlytube-quality-mobile", open.apply(() -> qualitySettings(true)));
+        showQualities.run();
+        videoToggle(list.toggle(R.drawable.ic_settings_speed, "Remember playback speed", "New videos play at the speed you last chose", "onlytube-speed", video.on(VideoChoices.SPEED)), VideoChoices.SPEED, null);
+        videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "In fullscreen: brightness on the left, volume on the right", "onlytube-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES, null);
+        videoToggle(list.toggle(R.drawable.ic_settings_dislike, "Dislike counts", "How many people disliked a video", "onlytube-dislikes", video.on(VideoChoices.DISLIKES)), VideoChoices.DISLIKES, null);
+        videoToggle(list.toggle(R.drawable.ic_settings_audio, "Audio only", "A cover instead of the video, to save data", "onlytube-audio", video.on(VideoChoices.AUDIO)), VideoChoices.AUDIO, null);
+        videoToggle(list.toggle(R.drawable.ic_settings_shorts, "Hide Shorts", "No Shorts in lists, search and the bar below", "onlytube-hide-shorts", video.on(VideoChoices.HIDE_SHORTS)), VideoChoices.HIDE_SHORTS, null);
         list.group("Look");
         int language = Texts.CODES.indexOf(Texts.chosen(this));
         list.entry(R.drawable.ic_settings_language, "Language", language < 0 ? "Same as YouTube" : Texts.NAMES.get(language), "onlytube-language", open.apply(this::languageSettings));
@@ -879,7 +893,8 @@ public final class MainActivity extends Activity {
         list.entry(R.drawable.ic_settings_info, "About OnlyTube", "Version and licenses", "onlytube-about", open.apply(() -> new TubeDialog.Builder(this).setTitle("OnlyTube " + installedVersion())
             .setMessage(Texts.t("An independent mobile YouTube browser. Not affiliated with YouTube or Google.") +
                 "\n\nGeckoView — Mozilla Public License 2.0\nuBlock Origin — GPLv3\nSponsorBlock — LGPLv3\nVideo Background Play Fix — MIT\n\n" +
-                Texts.t("SponsorBlock sends the video’s ID to sponsor.ajay.app to get the parts to skip."))
+                Texts.t("SponsorBlock sends the video’s ID to sponsor.ajay.app to get the parts to skip.") + "\n\n" +
+                Texts.t("Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID."))
             .setPositiveButton("Close", null).show()));
         AlertDialog menu = moreSettingsDialog = dialog[0] = new TubeDialog.Builder(this).setTitle("More settings")
             .setSubtitle("OnlyTube " + installedVersion()).setView(rows[0] = list.view()).setPositiveButton("Done",null).create();
@@ -919,6 +934,7 @@ public final class MainActivity extends Activity {
         Theme.load(this);
         themeChanged();
         app.phoneUi.sendAnimations();
+        app.phoneUi.sendChoices();
         if (Texts.load(this)) app.languageChanged();
         Toast.makeText(this, Texts.t("All settings are back to their defaults"), Toast.LENGTH_LONG).show();
     }
@@ -942,6 +958,27 @@ public final class MainActivity extends Activity {
             .setSingleChoiceItems(colors, Theme.choice(), (choice,which) -> {
                 Theme.saveChoice(this,which);
                 themeChanged();
+                choice.dismiss();
+            }).setNegativeButton("Cancel",null).create();
+        dialog.show();
+        return dialog;
+    }
+
+    private void videoToggle(Switch toggle, String choice, Runnable then) {
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            app.video.turn(choice, checked);
+            app.phoneUi.sendChoices();
+            if (then != null) then.run();
+        });
+    }
+
+    AlertDialog qualitySettings(boolean mobile) {
+        String[] names = new String[VideoChoices.HEIGHTS.length];
+        for (int i = 0; i < names.length; i++) names[i] = VideoChoices.label(i);
+        AlertDialog dialog = new TubeDialog.Builder(this).setTitle(mobile ? "Quality on mobile data" : "Quality on Wi-Fi")
+            .setSingleChoiceItems(names, app.video.quality(mobile), (choice,which) -> {
+                app.video.saveQuality(mobile, which);
+                app.phoneUi.sendChoices();
                 choice.dismiss();
             }).setNegativeButton("Cancel",null).create();
         dialog.show();
