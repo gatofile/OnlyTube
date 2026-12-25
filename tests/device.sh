@@ -25,6 +25,8 @@ finish() {
         echo "::error::Device test failed: ${step:-start}"
         adb shell df -h /data || true
         grep -aE "AndroidRuntime|OnlyTube|Kill .app.onlytube|ANR in|GeckoConsole.*rror" device-results/logcat.txt | tail -120 || true
+        echo "Sound and media:"
+        grep -aiE "OnlyTubeTest|cubeb|AudioTrack|AAudio|MediaFocus|MediaSession|AudioFlinger|PlaybackService" device-results/logcat.txt | tail -60 || true
         echo "Last lines:"; tail -n 25 device-results/logcat.txt || true
     fi
 }

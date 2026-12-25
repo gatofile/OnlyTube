@@ -1,3 +1,4 @@
+# Second build: the playback test lets YouTube finish loading before its own video, and a failure shows the sound and media log.
 name: Build and publish OnlyTube 1.8.20261225.003b
 
 on:

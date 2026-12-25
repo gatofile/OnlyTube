@@ -42,6 +42,11 @@ public final class SmokeInstrumentation extends Instrumentation {
         SystemClock.sleep(1_000L);
     }
 
+    private static boolean youTubeLoaded() {
+        String log = EventLog.recent(40);
+        return log.substring(Math.max(0, log.lastIndexOf("App: started, version"))).contains("Page: loaded");
+    }
+
     private static String[] noticed(android.media.session.MediaController controller) {
         android.media.MediaMetadata said = controller.getMetadata();
         String text = said == null ? null : said.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST);
@@ -102,6 +107,11 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(app.extensions.size() == 4, "All four extensions must load");
             // YouTube's own page must not arrive after the test page and replace it.
             await(() -> app.navigationStarted && app.pagePainted, "YouTube did not open before the video test");
+            // A page that is replaced while it loads is not what happens to anyone who watches a video.
+            long settled = SystemClock.elapsedRealtime() + 40_000L;
+            while (!youTubeLoaded() && SystemClock.elapsedRealtime() < settled) SystemClock.sleep(250L);
+            SystemClock.sleep(1_000L);
+            android.util.Log.i("OnlyTubeTest", "YouTube finished loading: " + youTubeLoaded());
             byte[] clip;
             try (java.io.InputStream stream = getContext().getAssets().open("pip-test.webm")) {
                 java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();

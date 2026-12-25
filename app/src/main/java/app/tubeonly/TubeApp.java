@@ -134,15 +134,17 @@ public final class TubeApp extends Application {
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
             .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_MOBILE).build());
         session.setMediaSessionDelegate(new org.mozilla.geckoview.MediaSession.Delegate() {
-            @Override public void onActivated(GeckoSession s, org.mozilla.geckoview.MediaSession m) { media = m; }
+            @Override public void onActivated(GeckoSession s, org.mozilla.geckoview.MediaSession m) { media = m; EventLog.add("Player", "ready"); }
             @Override public void onDeactivated(GeckoSession s, org.mozilla.geckoview.MediaSession m) {
                 playing = false; media = null; if (playback != null) playback.stop();
+                EventLog.add("Player", "closed");
                 PlaybackService.ended();
                 session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
                 sleepTimer.playbackChanged();
             }
             @Override public void onPlay(GeckoSession s, org.mozilla.geckoview.MediaSession m) {
                 if (closing) return;
+                if (!playing) EventLog.add("Player", "plays");
                 media = m; playing = true; positionUpdatedAt = SystemClock.elapsedRealtime();
                 PlaybackService.playing(TubeApp.this);
                 session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
@@ -150,6 +152,7 @@ public final class TubeApp extends Application {
             }
             @Override public void onPause(GeckoSession s, org.mozilla.geckoview.MediaSession m) {
                 position = currentPosition(); positionUpdatedAt = SystemClock.elapsedRealtime();
+                if (playing) EventLog.add("Player", "paused");
                 playing = false; if (playback != null) playback.pause();
                 PlaybackService.refresh();
                 session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
