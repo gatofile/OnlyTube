@@ -1,24 +1,24 @@
-# Seventh build, which waits for a go-ahead: videos start without waiting for the app's permission.
-name: Build and publish OnlyTube 1.8.20261225.003b
+# Waits for a go-ahead after the tests before anything is published.
+name: Build and publish OnlyTube 1.8.20261225.004b
 
 on:
   push:
     branches: [claude/clever-hawking-iowt93]
     paths:
-      - ".github/workflows/build-release-1.8.20261225.003b.yml"
+      - ".github/workflows/build-release-1.8.20261225.004b.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: onlytube-1.8.20261225.003b-release
+  group: onlytube-1.8.20261225.004b-release
   cancel-in-progress: false
 
 env:
-  TAG: v1.8.20261225.003b
-  VERSION: 1.8.20261225.003b
-  APK: OnlyTube-1.8.20261225.003b.apk
+  TAG: v1.8.20261225.004b
+  VERSION: 1.8.20261225.004b
+  APK: OnlyTube-1.8.20261225.004b.apk
   EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
   ANDROID_HOME: /usr/local/lib/android/sdk
 
