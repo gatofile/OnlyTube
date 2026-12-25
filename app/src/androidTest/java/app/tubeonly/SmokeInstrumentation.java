@@ -12,13 +12,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Device integration check: real Gecko video playback and Android lock-screen media controls. */
 public final class SmokeInstrumentation extends Instrumentation {
     private boolean menus;
-    private String lab;
+    private volatile String pageTitle = "";
 
     /** With "-e menus true" it goes through the menus instead of playing a video. */
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
         menus = arguments != null && "true".equals(arguments.getString("menus"));
-        lab = arguments == null ? null : arguments.getString("lab");
         start();
     }
 
@@ -49,10 +48,24 @@ public final class SmokeInstrumentation extends Instrumentation {
         return log.substring(Math.max(0, log.lastIndexOf("App: started, version"))).contains("Page: loaded");
     }
 
-    private static String[] noticed(android.media.session.MediaController controller) {
-        android.media.MediaMetadata said = controller.getMetadata();
-        String text = said == null ? null : said.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST);
-        return text == null ? new String[0] : text.split(" ");
+    /** Visible, focused, times drawn, frames of the video, paused. */
+    private String[] noticed() { return pageTitle.split(" "); }
+
+    private static boolean movedOn(String[] before, String[] after) {
+        return before.length == 5 && after.length == 5 && Integer.parseInt(after[2]) > Integer.parseInt(before[2]) + 10
+            && Integer.parseInt(after[3]) > Integer.parseInt(before[3]) + 10;
+    }
+
+    /** Hears the page's titles, and passes everything on to the app. */
+    private void readTitles(org.mozilla.geckoview.GeckoSession session) {
+        org.mozilla.geckoview.GeckoSession.ContentDelegate app = session.getContentDelegate();
+        session.setContentDelegate((org.mozilla.geckoview.GeckoSession.ContentDelegate)java.lang.reflect.Proxy.newProxyInstance(
+            org.mozilla.geckoview.GeckoSession.ContentDelegate.class.getClassLoader(),
+            new Class<?>[]{org.mozilla.geckoview.GeckoSession.ContentDelegate.class}, (proxy, method, arguments) -> {
+                if ("onTitleChange".equals(method.getName()) && arguments[1] != null) pageTitle = (String)arguments[1];
+                try { return method.invoke(app, arguments); }
+                catch (java.lang.reflect.InvocationTargetException failed) { throw failed.getCause(); }
+            }));
     }
 
     private void picture(MainActivity activity, String name) throws java.io.IOException {
@@ -93,7 +106,6 @@ public final class SmokeInstrumentation extends Instrumentation {
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
             watchForFreezes();
-            if (lab != null) { PipLab.run(this, activity, "texture".equals(lab)); finish(Activity.RESULT_OK, result); return; }
             if (menus) {
                 new MenuChecks(this, activity).run();
                 result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");
@@ -129,13 +141,14 @@ public final class SmokeInstrumentation extends Instrumentation {
                 "navigator.mediaSession.setActionHandler('play',()=>document.querySelector('video').play());" +
                 "navigator.mediaSession.setActionHandler('pause',()=>document.querySelector('video').pause());" +
                 "let drawn=0;(function draw(){drawn++;requestAnimationFrame(draw)})();" +
-                // What the page notices, in a field that the test can read.
-                "setInterval(()=>{const v=document.querySelector('video');navigator.mediaSession.metadata=new MediaMetadata({title:'OnlyTube Test'," +
-                "artist:[document.visibilityState,document.hasFocus(),drawn,v.getVideoPlaybackQuality().totalVideoFrames,v.paused].join(' ')})},1000);" +
+                // What the page notices, in its title, where the test can read it.
+                "setInterval(()=>{const v=document.querySelector('video');document.title=" +
+                "[document.visibilityState,document.hasFocus(),drawn,v.getVideoPlaybackQuality().totalVideoFrames,v.paused].join(' ')},500);" +
                 "document.querySelector('video').play();</script></body></html>";
             String uri = "data:text/html;base64," + Base64.encodeToString(html.getBytes(java.nio.charset.StandardCharsets.UTF_8), Base64.NO_WRAP);
             runOnMainSync(() -> {
                 app.session.setNavigationDelegate(null);
+                readTitles(app.session);
                 app.session.loadUri(uri);
             });
             await(() -> app.playing, "Local video did not play");
@@ -164,17 +177,19 @@ public final class SmokeInstrumentation extends Instrumentation {
             SystemClock.sleep(3_000L);
             await(() -> app.playing && activity.isInPictureInPictureMode(), "The video did not play on in picture-in-picture");
             // Playing is not enough: the page has to be drawn, and the picture has to move.
+            await(() -> noticed().length == 5, "The test page said nothing: " + pageTitle);
             for (int round = 0; round < 2; round++) {
-                String[] before = noticed(controller);
-                SystemClock.sleep(4_000L);
-                String[] after = noticed(controller);
+                String[] before = noticed();
+                // A slow device tells it late; a picture that stands still never gets further.
+                long late = SystemClock.elapsedRealtime() + 20_000L;
+                while (!movedOn(before, noticed()) && SystemClock.elapsedRealtime() < late) SystemClock.sleep(250L);
+                String[] after = noticed();
                 String both = String.join(" ", before) + " / " + String.join(" ", after);
                 android.util.Log.i("OnlyTubeTest", "In picture-in-picture: " + both);
-                check(after.length == 5 && before.length == 5, "The page said nothing in picture-in-picture: " + both);
+                check(movedOn(before, after), "The page or its picture stands still in picture-in-picture: " + both);
                 check("visible".equals(after[0]) && "true".equals(after[1]), "The page noticed that the app is in the background: " + both);
-                check(Integer.parseInt(after[2]) > Integer.parseInt(before[2]) + 2, "The page is not drawn in picture-in-picture: " + both);
-                check(Integer.parseInt(after[3]) > Integer.parseInt(before[3]) + 2, "The picture stands still in picture-in-picture: " + both);
                 check("false".equals(after[4]), "The video is paused in picture-in-picture: " + both);
+                check(activity.isInPictureInPictureMode(), "The small window closed by itself");
             }
             picture(activity, "picture-in-picture");
             openAgain(activity);
