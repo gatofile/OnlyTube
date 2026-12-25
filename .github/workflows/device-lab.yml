@@ -1,0 +1,79 @@
+name: Compare emulator setups for the device test
+on:
+  push:
+    branches: [claude/clever-hawking-iowt93]
+    paths: ['.github/workflows/device-lab.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  TAG: v1.8.20261225.001b
+  VERSION: 1.8.20261225.001b
+  APK: OnlyTube-1.8.20261225.001b.apk
+  EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [playback, menus]
+        setup:
+          - {name: newer, gpu: swiftshader_indirect, build: 17302827, api: 35}
+          - {name: angle, gpu: swangle_indirect, build: 16970787, api: 35}
+          - {name: no-vulkan, gpu: "swiftshader_indirect -feature -Vulkan", build: 16970787, api: 35}
+          - {name: android14, gpu: swiftshader_indirect, build: 16970787, api: 34}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "{signed-release,device-test}"
+          merge-multiple: true
+          run-id: 51790336864
+          github-token: ${{ github.token }}
+      - name: Fetch and verify the previous signed APK
+        run: |
+          curl --retry 3 -fLsS https://github.com/gatofile/OnlyTube/releases/download/v1.7.4/OnlyTube-1.7.4.apk -o previous.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs previous.apk | grep -F "$EXPECTED_CERT"
+          sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
+      - name: Test the upgrade on Android 15 (${{ matrix.part }})
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          disable-linux-hw-accel: false
+          api-level: ${{ matrix.setup.api }}
+          emulator-build: ${{ matrix.setup.build }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disk-size: 8192M
+          ram-size: 6144M
+          cores: 4
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu ${{ matrix.setup.gpu }} -no-snapshot
+          script: bash tests/device.sh ${{ matrix.part }} previous.apk 1.7.4 "$APK" "$VERSION" device-test.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-${{ matrix.setup.name }}-${{ matrix.part }}
+          retention-days: 7
+          path: device-results
+      - name: Print small pictures of the menus
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pictures" && "$RUNNER_TEMP/pictures/bin/pip" -q install pillow
+          "$RUNNER_TEMP/pictures/bin/python" - <<'PY'
+          import base64, io, pathlib
+          from PIL import Image
+          for path in sorted(pathlib.Path("device-results").rglob("*.png")):
+              try:
+                  image = Image.open(path).convert("RGB")
+              except OSError:
+                  continue
+              image.thumbnail((360, 800))
+              out = io.BytesIO()
+              image.save(out, "JPEG", quality=70)
+              print("PICTURE", path.name, base64.b64encode(out.getvalue()).decode())
+          PY
