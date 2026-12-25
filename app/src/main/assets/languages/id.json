@@ -4,7 +4,11 @@
   "Off": "Nonaktif",
   "On": "Aktif",
   "OnlyTube settings": "Setelan OnlyTube",
-  "Sleep timer": "Timer tidur"
+  "Sleep timer": "Timer tidur",
+  "Open video": "Buka video",
+  "Pause": "Jeda",
+  "Close": "Tutup",
+  "Play": "Putar"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB terunduh",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Video baru diputar dengan kecepatan terakhir pilihanmu",
   "Swipe for brightness and volume": "Geser untuk kecerahan dan volume",
   "In fullscreen: brightness on the left, volume on the right": "Di layar penuh: kecerahan di kiri, volume di kanan",
-  "Dislike counts": "Jumlah tidak suka",
-  "How many people disliked a video": "Berapa orang yang tidak menyukai video",
   "A cover instead of the video, to save data": "Sampul sebagai ganti video, untuk menghemat data",
   "Hide Shorts": "Sembunyikan Shorts",
   "No Shorts in lists, search and the bar below": "Tanpa Shorts di daftar, penelusuran, dan bilah bawah",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Jumlah tidak suka berasal dari returnyoutubedislikeapi.com, yang menerima ID video."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Jumlah tidak suka berasal dari returnyoutubedislikeapi.com, yang menerima ID video.",
+  "%d seconds": "%d detik",
+  "Double tap to skip": "Ketuk dua kali untuk melompat",
+  "Mini player": "Pemutar mini",
+  "When you leave a video, it keeps playing small in the corner": "Saat kamu meninggalkan video, video tetap diputar kecil di sudut",
+  "Like and dislike counts": "Jumlah suka dan tidak suka",
+  "How many people liked or disliked a video": "Berapa orang yang menyukai atau tidak menyukai video",
+  "Hold for 2x speed": "Tahan untuk kecepatan 2x",
+  "Hold a finger on the video to play it twice as fast": "Tahan jari di video untuk memutarnya dua kali lebih cepat"
  }
 }

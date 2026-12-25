@@ -4,7 +4,11 @@
   "Off": "Tắt",
   "On": "Bật",
   "OnlyTube settings": "Cài đặt OnlyTube",
-  "Sleep timer": "Hẹn giờ ngủ"
+  "Sleep timer": "Hẹn giờ ngủ",
+  "Open video": "Mở video",
+  "Pause": "Tạm dừng",
+  "Close": "Đóng",
+  "Play": "Phát"
  },
  "app": {
   "%1$d MB downloaded": "Đã tải %1$d MB",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Video mới phát ở tốc độ bạn chọn gần nhất",
   "Swipe for brightness and volume": "Vuốt để chỉnh độ sáng và âm lượng",
   "In fullscreen: brightness on the left, volume on the right": "Khi toàn màn hình: bên trái là độ sáng, bên phải là âm lượng",
-  "Dislike counts": "Số lượt không thích",
-  "How many people disliked a video": "Bao nhiêu người không thích một video",
   "A cover instead of the video, to save data": "Ảnh bìa thay cho video, để tiết kiệm dữ liệu",
   "Hide Shorts": "Ẩn Shorts",
   "No Shorts in lists, search and the bar below": "Không có Shorts trong danh sách, tìm kiếm và thanh dưới cùng",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Số lượt không thích lấy từ returnyoutubedislikeapi.com, nơi nhận ID của video."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Số lượt không thích lấy từ returnyoutubedislikeapi.com, nơi nhận ID của video.",
+  "%d seconds": "%d giây",
+  "Double tap to skip": "Nhấn đúp để tua",
+  "Mini player": "Trình phát thu nhỏ",
+  "When you leave a video, it keeps playing small in the corner": "Khi bạn rời video, video vẫn phát nhỏ ở góc màn hình",
+  "Like and dislike counts": "Số lượt thích và không thích",
+  "How many people liked or disliked a video": "Bao nhiêu người thích hoặc không thích video",
+  "Hold for 2x speed": "Giữ để phát tốc độ 2x",
+  "Hold a finger on the video to play it twice as fast": "Giữ ngón tay trên video để phát nhanh gấp đôi"
  }
 }

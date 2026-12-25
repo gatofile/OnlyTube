@@ -170,6 +170,7 @@ final class MenuChecks {
         sleepTimer();
         recovery();
         restore();
+        leaveVideo();
         realVideo();
     }
 
@@ -252,8 +253,8 @@ final class MenuChecks {
         checkDarkPage("YouTube with the black theme");
     }
 
-    private static final String[] CHOICES = {VideoChoices.QUALITY, VideoChoices.SPEED, VideoChoices.SWIPES, VideoChoices.DISLIKES, VideoChoices.AUDIO, VideoChoices.HIDE_SHORTS};
-    private static final String[] SWITCHES = {"onlytube-quality", "onlytube-speed", "onlytube-swipes", "onlytube-dislikes", "onlytube-audio", "onlytube-hide-shorts"};
+    private static final String[] CHOICES = {VideoChoices.QUALITY, VideoChoices.SPEED, VideoChoices.SWIPES, VideoChoices.HOLD, VideoChoices.MINI, VideoChoices.DISLIKES, VideoChoices.AUDIO, VideoChoices.HIDE_SHORTS};
+    private static final String[] SWITCHES = {"onlytube-quality", "onlytube-speed", "onlytube-swipes", "onlytube-hold", "onlytube-mini", "onlytube-dislikes", "onlytube-audio", "onlytube-hide-shorts"};
     private static boolean byDefault(String choice) { return !VideoChoices.AUDIO.equals(choice) && !VideoChoices.HIDE_SHORTS.equals(choice); }
 
     private void show(String tag) {
@@ -286,6 +287,12 @@ final class MenuChecks {
         test.runOnMainSync(() -> opened().getListView().performItemClick(null, 6, 6));
         await(() -> open(more()) && "medium".equals(app.video.level(true)), "The quality did not change");
         check("hd1080".equals(app.video.level(false)), "The quality on Wi-Fi changed too");
+        check(app.video.skip() == 10, "A double tap skips " + app.video.skip() + " seconds at first");
+        press(this::more, "onlytube-skip");
+        await(() -> open(opened()) && opened().getListView() != null, "The seconds to skip did not open");
+        shot("skip");
+        test.runOnMainSync(() -> opened().getListView().performItemClick(null, 4, 4));
+        await(() -> open(more()) && app.video.skip() == 30, "The seconds to skip did not change");
         button(this::more, AlertDialog.BUTTON_POSITIVE);
         button(this::main, AlertDialog.BUTTON_POSITIVE);
         load("https://m.youtube.com/results?search_query=music", "results-without-shorts");
@@ -413,6 +420,25 @@ final class MenuChecks {
         awaitPage("The page did not come back after Reload player");
     }
 
+    /** Android's back closes a video and shows the page it came from. A video that plays goes on in the corner. */
+    private void leaveVideo() {
+        load("https://m.youtube.com/", "youtube-before-video");
+        test.runOnMainSync(() -> app.session.loadUri("https://m.youtube.com/watch?v=aqz-KE-bpKQ"));
+        await(() -> app.videoPage, "The page of a video did not open");
+        SystemClock.sleep(5_000L);
+        awaitPage("The page of a video did not connect to the app");
+        long deadline = SystemClock.elapsedRealtime() + 20_000L;
+        while (SystemClock.elapsedRealtime() < deadline && !onMain(() -> app.playing)) SystemClock.sleep(500L);
+        boolean played = onMain(() -> app.playing);
+        Log.i("OnlyTubeTest", "Leaving a video that " + (played ? "plays" : "does not play"));
+        test.runOnMainSync(activity::onBackPressed);
+        await(() -> !app.videoPage, "Back did not leave the video");
+        SystemClock.sleep(3_000L);
+        shot("youtube-after-video");
+        check(onMain(() -> app.homePage), "Back did not show the page before the video");
+        if (played) check(onMain(() -> app.playing), "The video stopped when it moved to the corner");
+    }
+
     /** YouTube does not play videos for every computer that asks. Where it does, one must go on in the small window. */
     private void realVideo() {
         test.runOnMainSync(() -> app.session.loadUri("https://m.youtube.com/watch?v=aqz-KE-bpKQ"));
@@ -445,6 +471,7 @@ final class MenuChecks {
         check(activity.updates.betaUpdatesEnabled(), "Beta updates must stay on");
         for (String choice : CHOICES) check(app.video.on(choice) == byDefault(choice), choice + " did not go back");
         check(app.video.quality(true) == 5 && app.video.speed() == 1, "The quality or speed did not go back");
+        check(app.video.skip() == 10, "The seconds to skip did not go back");
         shot("restored");
     }
 }

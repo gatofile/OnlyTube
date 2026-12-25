@@ -42,6 +42,7 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
             MainActivity phone = app.activity.get();
             if (phone != null) phone.root.touchesVideo(state.optBoolean("swipe"));
         }
+        if (state.has("back")) app.ui.removeCallbacks(goBack);
         if (state.has("smallVideo")) smallVideo(state.optString("smallVideo"));
     }
 
@@ -87,10 +88,20 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         VideoChoices video = app.video;
         send("choices", "hideShorts", video.on(VideoChoices.HIDE_SHORTS), "quality", video.level(app.onMobileData()),
             "remember", video.on(VideoChoices.SPEED), "speed", video.on(VideoChoices.SPEED) ? video.speed() : 0,
-            "dislikes", video.on(VideoChoices.DISLIKES), "swipe", video.on(VideoChoices.SWIPES), "audio", video.on(VideoChoices.AUDIO));
+            "dislikes", video.on(VideoChoices.DISLIKES), "swipe", video.on(VideoChoices.SWIPES), "audio", video.on(VideoChoices.AUDIO),
+            "mini", video.on(VideoChoices.MINI), "skip", video.skip(), "hold", video.on(VideoChoices.HOLD));
     }
     void sendSleepTimer() { send("sleepTimer", "active", app.sleepTimer.active(), "left", app.sleepTimer.left(),
         "label", app.sleepTimer.endOfVideo() ? Texts.t("End of this video") : ""); }
+    /** Closes the video like a swipe down does. The page answers first, and without an answer it goes one page back. */
+    private final Runnable goBack = this::goBack;
+    private void goBack() { app.session.goBack(); }
+    void closeVideo() {
+        app.ui.removeCallbacks(goBack);
+        if (port == null) { goBack.run(); return; }
+        send("back", "asked", true);
+        app.ui.postDelayed(goBack, 1_000);
+    }
     /** The page shows nothing but its video in the small window. */
     void sendPictureInPicture(boolean on) { send("pip", "enabled", on); }
     /** The next pause is meant. */

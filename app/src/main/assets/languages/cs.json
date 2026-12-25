@@ -4,7 +4,11 @@
   "Off": "Vypnuto",
   "On": "Zapnuto",
   "OnlyTube settings": "Nastavení OnlyTube",
-  "Sleep timer": "Časovač vypnutí"
+  "Sleep timer": "Časovač vypnutí",
+  "Open video": "Otevřít video",
+  "Pause": "Pozastavit",
+  "Close": "Zavřít",
+  "Play": "Přehrát"
  },
  "app": {
   "%1$d MB downloaded": "Staženo %1$d MB",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Nová videa se přehrají naposledy zvolenou rychlostí",
   "Swipe for brightness and volume": "Jas a hlasitost přejetím prstu",
   "In fullscreen: brightness on the left, volume on the right": "Na celé obrazovce: vlevo jas, vpravo hlasitost",
-  "Dislike counts": "Počty nelíbí se",
-  "How many people disliked a video": "Kolika lidem se video nelíbí",
   "A cover instead of the video, to save data": "Obal místo videa, šetří data",
   "Hide Shorts": "Skrýt Shorts",
   "No Shorts in lists, search and the bar below": "Žádné Shorts v seznamech, hledání ani na dolní liště",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Počty nelíbí se pocházejí z returnyoutubedislikeapi.com, kam se posílá ID videa."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Počty nelíbí se pocházejí z returnyoutubedislikeapi.com, kam se posílá ID videa.",
+  "%d seconds": "%d s",
+  "Double tap to skip": "Přeskočení dvojitým klepnutím",
+  "Mini player": "Miniaturní přehrávač",
+  "When you leave a video, it keeps playing small in the corner": "Když video opustíte, hraje dál malé v rohu",
+  "Like and dislike counts": "Počty líbí se a nelíbí se",
+  "How many people liked or disliked a video": "Kolika lidem se video líbí nebo nelíbí",
+  "Hold for 2x speed": "Podržením rychlost 2x",
+  "Hold a finger on the video to play it twice as fast": "Podržením prstu na videu ho přehrajete dvakrát rychleji"
  }
 }

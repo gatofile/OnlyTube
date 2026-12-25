@@ -1,4 +1,4 @@
-// What the choices about videos do on YouTube's page: quality, speed, dislikes, sound alone, and where a finger may
+// What the choices about videos do on YouTube's page: quality, speed, likes and dislikes, sound alone, and where a finger may
 // swipe for brightness and volume.
 (() => {
     'use strict';
@@ -68,38 +68,53 @@
         try { own.setPlaybackRate(choices.speed); } catch (_) { /* It plays at the normal speed. */ }
     }
 
-    // Dislikes, which YouTube no longer shows. The service gets the video's ID and nothing else.
+    // Likes and dislikes. YouTube no longer shows them, but still says the likes to a screen reader. The service that
+    // knows the dislikes gets the video's ID and nothing else.
     const counts = new Map();
     function short(count) {
         try { return new Intl.NumberFormat(root.lang || 'en', { notation: 'compact', maximumFractionDigits: count < 1e4 ? 1 : 0 }).format(count); }
         catch (_) { return String(count); }
     }
     async function count(video) {
-        counts.set(video, '');
+        counts.set(video, {});
         try {
             const answer = await fetch('https://returnyoutubedislikeapi.com/votes?videoId=' + encodeURIComponent(video),
                 { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000) });
-            const { dislikes } = answer.ok ? await answer.json() : {};
-            if (Number.isSafeInteger(dislikes) && dislikes >= 0) counts.set(video, short(dislikes));
-            showDislikes();
-        } catch (_) { setTimeout(() => { if (!counts.get(video)) counts.delete(video); }, 60000); }
+            const { likes, dislikes } = answer.ok ? await answer.json() : {}, known = count => Number.isSafeInteger(count) && count >= 0 ? count : undefined;
+            counts.set(video, { likes: known(likes), dislikes: known(dislikes) });
+            showCounts();
+        } catch (_) { setTimeout(() => { if (counts.get(video)?.dislikes === undefined) counts.delete(video); }, 60000); }
         if (counts.size > 100) counts.delete(counts.keys().next().value);
     }
-    function showDislikes() {
-        const video = choices.dislikes ? addressed() : '';
-        const buttons = document.querySelectorAll('ytm-watch dislike-button-view-model');
-        if (/^[\w-]{11}$/.test(video) && buttons.length && !counts.has(video)) count(video);
-        const text = counts.get(video) || '';
+    /** The number in "like this video along with 111,095 other people". */
+    function saidLikes(button, about) {
+        const name = button.querySelector('[aria-label]')?.getAttribute('aria-label') || '';
+        const digits = /\d{1,3}(?:[.,\s'’٬]\d{2,3})+(?!\d)|\d+/.exec(name)?.[0].replace(/\D/g, '');
+        const likes = digits ? Number(digits) : undefined;
+        // "111 thousand" in some languages.
+        return Number.isSafeInteger(likes) && !(about > likes * 20) ? likes : about;
+    }
+    function showCount(buttons, name, countOf) {
         for (const button of buttons) {
-            if (!text) button.removeAttribute('data-onlytube-dislikes');
-            else if (button.getAttribute('data-onlytube-dislikes') !== text) button.setAttribute('data-onlytube-dislikes', text);
+            const count = countOf(button), text = count === undefined || /\d/.test(button.textContent) ? '' : short(count);
+            if (!text) button.removeAttribute(name);
+            else if (button.getAttribute(name) !== text) button.setAttribute(name, text);
         }
+    }
+    function showCounts() {
+        const video = choices.dislikes ? addressed() : '';
+        const likes = document.querySelectorAll('ytm-watch like-button-view-model'), dislikes = document.querySelectorAll('ytm-watch dislike-button-view-model');
+        if (/^[\w-]{11}$/.test(video) && dislikes.length && !counts.has(video)) count(video);
+        const known = counts.get(video);
+        showCount(likes, 'data-onlytube-likes', button => video ? saidLikes(button, known?.likes) : undefined);
+        showCount(dislikes, 'data-onlytube-dislikes', () => known?.dislikes);
     }
 
     // Sound alone: the smallest picture there is, behind the video's cover.
     let cover = null;
     function showCover() {
-        const on = choices.audio && watching(), place = on && document.getElementById('movie_player'), video = addressed();
+        const mini = page.mini, on = choices.audio && (mini || watching());
+        const place = on && (mini ? mini.element : document.getElementById('movie_player')), video = mini ? mini.id : addressed();
         root.toggleAttribute('data-onlytube-audio', !!place);
         if (!place) { cover?.remove(); cover = null; return; }
         if (!cover) {
@@ -133,12 +148,12 @@
         if (choices.swipe && document.fullscreenElement && event.isTrusted) page.tell({ swipe: event.touches.length === 1 && onVideo(event) });
     }, { capture: true, passive: true });
 
-    function sync() { setQuality(); setSpeed(); showDislikes(); showCover(); }
+    function sync() { setQuality(); setSpeed(); showCounts(); showCover(); }
     let soon = null;
     const later = () => { soon ??= setTimeout(() => { soon = null; sync(); }, 150); };
     for (const type of ['loadstart', 'loadedmetadata', 'playing']) window.addEventListener(type, () => { tries = 0; sync(); }, true);
     window.addEventListener('popstate', later);
-    new MutationObserver(later).observe(root, { subtree: true, childList: true });
+    new MutationObserver(later).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] });
     page.changes.add(sync);
     sync();
 })();

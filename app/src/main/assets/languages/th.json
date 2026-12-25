@@ -4,7 +4,11 @@
   "Off": "ปิด",
   "On": "เปิด",
   "OnlyTube settings": "การตั้งค่า OnlyTube",
-  "Sleep timer": "ตั้งเวลาปิด"
+  "Sleep timer": "ตั้งเวลาปิด",
+  "Open video": "เปิดวิดีโอ",
+  "Pause": "หยุดชั่วคราว",
+  "Close": "ปิด",
+  "Play": "เล่น"
  },
  "app": {
   "%1$d MB downloaded": "ดาวน์โหลดแล้ว %1$d MB",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "วิดีโอใหม่จะเล่นด้วยความเร็วล่าสุดที่คุณเลือก",
   "Swipe for brightness and volume": "ปัดเพื่อปรับความสว่างและเสียง",
   "In fullscreen: brightness on the left, volume on the right": "เมื่อเต็มหน้าจอ: ซ้ายปรับความสว่าง ขวาปรับเสียง",
-  "Dislike counts": "จำนวนไม่ชอบ",
-  "How many people disliked a video": "จำนวนคนที่ไม่ชอบวิดีโอ",
   "A cover instead of the video, to save data": "แสดงภาพปกแทนวิดีโอเพื่อประหยัดเน็ต",
   "Hide Shorts": "ซ่อน Shorts",
   "No Shorts in lists, search and the bar below": "ไม่มี Shorts ในรายการ การค้นหา และแถบด้านล่าง",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "จำนวนไม่ชอบมาจาก returnyoutubedislikeapi.com ซึ่งจะได้รับรหัสของวิดีโอ"
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "จำนวนไม่ชอบมาจาก returnyoutubedislikeapi.com ซึ่งจะได้รับรหัสของวิดีโอ",
+  "%d seconds": "%d วินาที",
+  "Double tap to skip": "แตะสองครั้งเพื่อข้าม",
+  "Mini player": "มินิเพลเยอร์",
+  "When you leave a video, it keeps playing small in the corner": "เมื่อออกจากวิดีโอ วิดีโอจะเล่นต่อเป็นจอเล็กที่มุม",
+  "Like and dislike counts": "จำนวนชอบและไม่ชอบ",
+  "How many people liked or disliked a video": "จำนวนคนที่ชอบหรือไม่ชอบวิดีโอ",
+  "Hold for 2x speed": "กดค้างเพื่อเร่งความเร็ว 2x",
+  "Hold a finger on the video to play it twice as fast": "กดนิ้วค้างบนวิดีโอเพื่อเล่นเร็วขึ้นสองเท่า"
  }
 }

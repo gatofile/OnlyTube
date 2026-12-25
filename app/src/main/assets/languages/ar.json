@@ -4,7 +4,11 @@
   "Off": "معطّل",
   "On": "تشغيل",
   "OnlyTube settings": "إعدادات OnlyTube",
-  "Sleep timer": "مؤقت النوم"
+  "Sleep timer": "مؤقت النوم",
+  "Open video": "فتح الفيديو",
+  "Pause": "إيقاف مؤقت",
+  "Close": "إغلاق",
+  "Play": "تشغيل"
  },
  "app": {
   "%1$d MB downloaded": "تم تنزيل %1$d م.ب",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "تعمل الفيديوهات الجديدة بآخر سرعة اخترتها",
   "Swipe for brightness and volume": "السحب للسطوع ومستوى الصوت",
   "In fullscreen: brightness on the left, volume on the right": "في وضع ملء الشاشة: السطوع على اليسار والصوت على اليمين",
-  "Dislike counts": "عدد مرات عدم الإعجاب",
-  "How many people disliked a video": "عدد من لم يعجبهم الفيديو",
   "A cover instead of the video, to save data": "غلاف بدلاً من الفيديو لتوفير البيانات",
   "Hide Shorts": "إخفاء Shorts",
   "No Shorts in lists, search and the bar below": "بدون Shorts في القوائم والبحث والشريط السفلي",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "تأتي أعداد عدم الإعجاب من returnyoutubedislikeapi.com، الذي يتلقى معرّف الفيديو."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "تأتي أعداد عدم الإعجاب من returnyoutubedislikeapi.com، الذي يتلقى معرّف الفيديو.",
+  "%d seconds": "%d ثانية",
+  "Double tap to skip": "النقر مرتين للتخطي",
+  "Mini player": "المشغّل المصغّر",
+  "When you leave a video, it keeps playing small in the corner": "عند مغادرة الفيديو يستمر تشغيله صغيراً في الزاوية",
+  "Like and dislike counts": "عدد الإعجابات وعدم الإعجاب",
+  "How many people liked or disliked a video": "عدد من أعجبهم الفيديو أو لم يعجبهم",
+  "Hold for 2x speed": "الضغط المطوّل لسرعة 2x",
+  "Hold a finger on the video to play it twice as fast": "اضغط بإصبعك مطوّلاً على الفيديو لتشغيله بضعف السرعة"
  }
 }

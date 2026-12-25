@@ -28,7 +28,7 @@ public final class TubeApp extends Application {
     double position, duration, playbackRate = 1;
     long positionUpdatedAt = SystemClock.elapsedRealtime(), mediaFeatures, artworkGeneration;
     Bitmap artwork;
-    boolean canGoBack, homePage;
+    boolean canGoBack, homePage, videoPage;
     WeakReference<MainActivity> activity = new WeakReference<>(null);
     final Map<String, WebExtension> extensions = new LinkedHashMap<>();
     int pending;
@@ -37,7 +37,7 @@ public final class TubeApp extends Application {
     private String network = "";
     final SleepTimer sleepTimer = new SleepTimer(this);
     final PhoneUiBridge phoneUi = new PhoneUiBridge(this);
-    private final Handler ui = new Handler(Looper.getMainLooper());
+    final Handler ui = new Handler(Looper.getMainLooper());
 
     private SharedPreferences prefs() { return getSharedPreferences("onlytube", MODE_PRIVATE); }
     final VideoChoices video = new VideoChoices(this);

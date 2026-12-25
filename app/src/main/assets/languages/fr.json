@@ -4,7 +4,11 @@
   "Off": "Désactivé",
   "On": "Activé",
   "OnlyTube settings": "Réglages d’OnlyTube",
-  "Sleep timer": "Minuteur de veille"
+  "Sleep timer": "Minuteur de veille",
+  "Open video": "Ouvrir la vidéo",
+  "Pause": "Pause",
+  "Close": "Fermer",
+  "Play": "Lecture"
  },
  "app": {
   "%1$d MB downloaded": "%1$d Mo téléchargés",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Les nouvelles vidéos reprennent la dernière vitesse choisie",
   "Swipe for brightness and volume": "Glisser pour la luminosité et le volume",
   "In fullscreen: brightness on the left, volume on the right": "En plein écran : luminosité à gauche, volume à droite",
-  "Dislike counts": "Nombre de « Je n’aime pas »",
-  "How many people disliked a video": "Combien de personnes n’ont pas aimé une vidéo",
   "A cover instead of the video, to save data": "Une image au lieu de la vidéo, pour économiser les données",
   "Hide Shorts": "Masquer les Shorts",
   "No Shorts in lists, search and the bar below": "Pas de Shorts dans les listes, la recherche et la barre du bas",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Le nombre de « Je n’aime pas » vient de returnyoutubedislikeapi.com, qui reçoit l’identifiant de la vidéo."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Le nombre de « Je n’aime pas » vient de returnyoutubedislikeapi.com, qui reçoit l’identifiant de la vidéo.",
+  "%d seconds": "%d secondes",
+  "Double tap to skip": "Appuyer deux fois pour avancer",
+  "Mini player": "Mini-lecteur",
+  "When you leave a video, it keeps playing small in the corner": "Quand vous quittez une vidéo, elle continue en petit dans le coin",
+  "Like and dislike counts": "Nombre de « J’aime » et « Je n’aime pas »",
+  "How many people liked or disliked a video": "Combien de personnes ont aimé ou non une vidéo",
+  "Hold for 2x speed": "Maintenir pour la vitesse 2x",
+  "Hold a finger on the video to play it twice as fast": "Maintenez un doigt sur la vidéo pour la lire deux fois plus vite"
  }
 }

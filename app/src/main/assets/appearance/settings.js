@@ -29,7 +29,7 @@
         if (location.pathname !== '/select_site') return null;
         const settings = document.querySelector('ytm-settings');
         if (!settings || settings.closest('[hidden],[aria-hidden="true"]')) return null;
-        return settings.querySelector('ytm-setting-category-collection-renderer') || settings;
+        return settings;
     }
 
     function sync() {
@@ -37,7 +37,8 @@
         if (!settings) { box.remove(); return; }
         const words = say('OnlyTube settings');
         if (text.textContent !== words) text.textContent = words;
-        if (box.parentElement !== settings) settings.prepend(box);
+        // Above everything, also what YouTube puts there later.
+        if (settings.firstElementChild !== box) settings.prepend(box);
     }
 
     let pending = false;

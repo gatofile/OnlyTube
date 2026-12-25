@@ -4,7 +4,11 @@
   "Off": "Naka-off",
   "On": "Naka-on",
   "OnlyTube settings": "Mga setting ng OnlyTube",
-  "Sleep timer": "Sleep timer"
+  "Sleep timer": "Sleep timer",
+  "Open video": "Buksan ang video",
+  "Pause": "I-pause",
+  "Close": "Isara",
+  "Play": "I-play"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB na-download",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Nagpe-play ang mga bagong video sa huling bilis na pinili mo",
   "Swipe for brightness and volume": "Mag-swipe para sa liwanag at volume",
   "In fullscreen: brightness on the left, volume on the right": "Sa fullscreen: liwanag sa kaliwa, volume sa kanan",
-  "Dislike counts": "Bilang ng dislike",
-  "How many people disliked a video": "Ilang tao ang nag-dislike sa video",
   "A cover instead of the video, to save data": "Cover sa halip na video, para makatipid sa data",
   "Hide Shorts": "Itago ang Shorts",
   "No Shorts in lists, search and the bar below": "Walang Shorts sa mga listahan, paghahanap at bar sa ibaba",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Galing ang bilang ng dislike sa returnyoutubedislikeapi.com, na nakakakuha ng ID ng video."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Galing ang bilang ng dislike sa returnyoutubedislikeapi.com, na nakakakuha ng ID ng video.",
+  "%d seconds": "%d segundo",
+  "Double tap to skip": "Mag-double tap para lumaktaw",
+  "Mini player": "Mini player",
+  "When you leave a video, it keeps playing small in the corner": "Kapag umalis ka sa video, patuloy itong nagpe-play nang maliit sa sulok",
+  "Like and dislike counts": "Bilang ng like at dislike",
+  "How many people liked or disliked a video": "Ilang tao ang nag-like o nag-dislike sa video",
+  "Hold for 2x speed": "Pindutin nang matagal para sa 2x",
+  "Hold a finger on the video to play it twice as fast": "Idiin ang daliri sa video para i-play ito nang doble ang bilis"
  }
 }

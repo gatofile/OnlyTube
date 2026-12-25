@@ -1,0 +1,8 @@
+• Mini player: leave a video and it keeps playing small in the bottom right corner. Tap it to go back to the video, or tap ✕ to close it. Turn it off in the settings to close videos when you leave them
+• Swipe down on a video, or use Android's back gesture, to leave it with the closing animation. Back now goes to the page you came from, not to the video before
+• The closing animation runs every time
+• Like counts next to the dislike counts
+• Choose how far a double tap skips: 5, 10, 15, 20, 30 or 60 seconds
+• Holding a finger on the video for 2x speed has a switch, next to the one for the brightness and volume swipes
+• OnlyTube settings is now the first row on YouTube's settings page
+• All of these are in OnlyTube settings → More settings → Video

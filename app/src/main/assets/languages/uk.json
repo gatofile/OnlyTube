@@ -4,7 +4,11 @@
   "Off": "Вимкнено",
   "On": "Увімк.",
   "OnlyTube settings": "Налаштування OnlyTube",
-  "Sleep timer": "Таймер сну"
+  "Sleep timer": "Таймер сну",
+  "Open video": "Відкрити відео",
+  "Pause": "Пауза",
+  "Close": "Закрити",
+  "Play": "Слухати"
  },
  "app": {
   "%1$d MB downloaded": "Завантажено %1$d МБ",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Нові відео йдуть з останньою вибраною швидкістю",
   "Swipe for brightness and volume": "Яскравість і гучність жестами",
   "In fullscreen: brightness on the left, volume on the right": "На весь екран: ліворуч яскравість, праворуч гучність",
-  "Dislike counts": "Кількість дизлайків",
-  "How many people disliked a video": "Скільком людям не сподобалося відео",
   "A cover instead of the video, to save data": "Обкладинка замість відео, щоб заощадити трафік",
   "Hide Shorts": "Сховати Shorts",
   "No Shorts in lists, search and the bar below": "Без Shorts у списках, пошуку та на нижній панелі",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Кількість дизлайків надходить із returnyoutubedislikeapi.com, який отримує ідентифікатор відео."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Кількість дизлайків надходить із returnyoutubedislikeapi.com, який отримує ідентифікатор відео.",
+  "%d seconds": "%d с",
+  "Double tap to skip": "Перемотування подвійним дотиком",
+  "Mini player": "Мініпрогравач",
+  "When you leave a video, it keeps playing small in the corner": "Коли ви виходите з відео, воно продовжує грати в кутку",
+  "Like and dislike counts": "Кількість вподобань і дизлайків",
+  "How many people liked or disliked a video": "Скільком людям сподобалося або не сподобалося відео",
+  "Hold for 2x speed": "Утримування для швидкості 2x",
+  "Hold a finger on the video to play it twice as fast": "Утримуйте палець на відео, щоб дивитися його вдвічі швидше"
  }
 }

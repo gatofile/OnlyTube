@@ -6,10 +6,12 @@ import android.content.SharedPreferences;
 /** The choices about videos in the settings. The page carries out all of them but the swipes. */
 final class VideoChoices {
     static final String HIDE_SHORTS = "hide_shorts", QUALITY = "default_quality", SPEED = "remember_speed", SWIPES = "video_swipes",
-        DISLIKES = "dislike_counts", AUDIO = "audio_only", WIFI_HEIGHT = "quality_wifi", MOBILE_HEIGHT = "quality_mobile";
+        DISLIKES = "dislike_counts", AUDIO = "audio_only", MINI = "mini_player", HOLD = "hold_speed", SKIP = "skip_seconds", WIFI_HEIGHT = "quality_wifi", MOBILE_HEIGHT = "quality_mobile";
     /** The lines of a picture, with YouTube's own names for them. 0 leaves it to YouTube. */
     static final int[] HEIGHTS = {0, 2160, 1440, 1080, 720, 480, 360, 240, 144};
     private static final String[] LEVELS = {"auto", "hd2160", "hd1440", "hd1080", "hd720", "large", "medium", "small", "tiny"};
+    /** How far a double tap on the video skips. */
+    static final int[] SKIPS = {5, 10, 15, 20, 30, 60};
     private static final String LAST_SPEED = "last_speed";
 
     private final Context context;
@@ -32,13 +34,17 @@ final class VideoChoices {
     String level(boolean mobile) { return on(QUALITY) ? LEVELS[quality(mobile)] : ""; }
     static String label(int which) { return HEIGHTS[which] == 0 ? Texts.t("Automatic") : HEIGHTS[which] + "p"; }
 
+    int skip() { return prefs().getInt(SKIP, 10); }
+    void saveSkip(int seconds) { prefs().edit().putInt(SKIP, seconds).apply(); }
+    static String skipLabel(int seconds) { return Texts.t("%d seconds", seconds); }
+
     double speed() { return prefs().getFloat(LAST_SPEED, 1); }
     void saveSpeed(double speed) { if (speed >= .1 && speed <= 4) prefs().edit().putFloat(LAST_SPEED, (float)speed).apply(); }
 
     /** For a problem report. */
     @Override public String toString() {
         return "Quality: " + (on(QUALITY) ? "Wi-Fi " + LEVELS[quality(false)] + ", mobile " + LEVELS[quality(true)] : "off") +
-            ", speed: " + (on(SPEED) ? String.valueOf(speed()) : "off") + ", swipes: " + state(SWIPES) + ", dislikes: " + state(DISLIKES) +
+            ", speed: " + (on(SPEED) ? String.valueOf(speed()) : "off") + ", swipes: " + state(SWIPES) + ", skip: " + skip() + ", hold for 2x: " + state(HOLD) + ", mini player: " + state(MINI) + ", likes and dislikes: " + state(DISLIKES) +
             ", audio only: " + state(AUDIO) + ", hide Shorts: " + state(HIDE_SHORTS);
     }
     private String state(String choice) { return on(choice) ? "on" : "off"; }

@@ -82,9 +82,9 @@ ytm-pivot-bar-renderer { border-top: 1px solid rgba(255, 255, 255, .07) !importa
     ytm-pivot-bar-item-renderer:has(.pivot-shorts), :is(grid-shelf-view-model, ytm-rich-section-renderer):has(ytm-shorts-lockup-view-model),
     :is(ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-rich-item-renderer):has(a[href^="/shorts/"])) { display: none !important; }
 
-/* The number of dislikes, under the button. */
-dislike-button-view-model[data-onlytube-dislikes] { position: relative !important; }
-dislike-button-view-model[data-onlytube-dislikes]::after {
+/* The numbers of likes and dislikes, under the buttons. */
+:is(like-button-view-model[data-onlytube-likes], dislike-button-view-model[data-onlytube-dislikes]) { position: relative !important; }
+:is(like-button-view-model[data-onlytube-likes], dislike-button-view-model[data-onlytube-dislikes])::after {
     content: attr(data-onlytube-dislikes);
     position: absolute;
     top: calc(50% + 13px);
@@ -97,9 +97,10 @@ dislike-button-view-model[data-onlytube-dislikes]::after {
     white-space: nowrap;
     pointer-events: none;
 }
+like-button-view-model[data-onlytube-likes]::after { content: attr(data-onlytube-likes); }
 
 /* Audio only. */
-[data-onlytube-audio] #movie_player video { opacity: 0 !important; }
+[data-onlytube-audio] :is(#movie_player, #onlytube-mini) video { opacity: 0 !important; }
 #onlytube-audio-cover {
     position: absolute;
     z-index: 10;
@@ -123,3 +124,59 @@ dislike-button-view-model[data-onlytube-dislikes]::after {
     font-weight: 500;
     line-height: 16px;
 }
+
+/* A video that plays on in the corner while another page is open: above the page, below menus. */
+#onlytube-mini {
+    position: fixed;
+    z-index: 3;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #000;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .6);
+    transform-origin: 0 0;
+}
+#onlytube-mini[data-moving] { pointer-events: none; will-change: transform; }
+html:not([data-onlytube-pip]) #onlytube-mini .html5-video-player {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    background: #000 !important;
+}
+html:not([data-onlytube-pip]) #onlytube-mini .html5-video-container { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+html:not([data-onlytube-pip]) #onlytube-mini .html5-video-player > :not(.html5-video-container, #onlytube-audio-cover) { display: none !important; }
+html:not([data-onlytube-pip]) #onlytube-mini video {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+    object-fit: contain !important;
+}
+#onlytube-mini #onlytube-audio-cover span { display: none; }
+#onlytube-mini > button {
+    position: absolute;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    background: none;
+}
+#onlytube-mini > button svg { width: 32px; height: 32px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: rgba(0, 0, 0, .6); fill: currentColor; }
+#onlytube-mini > button:active svg { background: rgba(60, 60, 60, .8); }
+#onlytube-mini > #onlytube-mini-open { inset: 0; width: 100%; height: 100%; }
+#onlytube-mini-open svg { display: none; }
+#onlytube-mini > #onlytube-mini-close { top: 0; right: 0; }
+#onlytube-mini-close svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#onlytube-mini > #onlytube-mini-play { left: 0; bottom: 2px; }
+#onlytube-mini-line { position: absolute; z-index: 31; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ot-accent, #f03); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+#onlytube-mini[data-moving] > :is(button, #onlytube-mini-line) { opacity: 0; }
+#onlytube-mini > :is(button, #onlytube-mini-line) { transition: opacity .15s linear; }

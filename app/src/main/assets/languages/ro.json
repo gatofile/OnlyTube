@@ -4,7 +4,11 @@
   "Off": "Dezactivat",
   "On": "Activat",
   "OnlyTube settings": "Setări OnlyTube",
-  "Sleep timer": "Temporizator de somn"
+  "Sleep timer": "Temporizator de somn",
+  "Open video": "Deschide videoclipul",
+  "Pause": "Pauză",
+  "Close": "Închide",
+  "Play": "Redă"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB descărcați",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Videoclipurile noi folosesc ultima viteză aleasă",
   "Swipe for brightness and volume": "Glisează pentru luminozitate și volum",
   "In fullscreen: brightness on the left, volume on the right": "Pe tot ecranul: luminozitate în stânga, volum în dreapta",
-  "Dislike counts": "Număr de Nu-mi place",
-  "How many people disliked a video": "Câtor persoane nu le-a plăcut un videoclip",
   "A cover instead of the video, to save data": "O copertă în locul videoclipului, pentru a economisi date",
   "Hide Shorts": "Ascunde Shorts",
   "No Shorts in lists, search and the bar below": "Fără Shorts în liste, căutare și bara de jos",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Numărul de Nu-mi place vine de la returnyoutubedislikeapi.com, care primește ID-ul videoclipului."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Numărul de Nu-mi place vine de la returnyoutubedislikeapi.com, care primește ID-ul videoclipului.",
+  "%d seconds": "%d secunde",
+  "Double tap to skip": "Atinge de două ori pentru salt",
+  "Mini player": "Mini player",
+  "When you leave a video, it keeps playing small in the corner": "Când ieși dintr-un videoclip, el continuă mic în colț",
+  "Like and dislike counts": "Număr de Îmi place și Nu-mi place",
+  "How many people liked or disliked a video": "Câtor persoane le-a plăcut sau nu un videoclip",
+  "Hold for 2x speed": "Ține apăsat pentru viteza 2x",
+  "Hold a finger on the video to play it twice as fast": "Ține degetul pe videoclip pentru a-l reda de două ori mai repede"
  }
 }

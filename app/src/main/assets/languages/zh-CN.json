@@ -4,7 +4,11 @@
   "Off": "关闭",
   "On": "开启",
   "OnlyTube settings": "OnlyTube 设置",
-  "Sleep timer": "睡眠定时器"
+  "Sleep timer": "睡眠定时器",
+  "Open video": "打开视频",
+  "Pause": "暂停",
+  "Close": "关闭",
+  "Play": "播放"
  },
  "app": {
   "%1$d MB downloaded": "已下载 %1$d MB",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "新视频以您上次选择的速度播放",
   "Swipe for brightness and volume": "滑动调节亮度和音量",
   "In fullscreen: brightness on the left, volume on the right": "全屏时：左侧调亮度，右侧调音量",
-  "Dislike counts": "不喜欢人数",
-  "How many people disliked a video": "有多少人不喜欢某个视频",
   "A cover instead of the video, to save data": "以封面代替视频，节省流量",
   "Hide Shorts": "隐藏 Shorts",
   "No Shorts in lists, search and the bar below": "列表、搜索和底部栏中不显示 Shorts",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "不喜欢人数来自 returnyoutubedislikeapi.com，该网站会收到视频 ID。"
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "不喜欢人数来自 returnyoutubedislikeapi.com，该网站会收到视频 ID。",
+  "%d seconds": "%d 秒",
+  "Double tap to skip": "双击快进或快退",
+  "Mini player": "迷你播放器",
+  "When you leave a video, it keeps playing small in the corner": "离开视频后，它会在角落以小窗继续播放",
+  "Like and dislike counts": "喜欢和不喜欢的数量",
+  "How many people liked or disliked a video": "有多少人喜欢或不喜欢视频",
+  "Hold for 2x speed": "长按以 2 倍速播放",
+  "Hold a finger on the video to play it twice as fast": "手指按住视频时以两倍速播放"
  }
 }

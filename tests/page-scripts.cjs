@@ -35,7 +35,7 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
 // A page with the functions of YouTube's own player.
 const REAL = `<ytm-watch><div id="movie_player" class="html5-video-player" style="position:relative;width:400px;height:225px;background:#000"><div class="html5-video-container">
 <video muted loop src="/clip.webm" style="position:absolute;width:400px;height:225px"></video></div><button id="pause" style="position:absolute;z-index:20;top:80px;left:180px">Pause</button></div>
-<dislike-button-view-model><button style="width:48px;height:48px">D</button></dislike-button-view-model></ytm-watch>
+<like-button-view-model><button id="like" aria-label="like this video along with 111,095 other people" style="width:48px;height:48px">L</button></like-button-view-model><dislike-button-view-model><button style="width:48px;height:48px">D</button></dislike-button-view-model></ytm-watch>
 <div id="list" style="position:absolute;z-index:30;top:300px;height:80px;width:400px;overflow-y:auto"><div style="height:900px">More</div></div>
 <script>(() => { const player = document.getElementById('movie_player'), video = document.querySelector('video');
 window.yt = { levels: ['hd1080', 'hd720', 'large', 'tiny', 'auto'], id: new URLSearchParams(location.search).get('v') || location.pathname.split('/')[2], live: false, set: [] };
@@ -78,10 +78,12 @@ const asked = [];
             }
         } };
     });
+    await context.addInitScript(read('player-hook.js'));
     await context.addInitScript(read('theme.js'));
     await context.addInitScript(read('app-link.js'));
     await context.addInitScript(read('choices.js'));
     await context.addInitScript(read('motion.js'));
+    await context.addInitScript(read('mini.js'));
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors = [];
@@ -155,6 +157,7 @@ const asked = [];
 
     // The row on YouTube's settings page.
     await open('/select_site');
+    assert.equal(await page.evaluate(() => document.querySelector('ytm-settings').firstElementChild.id), 'onlytube-buttons', 'OnlyTube is not the first row');
     assert.equal(await page.locator('#onlytube-settings-button').textContent(), 'OnlyTube settings');
     await send({ type: 'texts', texts: { 'OnlyTube settings': 'Definições do OnlyTube', 'Sleep timer': 'Temporizador' } });
     await page.waitForFunction(() => document.querySelector('#onlytube-settings-button').textContent === 'Definições do OnlyTube');
@@ -302,8 +305,7 @@ const asked = [];
         assert.equal(await style('.watch-below-the-player', 'transform'), 'none');
         await page.evaluate(() => history.back());
         await page.waitForTimeout(900);
-        assert.equal(await page.evaluate(() => window.ghosts), still ? 0 : 2, 'Closing a video, without movement: ' + still);
-        assert.equal(await count(GHOST), 0, 'Something stayed above the list');
+        assert.equal(await count(GHOST + ', #onlytube-mini'), 0, 'Something stayed above the list');
         // A menu.
         await page.evaluate(() => { const s = document.createElement('bottom-sheet-container'); document.body.append(s); });
         await page.waitForTimeout(100);
@@ -311,14 +313,14 @@ const asked = [];
         assert.equal(await style('.ytSpecBottomSheetLayoutContainer', 'animationName'), still ? 'none' : 'onlytube-menu');
         await page.evaluate(() => document.querySelector('bottom-sheet-container').replaceChildren());
         await page.waitForTimeout(700);
-        assert.equal(await page.evaluate(() => window.ghosts), still ? 0 : 3, 'Closing a menu, without movement: ' + still);
+        assert.equal(await page.evaluate(() => window.ghosts), still ? 0 : 2, 'Closing a menu, without movement: ' + still);
         assert.equal(await count(GHOST), 0, 'A menu stayed');
     }
     // The room beside the pictures.
     assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.video-thumbnail-container-large').getBoundingClientRect(); return [b.left, b.right]; }).then(([l, r]) => r - l < 400 || [l, r]), true, 'A picture goes from edge to edge');
 
     // Hide Shorts, off until it is turned on, and right away on the next page.
-    const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false };
+    const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false, mini: true, skip: 10, hold: true };
     const choose = more => send({ ...CHOICES, ...more });
     const hidden = () => page.evaluate(() => [...document.querySelectorAll('ytm-pivot-bar-item-renderer:has(.pivot-shorts), ytm-reel-shelf-renderer, #grid, #other, ytm-rich-section-renderer, yt-tab-shape, #short, #long, #home')]
         .filter(part => getComputedStyle(part).display === 'none').length);
@@ -397,6 +399,13 @@ const asked = [];
     const written = new Intl.NumberFormat('pt-PT', { notation: 'compact', maximumFractionDigits: 0 }).format(12345);
     await until(dislikes, written, 'No dislikes');
     await shows('dislike-button-view-model', 'content', JSON.stringify(written), '::after');
+    // Likes: YouTube's own number, and the service's when the page has none.
+    const likes = () => page.evaluate(() => document.querySelector('like-button-view-model').getAttribute('data-onlytube-likes'));
+    const short = number => new Intl.NumberFormat('pt-PT', { notation: 'compact', maximumFractionDigits: 0 }).format(number);
+    await until(likes, short(111095), 'No likes');
+    await shows('like-button-view-model', 'content', JSON.stringify(short(111095)), '::after');
+    await page.evaluate(() => document.querySelector('#like').setAttribute('aria-label', 'like this video'));
+    await until(likes, short(5), 'No likes from the service');
     await page.evaluate(() => document.body.append(document.createElement('p')));
     await settle();
     assert.equal(asked.length, 1, 'Asked more than once');
@@ -408,6 +417,7 @@ const asked = [];
     await until(dislikes, null, 'The dislikes of another video stayed');
     await choose({});
     await until(dislikes, null);
+    await until(likes, null, 'The likes stayed');
 
     // Audio only, from the player's menu and from the app.
     await open('/watch?v=abcdefghij1&real');
@@ -484,5 +494,5 @@ const asked = [];
 
     assert.deepEqual(errors, []);
     await browser.close();
-    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement, Shorts, quality, speed, dislikes, audio only, swipes and pulling to refresh.');
+    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement, Shorts, quality, speed, likes, dislikes, audio only, swipes and pulling to refresh.');
 })().catch(error => { console.error('FAIL:', error); process.exit(1); });

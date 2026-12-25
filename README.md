@@ -19,6 +19,7 @@ Open **You → Settings → OnlyTube settings** on the YouTube site, or long-pre
 
 - **Sleep timer:** up to 24 hours or until the video ends. The sound fades over the last 30 seconds.
 - **Appearance:** black theme, accent color, menu animations and 32 languages. OnlyTube follows YouTube's language unless you choose one.
+- **Video:** default quality for Wi-Fi and mobile data, playback speed, brightness and volume swipes, hold for 2x speed, how far a double tap skips, the mini player, like and dislike counts, audio only and hiding Shorts.
 - **Updates:** automatic checks, automatic downloads on unmetered networks, beta versions, and What's new for every version. A dot on **You** means that an update is ready. Interrupted downloads continue where they stopped.
 - **Help:** reload the player, free up space, report a problem or restore the default settings. Freeing space and restoring defaults keep you signed in. The log for a report stays on your device until you share it.
 

@@ -4,7 +4,11 @@
   "Off": "オフ",
   "On": "オン",
   "OnlyTube settings": "OnlyTubeの設定",
-  "Sleep timer": "スリープタイマー"
+  "Sleep timer": "スリープタイマー",
+  "Open video": "動画を開く",
+  "Pause": "一時停止",
+  "Close": "閉じる",
+  "Play": "再生"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MBをダウンロードしました",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "新しい動画を最後に選んだ速度で再生します",
   "Swipe for brightness and volume": "スワイプで明るさと音量を調整",
   "In fullscreen: brightness on the left, volume on the right": "全画面表示中：左側で明るさ、右側で音量",
-  "Dislike counts": "低評価の数",
-  "How many people disliked a video": "動画を低評価した人の数",
   "A cover instead of the video, to save data": "動画の代わりにカバー画像を表示してデータを節約",
   "Hide Shorts": "ショートを非表示",
   "No Shorts in lists, search and the bar below": "一覧、検索、下のバーにショートを表示しません",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "低評価の数は returnyoutubedislikeapi.com から取得し、動画の ID が送信されます。"
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "低評価の数は returnyoutubedislikeapi.com から取得し、動画の ID が送信されます。",
+  "%d seconds": "%d 秒",
+  "Double tap to skip": "ダブルタップでスキップ",
+  "Mini player": "ミニプレーヤー",
+  "When you leave a video, it keeps playing small in the corner": "動画から離れても、隅で小さく再生を続けます",
+  "Like and dislike counts": "高評価と低評価の数",
+  "How many people liked or disliked a video": "動画を高評価または低評価した人の数",
+  "Hold for 2x speed": "長押しで 2 倍速",
+  "Hold a finger on the video to play it twice as fast": "動画を長押ししている間、2 倍速で再生します"
  }
 }

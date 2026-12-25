@@ -107,6 +107,7 @@ public final class MainActivity extends Activity {
                 Uri location = url == null ? Uri.EMPTY : Uri.parse(url);
                 app.homePage = "https".equals(location.getScheme()) && "m.youtube.com".equals(location.getHost())
                         && "/".equals(location.getPath());
+                app.videoPage = "m.youtube.com".equals(location.getHost()) && location.getPath() != null && location.getPath().matches("/(?:watch|live/.+)");
                 // Where to go on if the browser engine stops.
                 if ("https".equals(location.getScheme()) && isYouTubeHost(location.getHost())) lastPage = url;
             }
@@ -861,7 +862,10 @@ public final class MainActivity extends Activity {
         showQualities.run();
         videoToggle(list.toggle(R.drawable.ic_settings_speed, "Remember playback speed", "New videos play at the speed you last chose", "onlytube-speed", video.on(VideoChoices.SPEED)), VideoChoices.SPEED, null);
         videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "In fullscreen: brightness on the left, volume on the right", "onlytube-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES, null);
-        videoToggle(list.toggle(R.drawable.ic_settings_dislike, "Dislike counts", "How many people disliked a video", "onlytube-dislikes", video.on(VideoChoices.DISLIKES)), VideoChoices.DISLIKES, null);
+        videoToggle(list.toggle(R.drawable.ic_settings_hold, "Hold for 2x speed", "Hold a finger on the video to play it twice as fast", "onlytube-hold", video.on(VideoChoices.HOLD)), VideoChoices.HOLD, null);
+        list.entry(R.drawable.ic_settings_skip, "Double tap to skip", VideoChoices.skipLabel(video.skip()), "onlytube-skip", open.apply(this::skipSettings));
+        videoToggle(list.toggle(R.drawable.ic_settings_mini, "Mini player", "When you leave a video, it keeps playing small in the corner", "onlytube-mini", video.on(VideoChoices.MINI)), VideoChoices.MINI, null);
+        videoToggle(list.toggle(R.drawable.ic_settings_dislike, "Like and dislike counts", "How many people liked or disliked a video", "onlytube-dislikes", video.on(VideoChoices.DISLIKES)), VideoChoices.DISLIKES, null);
         videoToggle(list.toggle(R.drawable.ic_settings_audio, "Audio only", "A cover instead of the video, to save data", "onlytube-audio", video.on(VideoChoices.AUDIO)), VideoChoices.AUDIO, null);
         videoToggle(list.toggle(R.drawable.ic_settings_shorts, "Hide Shorts", "No Shorts in lists, search and the bar below", "onlytube-hide-shorts", video.on(VideoChoices.HIDE_SHORTS)), VideoChoices.HIDE_SHORTS, null);
         list.group("Look");
@@ -978,6 +982,23 @@ public final class MainActivity extends Activity {
         AlertDialog dialog = new TubeDialog.Builder(this).setTitle(mobile ? "Quality on mobile data" : "Quality on Wi-Fi")
             .setSingleChoiceItems(names, app.video.quality(mobile), (choice,which) -> {
                 app.video.saveQuality(mobile, which);
+                app.phoneUi.sendChoices();
+                choice.dismiss();
+            }).setNegativeButton("Cancel",null).create();
+        dialog.show();
+        return dialog;
+    }
+
+    AlertDialog skipSettings() {
+        String[] names = new String[VideoChoices.SKIPS.length];
+        int now = 1;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = VideoChoices.skipLabel(VideoChoices.SKIPS[i]);
+            if (VideoChoices.SKIPS[i] == app.video.skip()) now = i;
+        }
+        AlertDialog dialog = new TubeDialog.Builder(this).setTitle("Double tap to skip")
+            .setSingleChoiceItems(names, now, (choice,which) -> {
+                app.video.saveSkip(VideoChoices.SKIPS[which]);
                 app.phoneUi.sendChoices();
                 choice.dismiss();
             }).setNegativeButton("Cancel",null).create();
@@ -1218,7 +1239,8 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (optionsSession != null) { leaveExtensionOptions(); return; }
         if (fullscreen) { app.session.exitFullScreen(); return; }
-        if (app.canGoBack) app.session.goBack(); else if (!pictureInPicture.enter()) moveTaskToBack(true);
+        if (app.canGoBack && app.videoPage) app.phoneUi.closeVideo();
+        else if (app.canGoBack) app.session.goBack(); else if (!pictureInPicture.enter()) moveTaskToBack(true);
     }
 
     @Override protected void onUserLeaveHint() {

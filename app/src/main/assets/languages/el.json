@@ -4,7 +4,11 @@
   "Off": "Ανενεργό",
   "On": "Ενεργό",
   "OnlyTube settings": "Ρυθμίσεις OnlyTube",
-  "Sleep timer": "Χρονοδιακόπτης ύπνου"
+  "Sleep timer": "Χρονοδιακόπτης ύπνου",
+  "Open video": "Άνοιγμα βίντεο",
+  "Pause": "Παύση",
+  "Close": "Κλείσιμο",
+  "Play": "Αναπαραγωγή"
  },
  "app": {
   "%1$d MB downloaded": "Λήφθηκαν %1$d MB",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Τα νέα βίντεο παίζουν στην τελευταία ταχύτητα που επέλεξες",
   "Swipe for brightness and volume": "Σάρωση για φωτεινότητα και ένταση",
   "In fullscreen: brightness on the left, volume on the right": "Σε πλήρη οθόνη: φωτεινότητα αριστερά, ένταση δεξιά",
-  "Dislike counts": "Αριθμός «Δεν μου αρέσει»",
-  "How many people disliked a video": "Σε πόσους δεν άρεσε ένα βίντεο",
   "A cover instead of the video, to save data": "Εξώφυλλο αντί για βίντεο, για λιγότερα δεδομένα",
   "Hide Shorts": "Απόκρυψη Shorts",
   "No Shorts in lists, search and the bar below": "Χωρίς Shorts στις λίστες, την αναζήτηση και την κάτω γραμμή",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Οι αριθμοί «Δεν μου αρέσει» προέρχονται από το returnyoutubedislikeapi.com, που λαμβάνει το αναγνωριστικό του βίντεο."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Οι αριθμοί «Δεν μου αρέσει» προέρχονται από το returnyoutubedislikeapi.com, που λαμβάνει το αναγνωριστικό του βίντεο.",
+  "%d seconds": "%d δευτερόλεπτα",
+  "Double tap to skip": "Διπλό πάτημα για παράλειψη",
+  "Mini player": "Μικρό πρόγραμμα αναπαραγωγής",
+  "When you leave a video, it keeps playing small in the corner": "Όταν φεύγεις από ένα βίντεο, συνεχίζει μικρό στη γωνία",
+  "Like and dislike counts": "Αριθμός «Μου αρέσει» και «Δεν μου αρέσει»",
+  "How many people liked or disliked a video": "Σε πόσους άρεσε ή δεν άρεσε ένα βίντεο",
+  "Hold for 2x speed": "Κράτημα για ταχύτητα 2x",
+  "Hold a finger on the video to play it twice as fast": "Κράτησε το δάχτυλο στο βίντεο για διπλάσια ταχύτητα"
  }
 }

@@ -1,5 +1,5 @@
-// Movement when a video opens and closes, when a page changes, and when a menu leaves. motion.css has the rest.
-// The player itself is never moved: a picture of the video travels above it, and is gone when it arrives.
+// Movement when a video opens, when a page changes, and when a menu leaves. motion.css has the rest, and mini.js has
+// closing. Here the player itself is not moved: a picture of the video travels above it, and is gone when it arrives.
 (() => {
     'use strict';
     const page = globalThis.onlytubePage;
@@ -112,44 +112,8 @@
         finally { clearTimeout(last); drop(); }
     }
 
-    // Closing: the last picture of the video goes back to its place in the list, or falls away.
-    function lastPicture(box) {
-        const video = document.querySelector(PLAYER + ' video');
-        if (video?.readyState > 1 && video.videoWidth > 0) {
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.min(640, Math.round(box.width));
-            canvas.height = Math.round(canvas.width * box.height / box.width);
-            const scale = Math.min(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
-            const width = video.videoWidth * scale, height = video.videoHeight * scale;
-            try {
-                canvas.getContext('2d').drawImage(video, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-                return canvas;
-            } catch (_) { /* The picture from the list, then. */ }
-        }
-        if (!opened.source || opened.id !== shownId) return null;
-        const image = document.createElement('img');
-        image.src = opened.source;
-        return image;
-    }
-    let shownId = null;
-    async function close(now) {
-        const mine = ++turn, from = playerBox(), id = shownId;
-        const picture = from && lastPicture(from);
-        if (!picture) return;
-        const until = performance.now() + (now ? 0 : 600);
-        while (watching() && performance.now() < until) await frame();
-        if (watching() || mine !== turn || !moves()) return;
-        const made = ghost(picture, from);
-        let to = null;
-        for (let i = 0; i < 9 && !to; i++) {
-            await frame();
-            const link = id && [...document.querySelectorAll(`.page-container a[href*="v=${CSS.escape(id)}"]`)].find(found => boxOf(found)?.width > 80);
-            if (link) to = boxOf(link.querySelector(pictures) || link);
-        }
-        if (to) await run(made, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: between(to, from), borderRadius: '14px', opacity: 0 }], 360);
-        else await run(made, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { transform: 'translate(14%, 38vh) scale(.72)', borderRadius: '20px', opacity: 0 }], 300, 'cubic-bezier(.3, 0, .8, .5)');
-        made.remove();
-    }
+    // Closing is in mini.js.
+    page.motion = { EASE, pictures, moves, frame, boxOf, run, placeOfPlayer, coverPage };
 
     // Other pages come in from the side they are on: a tab from its place in the bar, the last page from before.
     const TAB = 'ytm-pivot-bar-item-renderer';
@@ -166,20 +130,15 @@
     window.addEventListener('popstate', () => {
         const leaving = !watching() && document.querySelector('ytm-watch');
         comeFrom(leaving || watching() ? 0 : -28);
-        if (leaving && moves()) close(true);
-        else turn++;
+        turn++;
     }, true);
     window.addEventListener('click', event => {
         if (!event.target.closest) return;
-        if (watching()) shownId = idOf(location.href);
         if (!moves()) return;
         choosePageSide(event.target);
         const link = event.target.closest('a[href*="/watch?"]');
         if (link) open(link);
-        else if (event.target.closest('ytm-mobile-topbar-renderer, ytm-pivot-bar-renderer')) {
-            if (watching()) close(false);
-            else turn++;
-        }
+        else if (event.target.closest('ytm-mobile-topbar-renderer, ytm-pivot-bar-renderer')) turn++;
     }, true);
 
     // Menus slide in by motion.css. YouTube takes them away at once, so a copy slides out.
@@ -201,7 +160,6 @@
     }
     const menus = new MutationObserver(sheetGone), seen = new WeakSet();
     function sync() {
-        if (watching()) shownId = idOf(location.href);
         for (const place of document.querySelectorAll('bottom-sheet-container')) {
             if (seen.has(place)) continue;
             seen.add(place);

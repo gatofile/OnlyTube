@@ -4,7 +4,11 @@
   "Off": "Pois",
   "On": "Päällä",
   "OnlyTube settings": "OnlyTuben asetukset",
-  "Sleep timer": "Uniajastin"
+  "Sleep timer": "Uniajastin",
+  "Open video": "Avaa video",
+  "Pause": "Keskeytä",
+  "Close": "Sulje",
+  "Play": "Toista"
  },
  "app": {
   "%1$d MB downloaded": "%1$d Mt ladattu",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Uudet videot toistetaan viimeksi valitulla nopeudella",
   "Swipe for brightness and volume": "Kirkkaus ja äänenvoimakkuus pyyhkäisemällä",
   "In fullscreen: brightness on the left, volume on the right": "Koko näytöllä: vasemmalla kirkkaus, oikealla äänenvoimakkuus",
-  "Dislike counts": "En tykkää -määrät",
-  "How many people disliked a video": "Kuinka moni ei tykännyt videosta",
   "A cover instead of the video, to save data": "Kansikuva videon sijaan, säästää dataa",
   "Hide Shorts": "Piilota Shorts",
   "No Shorts in lists, search and the bar below": "Ei Shortseja luetteloissa, haussa eikä alapalkissa",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "En tykkää -määrät tulevat palvelusta returnyoutubedislikeapi.com, joka saa videon tunnuksen."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "En tykkää -määrät tulevat palvelusta returnyoutubedislikeapi.com, joka saa videon tunnuksen.",
+  "%d seconds": "%d sekuntia",
+  "Double tap to skip": "Siirry kaksoisnapautuksella",
+  "Mini player": "Minisoitin",
+  "When you leave a video, it keeps playing small in the corner": "Kun poistut videosta, sen toisto jatkuu pienenä kulmassa",
+  "Like and dislike counts": "Tykkäys- ja En tykkää -määrät",
+  "How many people liked or disliked a video": "Kuinka moni tykkäsi tai ei tykännyt videosta",
+  "Hold for 2x speed": "2x-nopeus pitämällä painettuna",
+  "Hold a finger on the video to play it twice as fast": "Pidä sormea videon päällä, niin se toistuu kaksinkertaisella nopeudella"
  }
 }

@@ -33,12 +33,18 @@
         lastRefresh = now;
         showPull(pullThreshold, true);
         window.scrollTo(0, 0);
+        // Loading the page again would end the video in the corner: YouTube brings new videos itself.
+        if (globalThis.onlytubePage?.mini) {
+            document.querySelector(logo)?.click();
+            setTimeout(() => showPull(0), 900);
+            return;
+        }
         browser.runtime.sendNativeMessage('onlytube_settings', 'refresh-home')
             .catch(error => console.warn('OnlyTube could not refresh Home', error));
     }
 
     window.addEventListener('click', event => {
-        if (!event.isTrusted || !isHome() || !event.target.closest?.(logo)) return;
+        if (!event.isTrusted || !isHome() || globalThis.onlytubePage?.mini || !event.target.closest?.(logo)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         refresh();

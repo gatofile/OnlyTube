@@ -4,7 +4,11 @@
   "Off": "כבוי",
   "On": "פועל",
   "OnlyTube settings": "הגדרות OnlyTube",
-  "Sleep timer": "טיימר שינה"
+  "Sleep timer": "טיימר שינה",
+  "Open video": "פתיחת הסרטון",
+  "Pause": "השהיה",
+  "Close": "סגירה",
+  "Play": "השמעה"
  },
  "app": {
   "%1$d MB downloaded": "הורדו %1$d MB",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "סרטונים חדשים יופעלו במהירות האחרונה שנבחרה",
   "Swipe for brightness and volume": "החלקה לבהירות ולעוצמת קול",
   "In fullscreen: brightness on the left, volume on the right": "במסך מלא: בהירות משמאל, עוצמת קול מימין",
-  "Dislike counts": "מספר ה״לא אהבתי״",
-  "How many people disliked a video": "כמה אנשים לא אהבו סרטון",
   "A cover instead of the video, to save data": "תמונה במקום הסרטון, לחיסכון בנתונים",
   "Hide Shorts": "הסתרת Shorts",
   "No Shorts in lists, search and the bar below": "בלי Shorts ברשימות, בחיפוש ובסרגל התחתון",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "מספרי ה״לא אהבתי״ מגיעים מ-returnyoutubedislikeapi.com, שמקבל את מזהה הסרטון."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "מספרי ה״לא אהבתי״ מגיעים מ-returnyoutubedislikeapi.com, שמקבל את מזהה הסרטון.",
+  "%d seconds": "%d שניות",
+  "Double tap to skip": "הקשה כפולה לדילוג",
+  "Mini player": "נגן מוקטן",
+  "When you leave a video, it keeps playing small in the corner": "ביציאה מסרטון הוא ממשיך לפעול בקטן בפינה",
+  "Like and dislike counts": "מספר ה״אהבתי״ וה״לא אהבתי״",
+  "How many people liked or disliked a video": "כמה אנשים אהבו או לא אהבו סרטון",
+  "Hold for 2x speed": "לחיצה ארוכה למהירות 2x",
+  "Hold a finger on the video to play it twice as fast": "החזקת אצבע על הסרטון מפעילה אותו במהירות כפולה"
  }
 }

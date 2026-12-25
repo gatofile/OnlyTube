@@ -4,7 +4,11 @@
   "Off": "Aus",
   "On": "An",
   "OnlyTube settings": "OnlyTube-Einstellungen",
-  "Sleep timer": "Sleeptimer"
+  "Sleep timer": "Sleeptimer",
+  "Open video": "Video öffnen",
+  "Pause": "Pause",
+  "Close": "Schließen",
+  "Play": "Abspielen"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB heruntergeladen",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Neue Videos laufen mit der zuletzt gewählten Geschwindigkeit",
   "Swipe for brightness and volume": "Wischen für Helligkeit und Lautstärke",
   "In fullscreen: brightness on the left, volume on the right": "Im Vollbild: links Helligkeit, rechts Lautstärke",
-  "Dislike counts": "Zahl der „Mag ich nicht“",
-  "How many people disliked a video": "Wie vielen Leuten ein Video nicht gefällt",
   "A cover instead of the video, to save data": "Ein Cover statt des Videos, spart Daten",
   "Hide Shorts": "Shorts ausblenden",
   "No Shorts in lists, search and the bar below": "Keine Shorts in Listen, Suche und unterer Leiste",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Die Zahl der „Mag ich nicht“ kommt von returnyoutubedislikeapi.com, das die ID des Videos erhält."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Die Zahl der „Mag ich nicht“ kommt von returnyoutubedislikeapi.com, das die ID des Videos erhält.",
+  "%d seconds": "%d Sekunden",
+  "Double tap to skip": "Doppeltippen zum Springen",
+  "Mini player": "Mini-Player",
+  "When you leave a video, it keeps playing small in the corner": "Wenn du ein Video verlässt, läuft es klein in der Ecke weiter",
+  "Like and dislike counts": "Zahl der „Mag ich“ und „Mag ich nicht“",
+  "How many people liked or disliked a video": "Wie vielen Leuten ein Video gefällt oder nicht gefällt",
+  "Hold for 2x speed": "Halten für 2x-Tempo",
+  "Hold a finger on the video to play it twice as fast": "Finger auf dem Video halten, um es doppelt so schnell abzuspielen"
  }
 }

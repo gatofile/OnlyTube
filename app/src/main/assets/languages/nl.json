@@ -4,7 +4,11 @@
   "Off": "Uit",
   "On": "Aan",
   "OnlyTube settings": "OnlyTube-instellingen",
-  "Sleep timer": "Slaaptimer"
+  "Sleep timer": "Slaaptimer",
+  "Open video": "Video openen",
+  "Pause": "Pauzeren",
+  "Close": "Sluiten",
+  "Play": "Afspelen"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB gedownload",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Nieuwe video’s spelen op de snelheid die je het laatst koos",
   "Swipe for brightness and volume": "Vegen voor helderheid en volume",
   "In fullscreen: brightness on the left, volume on the right": "Op volledig scherm: links helderheid, rechts volume",
-  "Dislike counts": "Aantal dislikes",
-  "How many people disliked a video": "Hoeveel mensen een video niet leuk vinden",
   "A cover instead of the video, to save data": "Een omslag in plaats van de video, om data te besparen",
   "Hide Shorts": "Shorts verbergen",
   "No Shorts in lists, search and the bar below": "Geen Shorts in lijsten, zoeken en de balk onderaan",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Het aantal dislikes komt van returnyoutubedislikeapi.com, dat de ID van de video krijgt."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Het aantal dislikes komt van returnyoutubedislikeapi.com, dat de ID van de video krijgt.",
+  "%d seconds": "%d seconden",
+  "Double tap to skip": "Dubbeltikken om te springen",
+  "Mini player": "Minispeler",
+  "When you leave a video, it keeps playing small in the corner": "Als je een video verlaat, speelt die klein in de hoek verder",
+  "Like and dislike counts": "Aantal likes en dislikes",
+  "How many people liked or disliked a video": "Hoeveel mensen een video wel of niet leuk vinden",
+  "Hold for 2x speed": "Vasthouden voor 2x snelheid",
+  "Hold a finger on the video to play it twice as fast": "Houd een vinger op de video om die twee keer zo snel af te spelen"
  }
 }

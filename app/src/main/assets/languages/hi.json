@@ -4,7 +4,11 @@
   "Off": "बंद",
   "On": "चालू",
   "OnlyTube settings": "OnlyTube सेटिंग",
-  "Sleep timer": "स्लीप टाइमर"
+  "Sleep timer": "स्लीप टाइमर",
+  "Open video": "वीडियो खोलें",
+  "Pause": "रोकें",
+  "Close": "बंद करें",
+  "Play": "चलाएँ"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB डाउनलोड हुआ",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "नए वीडियो आपकी पिछली चुनी हुई स्पीड पर चलते हैं",
   "Swipe for brightness and volume": "चमक और आवाज़ के लिए स्वाइप करें",
   "In fullscreen: brightness on the left, volume on the right": "फ़ुल स्क्रीन में: बाईं ओर चमक, दाईं ओर आवाज़",
-  "Dislike counts": "नापसंद की संख्या",
-  "How many people disliked a video": "कितने लोगों ने वीडियो नापसंद किया",
   "A cover instead of the video, to save data": "डेटा बचाने के लिए वीडियो की जगह कवर",
   "Hide Shorts": "Shorts छिपाएं",
   "No Shorts in lists, search and the bar below": "सूचियों, खोज और नीचे के बार में Shorts नहीं",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "नापसंद की संख्या returnyoutubedislikeapi.com से आती है, जिसे वीडियो का आईडी मिलता है।"
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "नापसंद की संख्या returnyoutubedislikeapi.com से आती है, जिसे वीडियो का आईडी मिलता है।",
+  "%d seconds": "%d सेकंड",
+  "Double tap to skip": "आगे-पीछे जाने के लिए दो बार टैप करें",
+  "Mini player": "मिनी प्लेयर",
+  "When you leave a video, it keeps playing small in the corner": "वीडियो छोड़ने पर वह कोने में छोटा होकर चलता रहता है",
+  "Like and dislike counts": "पसंद और नापसंद की संख्या",
+  "How many people liked or disliked a video": "कितने लोगों ने वीडियो पसंद या नापसंद किया",
+  "Hold for 2x speed": "2x स्पीड के लिए दबाए रखें",
+  "Hold a finger on the video to play it twice as fast": "दोगुनी स्पीड के लिए वीडियो पर उंगली दबाए रखें"
  }
 }

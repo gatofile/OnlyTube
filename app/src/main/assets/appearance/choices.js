@@ -4,7 +4,7 @@
     const page = globalThis.onlytubePage, SAVED = 'onlytube-choices';
     if (!page) return;
     // quality: the name YouTube uses, "auto", or empty to leave it to YouTube. speed: the one to go back to, or 0.
-    const choices = page.choices = { hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false };
+    const choices = page.choices = { hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false, mini: true, skip: 10, hold: true };
 
     function mark() {
         const root = document.documentElement;

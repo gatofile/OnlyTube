@@ -4,7 +4,11 @@
   "Off": "꺼짐",
   "On": "켜짐",
   "OnlyTube settings": "OnlyTube 설정",
-  "Sleep timer": "취침 타이머"
+  "Sleep timer": "취침 타이머",
+  "Open video": "동영상 열기",
+  "Pause": "일시중지",
+  "Close": "닫기",
+  "Play": "재생"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB 다운로드됨",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "새 동영상을 마지막으로 선택한 속도로 재생합니다",
   "Swipe for brightness and volume": "밀어서 밝기와 음량 조절",
   "In fullscreen: brightness on the left, volume on the right": "전체 화면에서 왼쪽은 밝기, 오른쪽은 음량",
-  "Dislike counts": "싫어요 수",
-  "How many people disliked a video": "동영상을 싫어하는 사람 수",
   "A cover instead of the video, to save data": "데이터 절약을 위해 동영상 대신 커버 표시",
   "Hide Shorts": "Shorts 숨기기",
   "No Shorts in lists, search and the bar below": "목록, 검색, 하단 바에 Shorts를 표시하지 않습니다",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "싫어요 수는 returnyoutubedislikeapi.com에서 가져오며, 동영상 ID가 전송됩니다."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "싫어요 수는 returnyoutubedislikeapi.com에서 가져오며, 동영상 ID가 전송됩니다.",
+  "%d seconds": "%d초",
+  "Double tap to skip": "두 번 탭하여 건너뛰기",
+  "Mini player": "미니 플레이어",
+  "When you leave a video, it keeps playing small in the corner": "동영상에서 나가도 구석에서 작게 계속 재생됩니다",
+  "Like and dislike counts": "좋아요 및 싫어요 수",
+  "How many people liked or disliked a video": "동영상을 좋아하거나 싫어하는 사람 수",
+  "Hold for 2x speed": "길게 눌러 2배속",
+  "Hold a finger on the video to play it twice as fast": "동영상을 길게 누르는 동안 두 배 빠르게 재생합니다"
  }
 }

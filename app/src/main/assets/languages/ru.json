@@ -4,7 +4,11 @@
   "Off": "Выключен",
   "On": "Вкл.",
   "OnlyTube settings": "Настройки OnlyTube",
-  "Sleep timer": "Таймер сна"
+  "Sleep timer": "Таймер сна",
+  "Open video": "Открыть видео",
+  "Pause": "Пауза",
+  "Close": "Закрыть",
+  "Play": "Слушать"
  },
  "app": {
   "%1$d MB downloaded": "Скачано %1$d МБ",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Новые видео идут с последней выбранной скоростью",
   "Swipe for brightness and volume": "Яркость и громкость жестами",
   "In fullscreen: brightness on the left, volume on the right": "На весь экран: слева яркость, справа громкость",
-  "Dislike counts": "Число дизлайков",
-  "How many people disliked a video": "Скольким людям не понравилось видео",
   "A cover instead of the video, to save data": "Обложка вместо видео, чтобы экономить трафик",
   "Hide Shorts": "Скрыть Shorts",
   "No Shorts in lists, search and the bar below": "Без Shorts в списках, поиске и на нижней панели",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Число дизлайков приходит с returnyoutubedislikeapi.com, который получает идентификатор видео."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Число дизлайков приходит с returnyoutubedislikeapi.com, который получает идентификатор видео.",
+  "%d seconds": "%d с",
+  "Double tap to skip": "Перемотка двойным касанием",
+  "Mini player": "Мини-плеер",
+  "When you leave a video, it keeps playing small in the corner": "Когда вы выходите из видео, оно продолжает идти в углу",
+  "Like and dislike counts": "Число лайков и дизлайков",
+  "How many people liked or disliked a video": "Скольким людям понравилось или не понравилось видео",
+  "Hold for 2x speed": "Удерживание для скорости 2x",
+  "Hold a finger on the video to play it twice as fast": "Удерживайте палец на видео, чтобы смотреть его вдвое быстрее"
  }
 }

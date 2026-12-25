@@ -4,7 +4,11 @@
   "Off": "Ki",
   "On": "Be",
   "OnlyTube settings": "OnlyTube-beállítások",
-  "Sleep timer": "Elalvási időzítő"
+  "Sleep timer": "Elalvási időzítő",
+  "Open video": "Videó megnyitása",
+  "Pause": "Szünet",
+  "Close": "Bezárás",
+  "Play": "Lejátszás"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB letöltve",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Az új videók a legutóbb választott sebességgel indulnak",
   "Swipe for brightness and volume": "Fényerő és hangerő húzással",
   "In fullscreen: brightness on the left, volume on the right": "Teljes képernyőn: balra fényerő, jobbra hangerő",
-  "Dislike counts": "Nem tetszések száma",
-  "How many people disliked a video": "Hány embernek nem tetszett egy videó",
   "A cover instead of the video, to save data": "Borító a videó helyett, adattakarékosan",
   "Hide Shorts": "Shorts elrejtése",
   "No Shorts in lists, search and the bar below": "Nincs Shorts a listákban, a keresésben és az alsó sávon",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "A nem tetszések száma a returnyoutubedislikeapi.com oldalról jön, amely megkapja a videó azonosítóját."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "A nem tetszések száma a returnyoutubedislikeapi.com oldalról jön, amely megkapja a videó azonosítóját.",
+  "%d seconds": "%d másodperc",
+  "Double tap to skip": "Ugrás dupla koppintással",
+  "Mini player": "Minilejátszó",
+  "When you leave a video, it keeps playing small in the corner": "Ha elhagysz egy videót, kicsiben tovább játszik a sarokban",
+  "Like and dislike counts": "Tetszések és nem tetszések száma",
+  "How many people liked or disliked a video": "Hány embernek tetszett vagy nem tetszett egy videó",
+  "Hold for 2x speed": "2x sebesség nyomva tartással",
+  "Hold a finger on the video to play it twice as fast": "Tartsd az ujjad a videón, hogy kétszer olyan gyorsan játsszon"
  }
 }

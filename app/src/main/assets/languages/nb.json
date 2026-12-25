@@ -4,7 +4,11 @@
   "Off": "Av",
   "On": "På",
   "OnlyTube settings": "OnlyTube-innstillinger",
-  "Sleep timer": "Innsovningstimer"
+  "Sleep timer": "Innsovningstimer",
+  "Open video": "Åpne video",
+  "Pause": "Pause",
+  "Close": "Lukk",
+  "Play": "Spill av"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB lastet ned",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Nye videoer spilles av i hastigheten du valgte sist",
   "Swipe for brightness and volume": "Sveip for lysstyrke og volum",
   "In fullscreen: brightness on the left, volume on the right": "I fullskjerm: lysstyrke til venstre, volum til høyre",
-  "Dislike counts": "Antall misliker",
-  "How many people disliked a video": "Hvor mange som misliker en video",
   "A cover instead of the video, to save data": "Et omslag i stedet for videoen, for å spare data",
   "Hide Shorts": "Skjul Shorts",
   "No Shorts in lists, search and the bar below": "Ingen Shorts i lister, søk og linjen nederst",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Antall misliker kommer fra returnyoutubedislikeapi.com, som får videoens ID."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Antall misliker kommer fra returnyoutubedislikeapi.com, som får videoens ID.",
+  "%d seconds": "%d sekunder",
+  "Double tap to skip": "Dobbelttrykk for å hoppe",
+  "Mini player": "Minispiller",
+  "When you leave a video, it keeps playing small in the corner": "Når du forlater en video, spilles den videre i hjørnet",
+  "Like and dislike counts": "Antall liker og misliker",
+  "How many people liked or disliked a video": "Hvor mange som liker eller misliker en video",
+  "Hold for 2x speed": "Hold for 2x hastighet",
+  "Hold a finger on the video to play it twice as fast": "Hold en finger på videoen for å spille den dobbelt så raskt"
  }
 }

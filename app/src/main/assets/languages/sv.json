@@ -4,7 +4,11 @@
   "Off": "Av",
   "On": "På",
   "OnlyTube settings": "OnlyTube-inställningar",
-  "Sleep timer": "Sovtimer"
+  "Sleep timer": "Sovtimer",
+  "Open video": "Öppna video",
+  "Pause": "Pausa",
+  "Close": "Stäng",
+  "Play": "Spela"
  },
  "app": {
   "%1$d MB downloaded": "%1$d MB nedladdat",
@@ -161,11 +165,17 @@
   "New videos play at the speed you last chose": "Nya videor spelas i den hastighet du valde senast",
   "Swipe for brightness and volume": "Svep för ljusstyrka och volym",
   "In fullscreen: brightness on the left, volume on the right": "I helskärm: ljusstyrka till vänster, volym till höger",
-  "Dislike counts": "Antal ogillar",
-  "How many people disliked a video": "Hur många som ogillar en video",
   "A cover instead of the video, to save data": "Ett omslag i stället för videon, för att spara data",
   "Hide Shorts": "Dölj Shorts",
   "No Shorts in lists, search and the bar below": "Inga Shorts i listor, sökning och fältet längst ned",
-  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Antalet ogillar kommer från returnyoutubedislikeapi.com, som får videons ID."
+  "Dislike counts come from returnyoutubedislikeapi.com, which gets the video’s ID.": "Antalet ogillar kommer från returnyoutubedislikeapi.com, som får videons ID.",
+  "%d seconds": "%d sekunder",
+  "Double tap to skip": "Dubbeltryck för att hoppa",
+  "Mini player": "Minispelare",
+  "When you leave a video, it keeps playing small in the corner": "När du lämnar en video fortsätter den att spelas i hörnet",
+  "Like and dislike counts": "Antal gillar och ogillar",
+  "How many people liked or disliked a video": "Hur många som gillar eller ogillar en video",
+  "Hold for 2x speed": "Håll för 2x hastighet",
+  "Hold a finger on the video to play it twice as fast": "Håll ett finger på videon för att spela den dubbelt så fort"
  }
 }
