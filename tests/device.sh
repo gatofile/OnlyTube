@@ -84,12 +84,15 @@ adb install --no-streaming "$test_apk"
 if [ "$part" = menus ]; then
     step="menus"
     instrument menus -e menus true
+    grep -a "YouTube did not play\|YouTube in picture-in-picture\|Picture-in-picture" device-results/logcat.txt || true
     healthy
     echo "PASS: menus on a device"
     exit 0
 fi
 step="playback"
 instrument playback
+# Clearing the app takes its pictures along.
+adb pull /sdcard/Android/data/app.onlytube/files/menus device-results/ >/dev/null || true
 sleep 3
 
 step="first-run popup"

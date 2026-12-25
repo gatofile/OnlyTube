@@ -1,0 +1,6 @@
+• Picture-in-picture: the video now keeps playing in the small window
+• View channel and the other buttons on the You page are no longer colored
+• New animations when you open and close videos, pages and menus. Turn them off under Animations
+• A new look: rounded pictures and menus on YouTube, and new dialogs in OnlyTube
+• Pull down on Home to see the refresh circle
+• Faster loading: more of YouTube is kept between visits, and Home refreshes without downloading everything again

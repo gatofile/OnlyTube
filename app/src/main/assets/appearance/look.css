@@ -1,0 +1,85 @@
+/* The look of YouTube's lists, bars and menus in OnlyTube, and of what OnlyTube adds to them. */
+
+/* Pictures of videos: round corners, and a little room at the sides instead of from edge to edge. */
+:is(.video-thumbnail-container-large, .video-thumbnail-container-large.rounded-thumbnail) { border-radius: 14px !important; }
+@media (orientation: portrait) and (max-width: 600px) {
+    :is(ytm-search, ytm-browse, ytm-watch) :is(ytm-item-section-renderer, lazy-list, .rich-item-single-standard-column) ytm-video-with-context-renderer
+        ytm-media-item:not(.big-shorts-singleton) .media-item-thumbnail-container:not(.stacked) { padding-inline: 12px !important; }
+    :is(ytm-search, ytm-browse, ytm-watch) :is(ytm-item-section-renderer, lazy-list, .rich-item-single-standard-column) ytm-video-with-context-renderer
+        ytm-media-item:not(.big-shorts-singleton) .media-item-thumbnail-container:not(.stacked) .video-thumbnail-container-large { margin-inline: 0 !important; }
+}
+
+/* The bars at the top and bottom. */
+ytm-pivot-bar-renderer { border-top: 1px solid rgba(255, 255, 255, .07) !important; }
+.pivot-bar-item-tab[aria-selected="true"] { color: var(--ot-accent, #ff0033) !important; }
+.pivot-bar-item-tab[aria-selected="true"] :is(.pivot-bar-item-title, c3-icon, svg) { color: var(--ot-accent, #ff0033) !important; }
+
+/* Chips and menus. */
+.ytChipShapeChip { border-radius: 16px !important; }
+.ytSpecBottomSheetLayoutContainer { border-radius: 24px !important; }
+
+/* Refreshing Home by pulling. */
+#onlytube-pull {
+    position: fixed;
+    z-index: 5;
+    inset-block-start: 56px;
+    left: 50%;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    margin-left: -21px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 50%;
+    background: #22262c;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+    opacity: var(--pull);
+    transform: translateY(calc((var(--pull) - 1) * 60px)) rotate(calc(var(--pull) * 270deg));
+    pointer-events: none;
+}
+#onlytube-pull i {
+    display: block;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid var(--ot-accent, #ff0033);
+    border-top-color: transparent;
+    border-radius: 50%;
+}
+
+/* OnlyTube's own rows on YouTube's settings page. */
+#onlytube-buttons {
+    margin: 12px 16px 16px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .06);
+}
+#onlytube-buttons button {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 56px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 0;
+    color: #f1f1f1;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: start;
+}
+#onlytube-buttons button + button { border-top: 1px solid rgba(255, 255, 255, .07); }
+#onlytube-buttons button:active { background: rgba(255, 255, 255, .08); }
+#onlytube-buttons button::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 20px;
+    margin-inline-end: 14px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .22);
+}
+#onlytube-settings-button::before, #onlytube-sleep-button[data-active]::before { background: var(--ot-accent, #ff0033) !important; }

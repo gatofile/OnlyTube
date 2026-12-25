@@ -1,23 +1,23 @@
-name: Build and publish OnlyTube 1.8.20261225.002b
+name: Build and publish OnlyTube 1.8.20261225.003b
 
 on:
   push:
     branches: [claude/clever-hawking-iowt93]
     paths:
-      - ".github/workflows/build-release-1.8.20261225.002b.yml"
+      - ".github/workflows/build-release-1.8.20261225.003b.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: onlytube-1.8.20261225.002b-release
+  group: onlytube-1.8.20261225.003b-release
   cancel-in-progress: false
 
 env:
-  TAG: v1.8.20261225.002b
-  VERSION: 1.8.20261225.002b
-  APK: OnlyTube-1.8.20261225.002b.apk
+  TAG: v1.8.20261225.003b
+  VERSION: 1.8.20261225.003b
+  APK: OnlyTube-1.8.20261225.003b.apk
   EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
   ANDROID_HOME: /usr/local/lib/android/sdk
 

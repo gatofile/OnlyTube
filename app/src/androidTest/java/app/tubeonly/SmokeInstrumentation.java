@@ -42,6 +42,12 @@ public final class SmokeInstrumentation extends Instrumentation {
         SystemClock.sleep(1_000L);
     }
 
+    private static String[] noticed(android.media.session.MediaController controller) {
+        android.media.MediaMetadata said = controller.getMetadata();
+        String text = said == null ? null : said.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST);
+        return text == null ? new String[0] : text.split(" ");
+    }
+
     private void picture(MainActivity activity, String name) throws java.io.IOException {
         Bitmap screen = getUiAutomation().takeScreenshot();
         if (screen == null) return;
@@ -109,6 +115,10 @@ public final class SmokeInstrumentation extends Instrumentation {
                 "navigator.mediaSession.metadata=new MediaMetadata({title:'OnlyTube Test'});" +
                 "navigator.mediaSession.setActionHandler('play',()=>document.querySelector('video').play());" +
                 "navigator.mediaSession.setActionHandler('pause',()=>document.querySelector('video').pause());" +
+                "let drawn=0;(function draw(){drawn++;requestAnimationFrame(draw)})();" +
+                // What the page notices, in a field that the test can read.
+                "setInterval(()=>{const v=document.querySelector('video');navigator.mediaSession.metadata=new MediaMetadata({title:'OnlyTube Test'," +
+                "artist:[document.visibilityState,document.hasFocus(),drawn,v.getVideoPlaybackQuality().totalVideoFrames,v.paused].join(' ')})},1000);" +
                 "document.querySelector('video').play();</script></body></html>";
             String uri = "data:text/html;base64," + Base64.encodeToString(html.getBytes(java.nio.charset.StandardCharsets.UTF_8), Base64.NO_WRAP);
             runOnMainSync(() -> {
@@ -140,6 +150,19 @@ public final class SmokeInstrumentation extends Instrumentation {
             await(activity::isInPictureInPictureMode, "Leaving the app did not open picture-in-picture");
             SystemClock.sleep(3_000L);
             await(() -> app.playing && activity.isInPictureInPictureMode(), "The video did not play on in picture-in-picture");
+            // Playing is not enough: the page has to be drawn, and the picture has to move.
+            for (int round = 0; round < 2; round++) {
+                String[] before = noticed(controller);
+                SystemClock.sleep(4_000L);
+                String[] after = noticed(controller);
+                String both = String.join(" ", before) + " / " + String.join(" ", after);
+                android.util.Log.i("OnlyTubeTest", "In picture-in-picture: " + both);
+                check(after.length == 5 && before.length == 5, "The page said nothing in picture-in-picture: " + both);
+                check("visible".equals(after[0]) && "true".equals(after[1]), "The page noticed that the app is in the background: " + both);
+                check(Integer.parseInt(after[2]) > Integer.parseInt(before[2]) + 2, "The page is not drawn in picture-in-picture: " + both);
+                check(Integer.parseInt(after[3]) > Integer.parseInt(before[3]) + 2, "The picture stands still in picture-in-picture: " + both);
+                check("false".equals(after[4]), "The video is paused in picture-in-picture: " + both);
+            }
             picture(activity, "picture-in-picture");
             openAgain(activity);
             await(() -> app.playing && !activity.isInPictureInPictureMode(), "The video did not play on after picture-in-picture");

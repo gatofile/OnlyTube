@@ -160,7 +160,7 @@ final class SleepTimer {
         app.cancelFocusResume();
         if (app.media != null && app.playing) {
             // Stay silent until the video has really stopped.
-            app.media.pause();
+            app.pauseVideo();
             ui.postDelayed(fullVolume, 2_000L);
         } else fullVolume();
     }

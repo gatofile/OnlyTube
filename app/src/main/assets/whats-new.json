@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261225.003b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-25T15:43:02Z",
+  "body": "• Picture-in-picture: the video now keeps playing in the small window\n• View channel and the other buttons on the You page are no longer colored\n• New animations when you open and close videos, pages and menus. Turn them off under Animations\n• A new look: rounded pictures and menus on YouTube, and new dialogs in OnlyTube\n• Pull down on Home to see the refresh circle\n• Faster loading: more of YouTube is kept between visits, and Home refreshes without downloading everything again"
+ },
+ {
   "tag_name": "v1.8.20261225.002b",
   "draft": false,
   "prerelease": true,

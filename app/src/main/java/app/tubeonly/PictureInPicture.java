@@ -42,6 +42,9 @@ final class PictureInPicture {
         catch (IllegalStateException | IllegalArgumentException refused) { EventLog.w("OnlyTube", "Picture-in-picture was refused", refused); }
     }
 
+    /** A video plays that goes on in the small window. */
+    boolean holds() { return offered && video; }
+
     private static Rational shape(int width, int height) {
         double ratio = (double)width / height;
         if (ratio > WIDEST) return new Rational(238, 100);

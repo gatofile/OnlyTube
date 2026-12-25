@@ -53,7 +53,7 @@ public final class PlaybackService extends Service {
         session.setSessionActivity(openApp());
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { command("play"); }
-            @Override public void onPause() { if (app.media != null) app.media.pause(); }
+            @Override public void onPause() { app.pauseVideo(); }
             @Override public void onStop() { stopPlayback(); }
             @Override public void onSeekTo(long milliseconds) {
                 if (app.media != null) app.media.seekTo(Math.max(0, milliseconds)/1000.0, false);
@@ -100,7 +100,7 @@ public final class PlaybackService extends Service {
         String action = intent == null ? null : intent.getAction();
         if ("stop".equals(action)) { stopPlayback(); return START_NOT_STICKY; }
         if ("play".equals(action)) app.media.play();
-        else if ("pause".equals(action)) app.media.pause();
+        else if ("pause".equals(action)) app.pauseVideo();
         else if ("next".equals(action)) app.media.nextTrack();
         else if ("previous".equals(action)) app.media.previousTrack();
         update(app.playing && !"pause".equals(action));
@@ -168,7 +168,7 @@ public final class PlaybackService extends Service {
         return builder.build();
     }
     private void stopPlayback() {
-        if (app.media != null) app.media.pause();
+        app.pauseVideo();
         app.playing = false;
         stopSelf();
     }
@@ -179,7 +179,7 @@ public final class PlaybackService extends Service {
         session.setActive(false); session.release();
         stopForeground(STOP_FOREGROUND_REMOVE);
         getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID);
-        if (app.playing && !app.closing && app.media != null) app.media.pause();
+        if (app.playing && !app.closing) app.pauseVideo();
         super.onDestroy();
     }
     @Override public IBinder onBind(Intent intent) { return null; }

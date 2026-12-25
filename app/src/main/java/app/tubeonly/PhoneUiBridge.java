@@ -35,11 +35,23 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         if (from != port || !(message instanceof JSONObject state)) return;
         if (state.has("language") && Texts.youTubeUses(app, state.optString("language"))) app.languageChanged();
         if (state.has("video")) showsVideo(state.optJSONObject("video"));
+        if (state.has("smallVideo")) smallVideo(state.optString("smallVideo"));
     }
 
     private void showsVideo(JSONObject video) {
         MainActivity phone = app.activity.get();
         if (phone != null) phone.pictureInPicture.showsVideo(video);
+    }
+
+    /** What the page sees of the video in the small window; also for the log in a problem report. */
+    private void smallVideo(String happened) {
+        MainActivity phone = app.activity.get();
+        if (phone == null || !phone.isInPictureInPictureMode()) return;
+        if ("resumed".equals(happened)) EventLog.add("Picture-in-picture", "the video had stopped and plays again");
+        else if ("stuck".equals(happened)) {
+            EventLog.w("OnlyTube", "The picture stood still in picture-in-picture");
+            phone.wakePicture();
+        } else if ("moving".equals(happened)) EventLog.add("Picture-in-picture", "the picture moves");
     }
 
     @Override public void onDisconnect(WebExtension.Port from) {
@@ -67,6 +79,8 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         "label", app.sleepTimer.endOfVideo() ? Texts.t("End of this video") : ""); }
     /** The page shows nothing but its video in the small window. */
     void sendPictureInPicture(boolean on) { send("pip", "enabled", on); }
+    /** The next pause is meant. */
+    void sendRest() { send("rest", "asked", true); }
     /** The sleep timer makes the page's players quieter, or as loud as they were. */
     void sendVolume() { send("volume", "level", app.sleepTimer.volume()); }
     /** A dot on the way to OnlyTube settings, for a new version found while the app was in use. */

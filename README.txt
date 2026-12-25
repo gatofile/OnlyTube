@@ -1,4 +1,4 @@
-OnlyTube 1.8.20261225.002b (beta)
+OnlyTube 1.8.20261225.003b (beta)
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
@@ -15,6 +15,8 @@ One-time link setup: on the first launch after installing or upgrading to 1.7.4,
 YouTube link integration: enable the supported YouTube domains in Android's Open by default screen via the OnlyTube settings menu. Links are normalized to mobile YouTube and loaded after the browser is initialized; the share target also accepts text containing a YouTube link. No unrelated web domains are registered.
 
 Refresh Home by tapping the YouTube logo or pulling down from the top of the feed.
+
+Videos, pages and menus open and close with short animations. They follow the Animations switch in OnlyTube settings and Android's own setting for reduced motion. The browser cache is emptied once a month, or on demand with Free up space.
 
 Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
 

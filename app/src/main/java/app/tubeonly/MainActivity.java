@@ -28,7 +28,7 @@ public final class MainActivity extends Activity {
     private String lastPage, failedPage;
     private AlertDialog loadProblem;
     private boolean fullscreen;
-    private boolean stopped;
+    private boolean stopped, held, startupShown = true;
     PictureInPicture pictureInPicture;
     private GeckoSession optionsSession;
     private GeckoView optionsView;
@@ -326,7 +326,7 @@ public final class MainActivity extends Activity {
     void showStartupState() {
         if (startup == null) return;
         boolean loaded = pageVisible();
-        startup.setVisibility(loaded ? View.GONE : View.VISIBLE);
+        showStartup(!loaded);
         if (loaded) {
             ui.removeCallbacks(startupWatchdog);
             if (activityResumed) updates.finishStartup(firstLinkPrompt == null || !firstLinkPrompt.isShowing());
@@ -343,6 +343,20 @@ public final class MainActivity extends Activity {
         if (retry) status += "\n" + Texts.t("Tap to retry");
         // Said aloud by a screen reader, so only when it is new.
         if (!android.text.TextUtils.equals(startupStatus.getText(), status)) startupStatus.setText(status);
+    }
+
+    /** The page appears from behind the loading screen. */
+    private void showStartup(boolean on) {
+        if (on == startupShown) return;
+        startupShown = on;
+        startup.animate().cancel();
+        startup.setAlpha(1);
+        startup.setVisibility(View.VISIBLE);
+        if (on) return;
+        startup.setClickable(false);
+        startup.setFocusable(false);
+        if (!app.animations()) { startup.setVisibility(View.GONE); return; }
+        startup.animate().alpha(0).setDuration(240).withEndAction(() -> { if (!startupShown) startup.setVisibility(View.GONE); });
     }
 
     private boolean canRetry() {
@@ -443,7 +457,22 @@ public final class MainActivity extends Activity {
     private void attachPage() {
         if (view.getSession() != app.session) view.setSession(app.session);
         app.session.setActive(true);
-        app.session.setFocused(activityResumed && optionsSession == null);
+        app.session.setFocused((activityResumed || held) && optionsSession == null);
+    }
+
+    /** While a video plays in the small window, or is on its way there, the page must not notice that the app is not in front:
+     * the browser stops drawing a page in the background, and tells it that it lost the focus. */
+    private void hold(boolean on) {
+        held = on;
+        app.session.getSessionPictureInPicture().setKeepActive(on);
+        if (on && app.session.isOpen() && view.getSession() == app.session) attachPage();
+    }
+
+    /** The browser thinks the page is hidden although it is not. */
+    void wakePicture() {
+        if (!held || !app.session.isOpen()) return;
+        app.session.setActive(false);
+        attachPage();
     }
 
     private void recoverClosedBrowser() {
@@ -1139,13 +1168,19 @@ public final class MainActivity extends Activity {
         if (on) {
             closeMenus();
             if (optionsSession != null) leaveExtensionOptions();
+            hold(true);
         }
         app.phoneUi.sendPictureInPicture(on);
         // Closing the small window ends the video; opening the app from it does not.
-        if (!on && stopped && app.media != null) app.media.pause();
+        if (!on && stopped) app.pauseVideo();
     }
 
-    @Override protected void onStart() { super.onStart(); stopped = false; }
+    @Override protected void onStart() {
+        super.onStart();
+        stopped = false;
+        // The small window comes back after the screen was off, without the app being in front.
+        if (isInPictureInPictureMode()) hold(true);
+    }
 
     @Override protected void onResume() {
         super.onResume();
@@ -1153,6 +1188,7 @@ public final class MainActivity extends Activity {
         if (!maybeShowFirstLinkPrompt()) updates.resume();
         startService(new Intent(this, TaskLifecycleService.class));
         app.session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
+        if (held) hold(false);
         startupRetried = false;
         if (!app.session.isOpen() && app.navigationStarted) reloadBrowser("back on screen after the browser stopped");
         attachPage();
@@ -1167,12 +1203,18 @@ public final class MainActivity extends Activity {
         ui.removeCallbacks(startupWatchdog);
         watchNetwork(false);
         updates.pause();
-        app.session.setFocused(false);
+        if (isInPictureInPictureMode() || optionsSession == null && pictureInPicture.holds()) hold(true);
+        else app.session.setFocused(false);
         if (optionsSession != null) optionsSession.setFocused(false);
         super.onPause();
     }
     @Override protected void onStop() {
         stopped = true;
+        if (held) {
+            hold(false);
+            app.session.setFocused(false);
+            app.session.setActive(false);
+        }
         if (!app.playing) app.session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
         super.onStop();
     }

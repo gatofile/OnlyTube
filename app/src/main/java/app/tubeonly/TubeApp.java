@@ -88,6 +88,13 @@ public final class TubeApp extends Application {
             });
         } catch (RuntimeException error) { EventLog.w("OnlyTube", "Cannot follow the connection", error); }
     }
+    /** Every pause that comes from outside the page. The page must not mistake it for one that picture-in-picture caused. */
+    void pauseVideo() {
+        if (media == null) return;
+        phoneUi.sendRest();
+        media.pause();
+    }
+
     String network() { return network.isEmpty() ? "unknown" : network; }
 
     /** Everything that is on screen now; the rest asks for its text when it shows. */
@@ -121,6 +128,7 @@ public final class TubeApp extends Application {
         network.speculativeConnect("https://m.youtube.com/");
         network.speculativeConnect("https://www.youtube.com/");
         network.speculativeConnect("https://i.ytimg.com/");
+        network.speculativeConnect("https://yt3.ggpht.com/");
         session = new GeckoSession(new GeckoSessionSettings.Builder()
             .usePrivateMode(false).suspendMediaWhenInactive(false)
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
@@ -259,7 +267,7 @@ public final class TubeApp extends Application {
                             });
                         } else if ("refresh-home".equals(message)) {
                             ui.post(() -> {
-                                if (!closing && homePage) session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
+                                if (!closing && homePage) session.reload();
                             });
                         }
                         return GeckoResult.fromValue(null);

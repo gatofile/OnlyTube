@@ -160,6 +160,7 @@ final class MenuChecks {
         sleepTimer();
         recovery();
         restore();
+        realVideo();
     }
 
     private void menus() {
@@ -287,6 +288,27 @@ final class MenuChecks {
         button(this::opened, AlertDialog.BUTTON_POSITIVE);
         await(() -> EventLog.recent(60).contains("Reload: asked for in settings"), "Reload player did nothing");
         awaitPage("The page did not come back after Reload player");
+    }
+
+    /** YouTube does not play videos for every computer that asks. Where it does, one must go on in the small window. */
+    private void realVideo() {
+        test.runOnMainSync(() -> app.session.loadUri("https://m.youtube.com/watch?v=aqz-KE-bpKQ"));
+        long deadline = SystemClock.elapsedRealtime() + 40_000L;
+        while (SystemClock.elapsedRealtime() < deadline && !onMain(() -> app.playing)) SystemClock.sleep(500L);
+        SystemClock.sleep(4_000L);
+        shot("youtube-video");
+        if (!onMain(() -> app.playing && activity.pictureInPicture.holds())) {
+            Log.w("OnlyTubeTest", "YouTube did not play a video here, so picture-in-picture was not tried with one");
+            return;
+        }
+        test.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+        await(activity::isInPictureInPictureMode, "A YouTube video did not open picture-in-picture");
+        SystemClock.sleep(8_000L);
+        shot("youtube-picture-in-picture");
+        Log.i("OnlyTubeTest", "YouTube in picture-in-picture:\n" + EventLog.recent(12));
+        check(onMain(() -> app.playing), "A YouTube video stopped in picture-in-picture\n" + EventLog.recent(40));
+        test.runOnMainSync(() -> activity.moveTaskToBack(true));
+        await(() -> !app.playing, "Closing picture-in-picture did not pause a YouTube video");
     }
 
     private void restore() {

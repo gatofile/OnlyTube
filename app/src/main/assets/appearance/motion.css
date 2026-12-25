@@ -1,0 +1,29 @@
+/* Movement on YouTube's page. OnlyTube settings > Animations turns all of it off. Each one ends without a transform:
+   what stays transformed would hold on to everything in it that is fixed to the screen. */
+.onlytube-ghost {
+    position: fixed;
+    z-index: 3;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+}
+.onlytube-ghost > :is(img, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.onlytube-ghost-menu { inset: 0; z-index: 100; overflow: visible; background: none; }
+.onlytube-ghost-menu * { animation: none !important; }
+
+@keyframes onlytube-appear { from { opacity: 0; } }
+@keyframes onlytube-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes onlytube-menu { from { transform: translateY(100%); } }
+@keyframes onlytube-turn { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-onlytube-still]):not([data-onlytube-pip]) .page-container > * { animation: onlytube-appear .2s ease-out backwards; }
+    html:not([data-onlytube-still]):not([data-onlytube-pip]) .watch-below-the-player { animation: onlytube-rise .32s cubic-bezier(.2, 0, 0, 1) backwards; }
+    html:not([data-onlytube-still]):not([data-onlytube-pip]) .ytSpecBottomSheetLayoutContainer { animation: onlytube-menu .26s cubic-bezier(.2, 0, 0, 1) backwards; }
+    html:not([data-onlytube-still]) :is(.media-item-thumbnail-container, .pivot-bar-item-tab, .ytChipShapeChip, .ytSpecButtonShapeNextHost, #onlytube-buttons button) { transition: scale .16s ease-out, background-color .16s ease-out; }
+    html:not([data-onlytube-still]) .media-item-thumbnail-container:active { scale: .98; }
+    html:not([data-onlytube-still]) :is(.pivot-bar-item-tab, .ytChipShapeChip, .ytSpecButtonShapeNextHost, #onlytube-buttons button):active { scale: .95; }
+    html:not([data-onlytube-still]) #onlytube-pull[data-turning] i { animation: onlytube-turn .7s linear infinite; }
+}

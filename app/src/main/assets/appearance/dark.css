@@ -36,7 +36,15 @@ html[data-onlytube-accent] :is(.thumbnail-overlay-resume-playback-progress, .ytP
 
 /* YouTube colors the top of the You page after the profile picture. */
 html[data-onlytube-you] :is(.ytPageHeaderViewModelBackground, .YtmBrowsePageHeaderPortal, .ytCinematicContainerViewModelHost) { display: none !important; }
-html[data-onlytube-you] .ytPageHeaderViewModelHost :is(button, a)[style*="background"] { background: rgba(255, 255, 255, .1) !important; }
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(yt-light-shape, .contribYtLightShapeHost) { display: none !important; }
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(.ytSpecButtonShapeNextHost, .ytChipShapeChip, :is(button, a)[style*="background"]) {
+    background: rgba(255, 255, 255, .1) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #f1f1f1 !important;
+}
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(.ytSpecButtonShapeNextHost, .ytChipShapeChip) :is(div, span, yt-icon, c3-icon, svg) { color: #f1f1f1 !important; }
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(.ytSpecButtonShapeNextHost, .ytChipShapeChip) :is(div, span):not(.ytIconWrapperHost *) { background-color: transparent !important; }
 html[data-onlytube-you] .ytPageHeaderViewModelHost :is(button, a, span)[style*="color"] { color: #f1f1f1 !important; }
 
 /* Picture-in-picture shows the video and nothing else. */
@@ -97,21 +105,3 @@ html[data-onlytube-update] #onlytube-settings-button::after {
     margin-inline-start: 8px;
     vertical-align: middle;
 }
-
-#onlytube-buttons { padding: 0 16px; }
-#onlytube-buttons button {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 48px;
-    margin: 8px 0;
-    padding: 10px 12px;
-    border: 1px solid rgba(127, 127, 127, .5);
-    border-radius: 12px;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-    font-weight: 600;
-    text-align: start;
-}
-#onlytube-sleep-button[data-active] { border-color: var(--ot-accent, #ff0033); }

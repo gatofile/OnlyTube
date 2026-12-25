@@ -59,7 +59,7 @@
         return made;
     }
     function addRow() {
-        const menu = document.querySelector('player-settings-menu');
+        const menu = [...document.querySelectorAll('player-settings-menu')].find(found => !found.closest('.onlytube-ghost'));
         if (!menu) { row = null; return; }
         const rows = [...menu.querySelectorAll('yt-list-item-view-model')].filter(item => item.id !== 'onlytube-player-sleep' && !item.closest('switch-list-item-view-model'));
         const valued = rows.filter(item => item.querySelector(VALUE));
@@ -107,9 +107,53 @@
         }
         shown = video;
     }
+
+    // The video must go on in the small window. YouTube, or the browser, may stop it while the window changes.
+    let paused = { video: null, at: 0 }, touched = 0, opened = 0, tries = 0, watching = null, last = null, still = 0, moving = 0;
+    window.addEventListener('pause', event => {
+        if (!(event.target instanceof HTMLVideoElement)) return;
+        paused = { video: event.target, at: Date.now() };
+        if (!alone) return;
+        if (!shown?.isConnected && event.target.videoWidth > 0) shown = event.target;
+        setTimeout(goOn, 250);
+    }, true);
+    window.addEventListener('pointerdown', () => { touched = Date.now(); }, true);
+    /** Asked for in the app, or with a finger on the page: which the small window does not have. */
+    const meant = () => Date.now() < page.restUntil || paused.at < opened && paused.at >= touched && paused.at - touched < 600;
+    function goOn() {
+        const video = shown;
+        if (!alone || !video?.isConnected || !video.paused || video.ended || meant() || tries >= 5 || Date.now() - opened > 6000) return;
+        tries++;
+        video.play().then(() => page.tell({ smallVideo: 'resumed' }), () => setTimeout(goOn, 500));
+    }
+    /** Playing is not enough: the picture has to move as well. */
+    function checkPicture() {
+        const video = shown;
+        if (!alone || !video) return;
+        const now = { video, time: video.currentTime, frames: video.getVideoPlaybackQuality?.().totalVideoFrames ?? video.currentTime };
+        if (!video.paused && !video.ended && video.readyState > 2 && last?.video === video) {
+            if (now.time !== last.time && now.frames !== last.frames) { still = 0; if (++moving === 3) page.tell({ smallVideo: 'moving' }); }
+            else if (++still % 3 === 2 && still < 12) page.tell({ smallVideo: 'stuck' });
+        }
+        last = now;
+    }
+    function guard() {
+        clearInterval(watching);
+        watching = null;
+        if (!alone) return;
+        opened = Date.now();
+        tries = still = moving = 0;
+        last = null;
+        watching = setInterval(checkPicture, 1000);
+        goOn();
+    }
     page.pip = on => {
+        const changes = on !== alone;
         alone = on;
+        // It may have stopped just before the window got small.
+        if (on && changes && !playingVideo() && paused.video?.isConnected && paused.video.videoWidth > 0 && Date.now() - paused.at < 3000) shown = paused.video;
         markVideo();
+        if (changes) guard();
         root.toggleAttribute('data-onlytube-pip', on && !!shown);
         if (!on) { told = null; requestAnimationFrame(tellVideo); }
     };

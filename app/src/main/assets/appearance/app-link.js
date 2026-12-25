@@ -25,12 +25,27 @@
         if (level < 1) fade();
     }, true);
 
-    const page = globalThis.onlytubePage = { texts: {}, sleeping: false, sleepsAt: 0, sleepLabel: '', changes: new Set(), small: false, pip: null, connected: null };
+    const page = globalThis.onlytubePage = { texts: {}, sleeping: false, sleepsAt: 0, sleepLabel: '', changes: new Set(), small: false, restUntil: 0, pip: null, connected: null };
     page.say = english => page.texts[english] || english;
     page.tell = message => {
         if (!port) return false;
         try { port.postMessage(message); return true; } catch (_) { return false; }
     };
+
+    // YouTube would lay out its page and its player again for the small window, and stop the video on the way.
+    const tiny = () => page.small || innerWidth < 300 && innerHeight < 300 && played.some(media => !media.paused);
+    function unseen(event) {
+        if ((event.target === window || event.target === window.visualViewport) && tiny()) event.stopImmediatePropagation();
+    }
+    for (const type of ['resize', 'orientationchange']) window.addEventListener(type, unseen, true);
+    window.visualViewport?.addEventListener('resize', unseen, true);
+    function showSmall(small) {
+        const before = page.small;
+        page.small = small;
+        page.pip?.(small);
+        // What it missed meanwhile.
+        if (before && !small) setTimeout(() => { if (!page.small) window.dispatchEvent(new Event('resize')); }, 300);
+    }
 
     function heard(message) {
         waits = 0;
@@ -43,7 +58,9 @@
             page.sleepLabel = String(message.label || '');
         }
         else if (message?.type === 'volume' && Number.isFinite(message.level)) { level = Math.min(1, Math.max(0, message.level)); fade(); return; }
-        else if (message?.type === 'pip') { page.small = message.enabled === true; page.pip?.(page.small); return; }
+        else if (message?.type === 'pip') { showSmall(message.enabled === true); return; }
+        // The app is about to pause the video, and means it.
+        else if (message?.type === 'rest') { page.restUntil = Date.now() + 2000; return; }
         else if (message?.type === 'update') root?.toggleAttribute('data-onlytube-update', message.available === true);
         else if (message?.type === 'animations') root?.toggleAttribute('data-onlytube-still', message.enabled === false);
         for (const change of page.changes) change();

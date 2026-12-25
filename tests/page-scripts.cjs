@@ -13,6 +13,7 @@ const PAGE = body => `<!doctype html><html lang="pt-PT"><head><meta name="viewpo
 <ytm-pivot-bar-item-renderer><div class="pivot-bar-item-tab" id="me">You</div></ytm-pivot-bar-item-renderer></ytm-pivot-bar-renderer></ytm-app></body></html>`;
 const CSS = `.badge{color:white;background-color:#ff0033;margin:0}.half{background:rgba(255,0,0,.5)}.panel{background:#0f0f0f}
 .light-button{color:#0f0f0f;background:#f1f1f1}@media (min-width:1px){.wide{color:#f03}}:root{--t1a:#0f0f0f;--t2b:#0f0f0f}.named{background-color:var(--t1a)}.both{background:var(--t2b)}.words{color:var(--t2b)}.long{color:#ff00334d}
+.ytSpecButtonShapeNextHost,.ytSpecButtonShapeNextButtonTextContent{background:green;color:#0a0}
 :root{--t3c:#0f0f0f;--t3c:#f1f1f1}.ytSwitchShapeTrack{background-color:var(--t3c)}.words2{background:var(--t3c)}`;
 const BODY = `<div class="badge">Live</div><div class="panel">Panel</div><button class="light-button">Subscribe</button>
 <div class="named">A</div><div class="both">B</div><div class="wide">Wide</div><div class="words2">Twice</div><video></video><div style="height:3000px"></div>`;
@@ -24,8 +25,11 @@ const SWITCH = '<div class="ytSwitchShapeTrack ytSwitchShapeTrackActive"></div><
 const SHEET = `<button class="close-button" onclick="this.parentNode.remove()">Close</button><player-settings-menu role="menu">
 <div>${ROW('Quality', 'Auto')}</div>${ROW('Captions', 'Off')}<switch-list-item-view-model>${ROW('Loop', '', SWITCH)}</switch-list-item-view-model>${ROW('Copy', '')}</player-settings-menu>`;
 const YOU = `<yt-page-header-view-model class="ytPageHeaderViewModelHost"><div class="ytPageHeaderViewModelBackground" style="background:green">Tint</div>
-<button id="channel" style="background-color:green">View channel</button></yt-page-header-view-model>`;
+<button id="channel" style="background-color:green">View channel</button>
+<button id="shaped" class="ytSpecButtonShapeNextHost"><yt-light-shape class="contribYtLightShapeHost">Glow</yt-light-shape><div class="ytSpecButtonShapeNextButtonTextContent"><span>View channel</span></div></button></yt-page-header-view-model>`;
 const WATCH = `<div id="outer" style="transform:translateY(40px);overflow:hidden;height:200px"><div id="player" style="opacity:.9"><video muted loop style="position:absolute;top:10px;width:320px;height:180px"></video></div></div><p id="title">Title</p>`;
+const CARD = '<ytm-search><ytm-video-with-context-renderer><ytm-media-item><a id="card" href="/watch?v=abc" class="media-item-thumbnail-container"><div class="video-thumbnail-container-large"><img style="width:100%;height:200px" src="/picture.svg"></div></a></ytm-media-item></ytm-video-with-context-renderer></ytm-search>';
+const LIST = `<div id="player-container-id" style="position:fixed;top:48px;left:0;right:0"></div><div style="height:300px"></div><div class="page-container">${CARD}</div>`;
 const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Account</p></ytm-setting-category-collection-renderer></ytm-settings>';
 
 (async () => {
@@ -34,8 +38,9 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.pathname.endsWith('.webm')) return route.fulfill({ contentType: 'video/webm', body: readFileSync(join(__dirname, '../app/src/androidTest/assets/pip-test.webm')) });
+        if (url.pathname.endsWith('.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="teal"/></svg>' });
         if (url.pathname.endsWith('.css')) return route.fulfill({ contentType: 'text/css', body: CSS });
-        return route.fulfill({ contentType: 'text/html', body: PAGE({ '/select_site': SETTINGS, '/feed/library': YOU, '/watch': WATCH }[url.pathname] || BODY) });
+        return route.fulfill({ contentType: 'text/html', body: PAGE({ '/select_site': SETTINGS, '/feed/library': YOU, '/watch': WATCH, '/results': LIST }[url.pathname] || BODY) });
     });
     // The app's side of the connection.
     await context.addInitScript(() => {
@@ -55,12 +60,14 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     });
     await context.addInitScript(read('theme.js'));
     await context.addInitScript(read('app-link.js'));
+    await context.addInitScript(read('motion.js'));
     const page = await context.newPage();
+    page.setDefaultTimeout(10000);
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
     const open = async path => {
         await page.goto('https://m.youtube.com' + path);
-        await page.addStyleTag({ content: read('dark.css') });
+        await page.addStyleTag({ content: read('dark.css') + read('look.css') + read('motion.css') });
         for (const name of ['settings.js', 'player.js', 'home-refresh.js']) await page.evaluate(read(name));
     };
     const send = message => page.evaluate(m => window.app.send(m), message);
@@ -198,17 +205,107 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     await send({ type: 'pip', enabled: false });
     await shows('#title', 'visibility', 'visible');
     assert.equal(await page.evaluate(() => JSON.stringify(document.querySelector('video').getBoundingClientRect())), before, 'The page did not come back');
+
+    // It plays on when the small window stops it, unless the pause was meant.
+    const stopped = () => page.evaluate(() => document.querySelector('video').paused);
+    const smallVideo = () => page.evaluate(() => window.app.told.filter(m => m.smallVideo).map(m => m.smallVideo));
+    await page.waitForTimeout(700); // Since the last touch: a pause right after one is meant.
+    await page.evaluate(() => { window.resizes = 0; window.addEventListener('resize', () => window.resizes++); });
     await page.evaluate(() => document.querySelector('video').pause());
+    await send({ type: 'pip', enabled: true });
+    await page.setViewportSize({ width: 240, height: 135 });
+    await page.waitForFunction(() => !document.querySelector('video').paused);
+    await page.evaluate(() => document.querySelector('video').pause());
+    await page.waitForFunction(() => !document.querySelector('video').paused);
+    assert.equal(await page.evaluate(() => window.resizes), 0, 'YouTube heard about the small window');
+    for (let i = 0; i < 60 && !(await smallVideo()).includes('moving'); i++) await page.waitForTimeout(100);
+    assert((await smallVideo()).includes('resumed') && (await smallVideo()).includes('moving'), 'The app was not told that the video moves: ' + await smallVideo());
+    await send({ type: 'rest', asked: true });
+    await page.evaluate(() => document.querySelector('video').pause());
+    await page.waitForTimeout(900);
+    assert(await stopped(), 'A pause that was asked for did not last');
+    await page.setViewportSize({ width: 400, height: 800 });
+    await send({ type: 'pip', enabled: false });
+    await page.waitForFunction(() => window.resizes > 0);
+    await page.evaluate(() => document.querySelector('video').play());
+    await told(v => v?.width > 0, 'The app was not told about the video after the small window: ');
+    await page.evaluate(() => document.querySelector('video').pause());
+    await page.waitForTimeout(500);
+    assert(await stopped(), 'A pause outside picture-in-picture did not last');
     await told(v => v === null, 'The app was not told about the pause: ');
 
     // The You page without the color of the profile picture, and other pages as they are.
     await open('/feed/library');
     await shows('.ytPageHeaderViewModelBackground', 'display', 'none');
     await shows('#channel', 'backgroundColor', 'rgba(255, 255, 255, 0.1)');
+    await shows('#shaped', 'backgroundColor', 'rgba(255, 255, 255, 0.1)');
+    await shows('#shaped', 'color', 'rgb(241, 241, 241)');
+    await shows('#shaped div', 'backgroundColor', 'rgba(0, 0, 0, 0)');
+    await shows('#shaped span', 'color', 'rgb(241, 241, 241)');
+    await shows('#shaped yt-light-shape', 'display', 'none');
     await page.evaluate(() => { history.pushState({}, '', '/@someone'); document.body.append(document.createElement('i')); });
     await shows('.ytPageHeaderViewModelBackground', 'display', 'block');
 
+    // Movement when a video opens and closes, and none when it is turned off.
+    const GHOST = '.onlytube-ghost';
+    const count = selector => page.evaluate(s => document.querySelectorAll(s).length, selector);
+    for (const still of [false, true]) {
+        await open('/results');
+        await send({ type: 'animations', enabled: !still });
+        await page.evaluate(card => {
+            window.ghosts = 0;
+            new MutationObserver(records => { for (const r of records) for (const n of r.addedNodes) if (n.classList?.contains('onlytube-ghost')) window.ghosts++; }).observe(document.body, { childList: true });
+            const place = document.querySelector('.page-container'), player = document.querySelector('#player-container-id');
+            document.querySelector('#card').addEventListener('click', event => {
+                event.preventDefault();
+                history.pushState({}, '', '/watch?v=abc');
+                player.style.height = '225px';
+                place.innerHTML = '<ytm-watch><div class="watch-below-the-player">Text</div></ytm-watch>';
+            });
+            window.addEventListener('popstate', () => { player.style.height = ''; place.innerHTML = card; });
+        }, CARD);
+        await page.waitForFunction(() => document.querySelector('#card img').naturalWidth > 0);
+        await page.click('#card');
+        await page.waitForTimeout(100);
+        assert.equal(await style('.watch-below-the-player', 'animationName'), still ? 'none' : 'onlytube-rise');
+        await page.waitForTimeout(800);
+        assert.equal(await page.evaluate(() => window.ghosts), still ? 0 : 1, 'Opening a video, without movement: ' + still);
+        assert.equal(await count(GHOST), 0, 'Something stayed above the video');
+        assert.equal(await style('.watch-below-the-player', 'transform'), 'none');
+        await page.evaluate(() => history.back());
+        await page.waitForTimeout(900);
+        assert.equal(await page.evaluate(() => window.ghosts), still ? 0 : 2, 'Closing a video, without movement: ' + still);
+        assert.equal(await count(GHOST), 0, 'Something stayed above the list');
+        // A menu.
+        await page.evaluate(() => { const s = document.createElement('bottom-sheet-container'); document.body.append(s); });
+        await page.waitForTimeout(100);
+        await page.evaluate(() => { const l = document.createElement('div'); l.className = 'ytSpecBottomSheetLayoutContainer'; l.textContent = 'Menu'; document.querySelector('bottom-sheet-container').append(l); });
+        assert.equal(await style('.ytSpecBottomSheetLayoutContainer', 'animationName'), still ? 'none' : 'onlytube-menu');
+        await page.evaluate(() => document.querySelector('bottom-sheet-container').replaceChildren());
+        await page.waitForTimeout(700);
+        assert.equal(await page.evaluate(() => window.ghosts), still ? 0 : 3, 'Closing a menu, without movement: ' + still);
+        assert.equal(await count(GHOST), 0, 'A menu stayed');
+    }
+    // The room beside the pictures.
+    assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.video-thumbnail-container-large').getBoundingClientRect(); return [b.left, b.right]; }).then(([l, r]) => r - l < 400 || [l, r]), true, 'A picture goes from edge to edge');
+
+    // Pulling Home down to refresh it.
+    await open('/');
+    const touch = await context.newCDPSession(page);
+    const finger = (type, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 200, y }] });
+    await finger('touchStart', 200);
+    await finger('touchMove', 215);
+    await finger('touchMove', 240);
+    await page.waitForSelector('#onlytube-pull:not([data-ready])');
+    await finger('touchMove', 205);
+    await page.waitForFunction(() => !document.querySelector('#onlytube-pull'));
+    await finger('touchMove', 300);
+    await page.waitForSelector('#onlytube-pull[data-ready]');
+    await finger('touchEnd');
+    await page.waitForSelector('#onlytube-pull[data-turning]');
+    assert.deepEqual(await page.evaluate(() => window.app.asked), ['refresh-home']);
+
     assert.deepEqual(errors, []);
     await browser.close();
-    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings buttons, sleep timer in the player, picture-in-picture and the You page.');
+    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings buttons, sleep timer in the player, picture-in-picture, the You page, movement and pulling to refresh.');
 })().catch(error => { console.error('FAIL:', error); process.exit(1); });

@@ -9,7 +9,8 @@ import org.mozilla.geckoview.StorageController;
 
 /** Remove redundant installers and browser cache, never account or extension data. */
 final class StorageMaintenance {
-    private static final long WEEK = 7L * 24 * 60 * 60 * 1000;
+    // YouTube opens faster with what it saved before, so it is not cleared often. The browser limits its size itself.
+    private static final long MONTH = 30L * 24 * 60 * 60 * 1000;
     static void start(TubeApp app) {
         SharedPreferences prefs = app.getSharedPreferences("storage-maintenance", Context.MODE_PRIVATE);
         int code;
@@ -23,8 +24,9 @@ final class StorageMaintenance {
             prefs.edit().putInt("version", code).apply();
         }
         long now = System.currentTimeMillis();
-        if (upgraded || now - prefs.getLong("cache-cleaned", 0) >= WEEK)
-            clear(app, prefs, null);
+        long cleaned = prefs.getLong("cache-cleaned", 0);
+        if (cleaned == 0) prefs.edit().putLong("cache-cleaned", now).apply();
+        else if (now - cleaned >= MONTH) clear(app, prefs, null);
     }
     static void manual(TubeApp app, Activity activity) {
         if (app.playing) { Toast.makeText(activity, Texts.t("Pause the video before clearing cache."), Toast.LENGTH_SHORT).show(); return; }
