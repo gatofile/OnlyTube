@@ -10,9 +10,6 @@ final class StartLab {
     private static volatile String title = "";
 
     static void run(Instrumentation test, TubeApp app, String kind) throws Exception {
-        test.runOnMainSync(() -> {
-            for (String log : new String[] {"MediaControl", "AudioChannel"}) org.mozilla.geckoview.GeckoPreferenceController.setGeckoPref("logging." + log, 5, org.mozilla.geckoview.GeckoPreferenceController.PREF_BRANCH_USER);
-        });
         test.runOnMainSync(() -> app.session.setContentDelegate(new GeckoSession.ContentDelegate() {
             @Override public void onTitleChange(GeckoSession session, String now) { title = now == null ? "" : now; }
         }));
