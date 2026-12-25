@@ -8,6 +8,7 @@ mkdir -p device-results
 
 finish() {
     status=$?
+    timeout 60 adb wait-for-device || true
     adb logcat -d -t 4000 > device-results/logcat.txt 2>&1 || true
     adb pull /sdcard/Android/data/app.onlytube/files/menus device-results/ >/dev/null 2>&1 || true
     if [ "$status" -ne 0 ]; then
@@ -60,11 +61,14 @@ adb shell am force-stop app.onlytube
 step="install the device test"
 adb install --no-streaming "$test_apk"
 step="playback"
-instrument playback
+failed=""
+instrument playback || failed="playback"
 sleep 3
 step="menus"
-instrument menus -e menus true
+instrument menus -e menus true || failed="$failed menus"
 adb pull /sdcard/Android/data/app.onlytube/files/menus device-results/
+# Both tests always run, so that one run shows everything that is wrong.
+if [ -n "$failed" ]; then step="$failed"; exit 1; fi
 
 step="first-run popup"
 adb shell pm clear app.onlytube

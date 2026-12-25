@@ -130,6 +130,23 @@ jobs:
           name: device-results
           retention-days: 7
           path: device-results
+      - name: Print small pictures of the menus
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pictures" && "$RUNNER_TEMP/pictures/bin/pip" -q install pillow
+          "$RUNNER_TEMP/pictures/bin/python" - <<'PY'
+          import base64, io, pathlib
+          from PIL import Image
+          for path in sorted(pathlib.Path("device-results").rglob("*.png")):
+              try:
+                  image = Image.open(path).convert("RGB")
+              except OSError:
+                  continue
+              image.thumbnail((360, 800))
+              out = io.BytesIO()
+              image.save(out, "JPEG", quality=70)
+              print("PICTURE", path.name, base64.b64encode(out.getvalue()).decode())
+          PY
   publish:
     needs: [release, upgrade]
     if: github.ref == 'refs/heads/claude/clever-hawking-iowt93'

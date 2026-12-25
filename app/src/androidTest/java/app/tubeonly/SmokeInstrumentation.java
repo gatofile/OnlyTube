@@ -81,7 +81,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                 "Android player did not report playing");
             await(() -> controller.getMetadata() != null && "OnlyTube Test".equals(controller.getMetadata().getString(android.media.MediaMetadata.METADATA_KEY_TITLE)),
                 "Lock-screen metadata did not contain the video title");
-            check(activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 1,
+            // Android posts and removes notifications a moment after it is asked to.
+            await(() -> activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 1,
                 "Playback must expose exactly one media notification");
             android.app.Notification posted = activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications()[0].getNotification();
             android.media.session.MediaSession.Token postedToken = posted.extras.getParcelable(android.app.Notification.EXTRA_MEDIA_SESSION);
@@ -117,7 +118,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             await(() -> app.playing, "The video did not play again after the sleep timer");
             controller.getTransportControls().stop();
             await(() -> PlaybackService.sessionToken() == null, "Stopping playback did not release the Android media session");
-            check(activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 0,
+            // Android posts and removes notifications a moment after it is asked to.
+            await(() -> activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 0,
                 "Stopping playback must remove the media notification");
             result.putString("stream", "PASS: dark launch, extensions, silent media notification, video title, background playback, Android player pause/resume, no PiP, sleep timer and notification cleanup.\n");
             activity.runOnUiThread(() -> new android.os.Handler(android.os.Looper.getMainLooper())
