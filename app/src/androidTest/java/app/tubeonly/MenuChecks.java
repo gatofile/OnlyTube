@@ -121,6 +121,25 @@ final class MenuChecks {
         shot(name);
     }
 
+    /** YouTube must use its dark colors: no large light areas, and text that can be read. */
+    private void checkDarkPage(String name) {
+        Bitmap screen = test.getUiAutomation().takeScreenshot();
+        check(screen != null, "No picture of " + name);
+        Bitmap seen = screen.copy(Bitmap.Config.ARGB_8888, false);
+        int light = 0, readable = 0, all = 0;
+        // Without Android's own bars at the top and bottom.
+        for (int y = seen.getHeight() / 14; y < seen.getHeight() * 24 / 25; y += 2)
+            for (int x = 0; x < seen.getWidth(); x += 2) {
+                float brightness = android.graphics.Color.luminance(seen.getPixel(x, y));
+                all++;
+                if (brightness > .7f) light++;
+                if (brightness > .35f) readable++;
+            }
+        Log.i("OnlyTubeTest", name + ": light " + light + ", readable " + readable + " of " + all);
+        check(light < all * .06f, name + " has light areas on a dark page: " + light + " of " + all);
+        check(readable > all * .002f, name + " has no text that can be read: " + readable + " of " + all);
+    }
+
     private Set<Integer> webPages() {
         Set<Integer> found = new HashSet<>();
         for (ActivityManager.RunningAppProcessInfo process : activity.getSystemService(ActivityManager.class).getRunningAppProcesses())
@@ -134,6 +153,7 @@ final class MenuChecks {
         awaitPage("YouTube's page did not connect to the app");
         SystemClock.sleep(4_000L);
         shot("youtube-home");
+        checkDarkPage("YouTube");
         menus();
         looks();
         extension();
@@ -211,12 +231,14 @@ final class MenuChecks {
         button(this::main, AlertDialog.BUTTON_POSITIVE);
         shot("home-black");
         load("https://m.youtube.com/select_site", "youtube-settings-black");
+        checkDarkPage("YouTube settings with the black theme");
         test.runOnMainSync(() -> { if (Texts.choose(activity, "ar")) app.languageChanged(); });
         openMain();
         shot("settings-arabic");
         button(this::main, AlertDialog.BUTTON_POSITIVE);
         test.runOnMainSync(() -> { if (Texts.choose(activity, "en")) app.languageChanged(); });
         load("https://m.youtube.com/", "youtube-home-black");
+        checkDarkPage("YouTube with the black theme");
     }
 
     private void extension() {

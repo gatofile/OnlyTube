@@ -48,6 +48,14 @@ instrument() {
     grep -q "PASS:" "$result" && ! grep -q "FAIL:" "$result"
 }
 
+# Android's own messages about the emulator's launcher would cover the app. OnlyTube's own are checked for below.
+adb shell settings put global hide_error_dialogs 1
+healthy() {
+    step="no crash or freeze of OnlyTube"
+    sleep 2
+    if grep -aE "ANR in (Window\{[^}]* )?(ActivityRecord\{[^}]* )?app\.onlytube|Process: app\.onlytube" device-results/logcat.txt; then return 1; fi
+}
+
 step="install $previous_version"
 adb install --no-streaming "$previous"
 installed "$previous_version"
@@ -76,6 +84,7 @@ adb install --no-streaming "$test_apk"
 if [ "$part" = menus ]; then
     step="menus"
     instrument menus -e menus true
+    healthy
     echo "PASS: menus on a device"
     exit 0
 fi
@@ -111,4 +120,5 @@ adb logcat -c
 adb shell am start -W "${view[@]}" -d https://www.youtube.com/shorts/dQw4w9WgXcQ -p app.onlytube
 wait_for_log "Opened incoming YouTube link"
 adb shell pidof app.onlytube
+healthy
 echo "PASS: playback, popup and links on a device"
