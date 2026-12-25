@@ -1,4 +1,4 @@
-# Waits for a go-ahead after the tests before anything is published.
+# Second build, with the small window fix. Waits for a go-ahead after the tests before anything is published.
 name: Build and publish OnlyTube 1.8.20261225.004b
 
 on:
