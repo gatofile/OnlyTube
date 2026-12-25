@@ -13,10 +13,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class SmokeInstrumentation extends Instrumentation {
     private boolean menus;
     private volatile String pageTitle = "";
+    private String lab;
 
     /** With "-e menus true" it goes through the menus instead of playing a video. */
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
+        lab = arguments == null ? null : arguments.getString("lab");
         menus = arguments != null && "true".equals(arguments.getString("menus"));
         start();
     }
@@ -106,6 +108,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
             watchForFreezes();
+            if (lab != null) { StartLab.run(this, app, lab); finish(Activity.RESULT_OK, result); return; }
             if (menus) {
                 new MenuChecks(this, activity).run();
                 result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");
