@@ -28,6 +28,8 @@ public final class MainActivity extends Activity {
     private String lastPage, failedPage;
     private AlertDialog loadProblem;
     private boolean fullscreen;
+    private boolean stopped;
+    PictureInPicture pictureInPicture;
     private GeckoSession optionsSession;
     private GeckoView optionsView;
     private LinearLayout optionsPanel;
@@ -45,6 +47,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         app = (TubeApp)getApplication();
         app.activity = new WeakReference<>(this);
+        pictureInPicture = new PictureInPicture(this, () -> view);
         updates = new UpdateChecker(this);
         updates.prepare();
         useThemeInWindow();
@@ -565,9 +568,9 @@ public final class MainActivity extends Activity {
 
     private int minutesLeft() { return (int)Math.max(1, (app.sleepTimer.left() + 59_999) / 60_000); }
 
-    /** Also opened by the button that OnlyTube adds to YouTube's page. */
+    /** Also opened from YouTube's page: its settings, and the menu of the player, which can be fullscreen. */
     void showSleepTimer(Runnable back) {
-        if (isFinishing() || isDestroyed() || fullscreen || optionsSession != null || sleepDialog != null && sleepDialog.isShowing()) return;
+        if (isFinishing() || isDestroyed() || optionsSession != null || sleepDialog != null && sleepDialog.isShowing()) return;
         sleepDialog = SleepTimerMenu.show(this, app);
         if (back != null) goesBack(sleepDialog, back);
     }
@@ -1122,8 +1125,27 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (optionsSession != null) { leaveExtensionOptions(); return; }
         if (fullscreen) { app.session.exitFullScreen(); return; }
-        if (app.canGoBack) app.session.goBack(); else moveTaskToBack(true);
+        if (app.canGoBack) app.session.goBack(); else if (!pictureInPicture.enter()) moveTaskToBack(true);
     }
+
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        pictureInPicture.leaving();
+    }
+
+    @Override public void onPictureInPictureModeChanged(boolean on, android.content.res.Configuration configuration) {
+        super.onPictureInPictureModeChanged(on, configuration);
+        EventLog.add("Picture-in-picture", on ? "opened" : stopped ? "closed" : "back to the app");
+        if (on) {
+            closeMenus();
+            if (optionsSession != null) leaveExtensionOptions();
+        }
+        app.phoneUi.sendPictureInPicture(on);
+        // Closing the small window ends the video; opening the app from it does not.
+        if (!on && stopped && app.media != null) app.media.pause();
+    }
+
+    @Override protected void onStart() { super.onStart(); stopped = false; }
 
     @Override protected void onResume() {
         super.onResume();
@@ -1150,6 +1172,7 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
     @Override protected void onStop() {
+        stopped = true;
         if (!app.playing) app.session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
         super.onStop();
     }

@@ -35,6 +35,22 @@ public final class SmokeInstrumentation extends Instrumentation {
         throw new AssertionError(message + "\n" + EventLog.recent(40));
     }
 
+    private void openAgain(MainActivity activity) {
+        getTargetContext().startActivity(new Intent(getTargetContext(), MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        await(() -> !activity.isInPictureInPictureMode() && activity.hasWindowFocus(), "OnlyTube did not come back");
+        SystemClock.sleep(1_000L);
+    }
+
+    private void picture(MainActivity activity, String name) throws java.io.IOException {
+        Bitmap screen = getUiAutomation().takeScreenshot();
+        if (screen == null) return;
+        java.io.File folder = activity.getExternalFilesDir("menus");
+        try (java.io.OutputStream out = new java.io.FileOutputStream(new java.io.File(folder, name + ".png"))) {
+            screen.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+    }
+
     /** Writes down where the app is stuck: a frozen app cannot say it itself, and Android ends the test. */
     private static void watchForFreezes() {
         android.os.Looper main = android.os.Looper.getMainLooper();
@@ -115,6 +131,29 @@ public final class SmokeInstrumentation extends Instrumentation {
             android.app.NotificationChannel channel = activity.getSystemService(android.app.NotificationManager.class).getNotificationChannel("media_playback");
             check(channel != null && channel.getSound() == null && channel.getImportance() <= android.app.NotificationManager.IMPORTANCE_LOW,
                 "The playback notification must be silent");
+            // The page of the test is not YouTube's, so say what that would say.
+            org.json.JSONObject shown = new org.json.JSONObject().put("width", 320).put("height", 180)
+                .put("left", 0).put("top", 0).put("right", 1080).put("bottom", 608);
+            runOnMainSync(() -> activity.pictureInPicture.showsVideo(shown));
+            SystemClock.sleep(1_000L);
+            check(getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME), "Home did not work");
+            await(activity::isInPictureInPictureMode, "Leaving the app did not open picture-in-picture");
+            SystemClock.sleep(3_000L);
+            await(() -> app.playing && activity.isInPictureInPictureMode(), "The video did not play on in picture-in-picture");
+            picture(activity, "picture-in-picture");
+            openAgain(activity);
+            await(() -> app.playing && !activity.isInPictureInPictureMode(), "The video did not play on after picture-in-picture");
+            // Closing the small window.
+            check(getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME), "Home did not work again");
+            await(activity::isInPictureInPictureMode, "Picture-in-picture did not open again");
+            SystemClock.sleep(2_000L);
+            runOnMainSync(() -> activity.moveTaskToBack(true));
+            await(() -> !activity.isInPictureInPictureMode() && !app.playing, "Closing picture-in-picture did not pause the video");
+            openAgain(activity);
+            controller.getTransportControls().play();
+            await(() -> app.playing, "The video did not play again after picture-in-picture");
+            runOnMainSync(() -> activity.pictureInPicture.showsVideo(null));
+            SystemClock.sleep(1_000L);
             AtomicBoolean movedBack = new AtomicBoolean();
             runOnMainSync(() -> movedBack.set(activity.moveTaskToBack(true)));
             check(movedBack.get(), "The activity could not move to the background");
@@ -146,7 +185,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             // Android posts and removes notifications a moment after it is asked to.
             await(() -> activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications().length == 0,
                 "Stopping playback must remove the media notification");
-            result.putString("stream", "PASS: dark launch, extensions, silent media notification, video title, background playback, Android player pause/resume, no PiP, sleep timer and notification cleanup.\n");
+            result.putString("stream", "PASS: dark launch, extensions, silent media notification, video title, background playback, Android player pause/resume, picture-in-picture, sleep timer and notification cleanup.\n");
             activity.runOnUiThread(() -> new android.os.Handler(android.os.Looper.getMainLooper())
                 .postDelayed(activity::finishAndRemoveTask, 2_000L));
             finish(Activity.RESULT_OK, result);

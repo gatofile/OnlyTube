@@ -25,23 +25,32 @@
         if (level < 1) fade();
     }, true);
 
-    const page = globalThis.onlytubePage = { texts: {}, sleeping: false, changed: null };
+    const page = globalThis.onlytubePage = { texts: {}, sleeping: false, sleepsAt: 0, sleepLabel: '', changes: new Set(), small: false, pip: null, connected: null };
     page.say = english => page.texts[english] || english;
+    page.tell = message => {
+        if (!port) return false;
+        try { port.postMessage(message); return true; } catch (_) { return false; }
+    };
 
     function heard(message) {
         waits = 0;
         const root = document.documentElement;
         if (message?.type === 'texts') page.texts = message.texts || {};
         else if (message?.type === 'theme') globalThis.onlytubeTheme?.(message);
-        else if (message?.type === 'sleepTimer') page.sleeping = message.active === true;
+        else if (message?.type === 'sleepTimer') {
+            page.sleeping = message.active === true;
+            page.sleepsAt = Date.now() + (Number(message.left) || 0);
+            page.sleepLabel = String(message.label || '');
+        }
         else if (message?.type === 'volume' && Number.isFinite(message.level)) { level = Math.min(1, Math.max(0, message.level)); fade(); return; }
+        else if (message?.type === 'pip') { page.small = message.enabled === true; page.pip?.(page.small); return; }
         else if (message?.type === 'update') root?.toggleAttribute('data-onlytube-update', message.available === true);
         else if (message?.type === 'animations') root?.toggleAttribute('data-onlytube-still', message.enabled === false);
-        page.changed?.();
+        for (const change of page.changes) change();
     }
     function tellLanguage() {
         const language = document.documentElement?.lang;
-        if (language) try { port?.postMessage({ language }); } catch (_) { /* The next connection says it. */ }
+        if (language) page.tell({ language });
     }
     function connect() {
         clearTimeout(retry);
@@ -57,6 +66,7 @@
                 if (waits < 6) retry = setTimeout(connect, 500 * 2 ** waits++);
             });
             tellLanguage();
+            page.connected?.();
         } catch (_) {
             port = null;
             if (waits < 6) retry = setTimeout(connect, 500 * 2 ** waits++);

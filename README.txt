@@ -1,8 +1,8 @@
-OnlyTube 1.8.20261225.001b (beta)
+OnlyTube 1.8.20261225.002b (beta)
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
-PiP is disabled. Home or screen lock keeps audio playing. Active playback uses a media foreground service and one silent MediaStyle notification linked to an Android MediaSession, enabling lock-screen and notification-shade controls, title, channel/artist, duration and artwork when provided by YouTube. Media-session notifications are exempt from Android 13's POST_NOTIFICATIONS runtime permission; this app does not request general notification permission. Paused controls remain available for resume until the session ends; stopping playback or dismissing the app from Recents removes the player. Lock-screen appearance follows the device's Android settings.
+Leaving the app while a video plays opens it in picture-in-picture; closing that window pauses it. Screen lock keeps audio playing, and so does leaving the app when picture-in-picture is turned off for OnlyTube in Android's settings. Active playback uses a media foreground service and one silent MediaStyle notification linked to an Android MediaSession, enabling lock-screen and notification-shade controls, title, channel/artist, duration and artwork when provided by YouTube. Media-session notifications are exempt from Android 13's POST_NOTIFICATIONS runtime permission; this app does not request general notification permission. Paused controls remain available for resume until the session ends; stopping playback or dismissing the app from Recents removes the player. Lock-screen appearance follows the device's Android settings.
 
 The launcher icon is cyan blue across both adaptive layers, with only a white play triangle. The dark loading screen shows that logo above an OnlyFans-style OnlyTube vector wordmark in light lettering and blue script. The wordmark uses OFL-licensed font artwork; no fonts are downloaded at runtime. OnlyTube is independent and not affiliated with YouTube, Google or OnlyFans.
 
@@ -18,7 +18,7 @@ Refresh Home by tapping the YouTube logo or pulling down from the top of the fee
 
 Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
 
-OnlyTube settings also has the sleep timer, black theme, accent color, menu animations, languages, reload player, free up space, beta updates, What's new, report a problem and restore defaults. Translations are in app/src/main/assets/languages, with the English text as the key.
+OnlyTube settings also has the sleep timer, which is in the settings menu of YouTube's player too, black theme, accent color, menu animations, languages, reload player, free up space, beta updates, What's new, report a problem and restore defaults. Translations are in app/src/main/assets/languages, with the English text as the key.
 
 Checks GitHub for a newer release when opened, unless automatic checks are off. Pre-releases are offered only with Beta updates on. Downloads stay inside OnlyTube, with progress and SHA-256, package, version and signature verification. Automatic downloads on unmetered networks are optional; Android always confirms installation. An in-memory five-minute cooldown avoids repeated requests during quick app switching. Checks do not block playback. The release feed becomes active when the public GitHub release is published.
 
@@ -26,4 +26,4 @@ Build: JDK 17+, Android SDK Platform 37.2 and Build Tools 36.0.0. Set ANDROID_HO
 
 Tests without a device: node tests/languages.cjs, node tests/page-scripts.cjs (requires Playwright), and the Java tests in tests/, which need only a JDK.
 
-Device integration tests: ./gradlew :app:connectedReleaseAndroidTest (requires a connected device and signing environment). The test checks dark launch, extension startup, local video playback, background audio and absence of PiP, silent media notification, Android media-controller pause/resume and cleanup.
+Device integration tests: ./gradlew :app:connectedReleaseAndroidTest (requires a connected device and signing environment). The test checks dark launch, extension startup, local video playback, picture-in-picture, background audio, silent media notification, Android media-controller pause/resume and cleanup.

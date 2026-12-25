@@ -25,18 +25,27 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         sendTexts();
         sendAnimations();
         sendTheme();
-        sendSleepTimer();
         sendUpdate();
+        MainActivity phone = app.activity.get();
+        if (phone != null && phone.isInPictureInPictureMode()) sendPictureInPicture(true);
         if (app.sleepTimer.volume() < 1) sendVolume();
     }
 
     @Override public void onPortMessage(Object message, WebExtension.Port from) {
         if (from != port || !(message instanceof JSONObject state)) return;
         if (state.has("language") && Texts.youTubeUses(app, state.optString("language"))) app.languageChanged();
+        if (state.has("video")) showsVideo(state.optJSONObject("video"));
+    }
+
+    private void showsVideo(JSONObject video) {
+        MainActivity phone = app.activity.get();
+        if (phone != null) phone.pictureInPicture.showsVideo(video);
     }
 
     @Override public void onDisconnect(WebExtension.Port from) {
-        if (from == port) port = null;
+        if (from != port) return;
+        port = null;
+        showsVideo(null);
     }
 
     /** A page that is still loading gets everything on connecting, so a failed send is not a loss. */
@@ -51,10 +60,13 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         }
     }
 
-    void sendTexts() { send("texts", "texts", Texts.page()); }
+    void sendTexts() { send("texts", "texts", Texts.page()); sendSleepTimer(); }
     void sendAnimations() { send("animations", "enabled", app.animations()); }
     void sendTheme() { send("theme", "black", Theme.black(), "accent", Theme.pageAccent()); }
-    void sendSleepTimer() { send("sleepTimer", "active", app.sleepTimer.active()); }
+    void sendSleepTimer() { send("sleepTimer", "active", app.sleepTimer.active(), "left", app.sleepTimer.left(),
+        "label", app.sleepTimer.endOfVideo() ? Texts.t("End of this video") : ""); }
+    /** The page shows nothing but its video in the small window. */
+    void sendPictureInPicture(boolean on) { send("pip", "enabled", on); }
     /** The sleep timer makes the page's players quieter, or as loud as they were. */
     void sendVolume() { send("volume", "level", app.sleepTimer.volume()); }
     /** A dot on the way to OnlyTube settings, for a new version found while the app was in use. */

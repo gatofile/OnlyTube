@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "OnlyTube appearance",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "https://m.youtube.com/*", "https://www.youtube.com/*"],
   "browser_specific_settings": {"gecko": {"id": "appearance@tubeonly.app"}},
   "content_scripts": [{
@@ -14,7 +14,7 @@
     "run_at": "document_start"
   }, {
     "matches": ["https://m.youtube.com/*"],
-    "js": ["settings.js", "home-refresh.js"],
+    "js": ["settings.js", "player.js", "home-refresh.js"],
     "run_at": "document_idle"
   }]
 }

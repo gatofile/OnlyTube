@@ -3,7 +3,7 @@
 // version, so this reads the sheets and adds the same rules again in the chosen colors.
 (() => {
     'use strict';
-    const SAVED = 'onlytube-theme', MOST_SHEETS = 40;
+    const SAVED = 'onlytube-theme', RULES = 2, MOST_SHEETS = 40;
     const SHEET = /^https:\/\/(?:m|www)\.youtube\.com\//;
     const RED = /#(?:ff0033|ff0000|cc0000|ff2791|f03|f00|c00)(?![0-9a-f])|#(?:ff0033|ff0000)([0-9a-f]{2})(?![0-9a-f])|rgba?\(\s*255[\s,]+0[\s,]+(?:0|51)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/gi;
     const DARK = /#0f0f0f(?![0-9a-f])|rgb\(\s*15[\s,]+15[\s,]+15\s*\)/gi;
@@ -37,6 +37,8 @@
     }
     /** Only the rules with one of those colors in them, as strong as the originals: they win by coming later. */
     function changedRules(css, theme) {
+        // YouTube names a color twice, for light and then for dark. After a changed one, the next ones must follow too.
+        const again = new Set();
         css = css.replace(/\/\*[\s\S]*?\*\//g, '');
         const names = theme.black ? backgroundNames(css) : new Set();
         const stack = [{ head: '', kept: '' }], brace = /[{}]/g;
@@ -59,7 +61,9 @@
                 const lines = [];
                 for (const line of text.split(/;(?![^(]*\))/)) {
                     const now = recolor(line, theme, names);
-                    if (now !== line) lines.push(now.trim());
+                    const name = /^\s*(--[\w-]+)\s*:/.exec(line)?.[1];
+                    if (now !== line && name) again.add(name);
+                    if (now !== line || again.has(name)) lines.push(now.trim());
                 }
                 if (lines.length) parent.kept += `${head}{${lines.join(';')}}`;
             }
@@ -77,7 +81,7 @@
         // Read before the next page draws; the app's answer comes later.
         saving = setTimeout(() => {
             const kept = Object.fromEntries(Object.entries(sheets).slice(-MOST_SHEETS));
-            try { localStorage.setItem(SAVED, JSON.stringify({ ...shown, sheets: kept })); } catch (_) { /* The app sends it again. */ }
+            try { localStorage.setItem(SAVED, JSON.stringify({ ...shown, rules: RULES, sheets: kept })); } catch (_) { /* The app sends it again. */ }
         }, active() ? 300 : 0);
     }
     function draw() {
@@ -160,10 +164,11 @@
 
     globalThis.onlytubeTheme = theme => { show(theme); save(); };
     try {
-        const saved = JSON.parse(localStorage.getItem(SAVED));
+        // Before the app has ever said anything: its own blue.
+        const saved = JSON.parse(localStorage.getItem(SAVED)) || { black: false, accent: '#00aff0' };
         if (saved && typeof saved === 'object' && (saved.black || saved.accent)) {
             shown = { black: saved.black === true, accent: saved.accent || '' };
-            if (saved.sheets && typeof saved.sheets === 'object') sheets = saved.sheets;
+            if (saved.rules === RULES && saved.sheets && typeof saved.sheets === 'object') sheets = saved.sheets;
             show(saved);
         }
     } catch (_) { /* The app sends it. */ }

@@ -47,7 +47,7 @@
         pending = true;
         requestAnimationFrame(() => { pending = false; sync(); });
     };
-    if (page) page.changed = schedule;
+    page?.changes.add(schedule);
     new MutationObserver(schedule).observe(document.documentElement, {
         subtree: true, childList: true, attributes: true,
         attributeFilter: ['hidden', 'aria-hidden']

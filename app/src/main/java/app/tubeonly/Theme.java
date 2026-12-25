@@ -6,10 +6,11 @@ import android.graphics.Color;
 
 /** The colors of OnlyTube's own menus, and of the page: gray or black, and with a color of the person's choice. */
 final class Theme {
-    /** Names in the menu, and the color for each. The first leaves YouTube red and OnlyTube blue. */
-    static final String[] NAMES = {"Red", "Blue", "Purple", "Pink", "Green", "Orange", "Yellow", "Turquoise", "White"};
-    private static final int[] COLORS = {0, 0xff38a8ff, 0xffa970ff, 0xffff6fb5, 0xff3ddc84, 0xffff9240, 0xfff5d32f, 0xff2fd6c3, 0xffffffff};
-    static final int ONLYTUBE_BLUE = 0xff00aff0, BODY = 0xffc7d0d9;
+    private static final int ONLYTUBE_BLUE = 0xff00aff0, RED = 1;
+    /** Names in the menu, and the color for each. The first is OnlyFy's blue. */
+    static final String[] NAMES = {"Blue", "Red", "Purple", "Pink", "Green", "Orange", "Yellow", "Turquoise", "White"};
+    private static final int[] COLORS = {ONLYTUBE_BLUE, 0xffff0033, 0xffa970ff, 0xffff6fb5, 0xff3ddc84, 0xffff9240, 0xfff5d32f, 0xff2fd6c3, 0xffffffff};
+    static final int BODY = 0xffc7d0d9;
 
     static int page, card, border, secondary, secondaryBorder, accent, icon, iconBack, button;
     private static boolean black;
@@ -41,10 +42,10 @@ final class Theme {
         colors();
     }
 
-    /** For the page: a color such as #38a8ff, or nothing for YouTube's own. */
-    static String pageAccent() { return choice == 0 ? "" : String.format(java.util.Locale.ROOT, "#%06x", COLORS[choice] & 0xffffff); }
+    /** For the page: a color such as #00aff0, or nothing for YouTube's own red. */
+    static String pageAccent() { return choice == RED ? "" : String.format(java.util.Locale.ROOT, "#%06x", COLORS[choice] & 0xffffff); }
 
-    static int swatch(int which) { return which == 0 ? 0xffff0033 : COLORS[which]; }
+    static int swatch(int which) { return COLORS[which]; }
 
     private static void colors() {
         page = black ? 0xff000000 : 0xff0f0f0f;
