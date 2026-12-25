@@ -1,4 +1,4 @@
-# Fourth build: the app hears of every video, also when the browser did not tell it.
+# Fifth build, which waits for a go-ahead: the app hears of every video, also when the browser did not tell it.
 name: Build and publish OnlyTube 1.8.20261225.003b
 
 on:
@@ -154,8 +154,26 @@ jobs:
               image.save(out, "JPEG", quality=70)
               print("PICTURE", path.name, base64.b64encode(out.getvalue()).decode())
           PY
+  # Publishes only after the separate test on six devices was read and found good:
+  # then release-notes/go-ahead.txt on this branch holds the number of this run.
+  go-ahead:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Wait for the go-ahead
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..240}; do
+            said=$(gh api "repos/$GITHUB_REPOSITORY/contents/release-notes/go-ahead.txt?ref=$GITHUB_REF_NAME" --jq '.content | @base64d' 2>/dev/null) || said=""
+            if [ "$said" = "$GITHUB_RUN_ID yes" ]; then echo "Go ahead"; exit 0; fi
+            if [ "$said" = "$GITHUB_RUN_ID no" ]; then echo "The six devices found a fault"; exit 1; fi
+            sleep 20
+          done
+          echo "Nobody said to go ahead"; exit 1
+
   publish:
-    needs: [release, upgrade]
+    needs: [release, upgrade, go-ahead]
     if: github.ref == 'refs/heads/claude/clever-hawking-iowt93'
     runs-on: ubuntu-24.04
     permissions:
