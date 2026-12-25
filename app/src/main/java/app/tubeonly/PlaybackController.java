@@ -23,7 +23,7 @@ final class PlaybackController {
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             resumeOnFocus = false;
-            if (app.media != null) app.media.pause();
+            app.pauseVideo();
         }
     };
 
@@ -43,7 +43,7 @@ final class PlaybackController {
                 } else {
                     focusHeld = false;
                     resumeOnFocus = change != AudioManager.AUDIOFOCUS_LOSS && app.playing;
-                    app.media.pause();
+                    app.pauseVideo();
                 }
             }).build();
         IntentFilter filter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
@@ -54,7 +54,7 @@ final class PlaybackController {
     void play() {
         if (!focusHeld) focusHeld = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
         if (!focusHeld) {
-            if (app.media != null) app.media.pause();
+            app.pauseVideo();
             return;
         }
         wakeLock.acquire(120_000L);
@@ -67,6 +67,9 @@ final class PlaybackController {
         if (wakeLock.isHeld()) wakeLock.release();
         if (!resumeOnFocus) { audio.abandonAudioFocusRequest(focus); focusHeld = false; }
     }
+
+    /** The person, or the sleep timer, wants it to stay paused after a call. */
+    void cancelResume() { resumeOnFocus = false; }
 
     void stop() { resumeOnFocus = false; pause(); }
 

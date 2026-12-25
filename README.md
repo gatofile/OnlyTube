@@ -13,6 +13,21 @@ OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock O
 If you used OnlyTube 1.6.1 or TubeTest, install the current version manually and sign in
 once. It can sit alongside either older app. Starting in 1.7.2, OnlyTube downloads updates inside the app, verifies the APK checksum, package, version and signer, then opens Android’s installer. Open **You → Settings → OnlyTube settings → Check for updates** or long-press the launcher icon and choose **Settings**. Under **Automatic updates**, choose automatic downloads on unmetered networks or the default ask-first behavior. Android still requires your approval to install. Install over 1.7.1 to preserve sign-in.
 
+## Settings
+
+Open **You → Settings → OnlyTube settings** on the YouTube site, or long-press the launcher icon and choose **Settings**.
+
+- **Sleep timer:** up to 24 hours or until the video ends. The sound fades over the last 30 seconds.
+- **Appearance:** black theme, accent color, menu animations and 32 languages. OnlyTube follows YouTube's language unless you choose one.
+- **Updates:** automatic checks, automatic downloads on unmetered networks, beta versions, and What's new for every version. A dot on **You** means that an update is ready. Interrupted downloads continue where they stopped.
+- **Help:** reload the player, free up space, report a problem or restore the default settings. Freeing space and restoring defaults keep you signed in. The log for a report stays on your device until you share it.
+
+If the browser closes unexpectedly, OnlyTube starts it again.
+
+### Beta versions
+
+Betas are published as [pre-releases](https://github.com/gatofile/OnlyTube/releases). Version 1.7.4 and older only find stable versions, so install your first beta manually over the current app. Then turn on **Beta updates** in OnlyTube settings to get the next ones.
+
 ## Open shared YouTube links
 
 Starting in 1.7.4, a one-time **Enable links** popup takes you directly to Android's Open by default screen unless all four domains are already enabled. Choose Later to dismiss it permanently; the setting remains available any time.

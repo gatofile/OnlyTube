@@ -8,10 +8,30 @@
     let pull = null;
     let lastRefresh = -Infinity;
 
+    // The circle that comes down with the finger.
+    let circle = null;
+    function showPull(distance, turning = false) {
+        if (!(distance > 0)) { circle?.remove(); circle = null; return; }
+        if (!circle) {
+            circle = document.createElement('div');
+            circle.id = 'onlytube-pull';
+            circle.setAttribute('aria-hidden', 'true');
+            circle.append(document.createElement('i'));
+            document.body.append(circle);
+        }
+        const part = Math.min(1, distance / pullThreshold);
+        circle.style.setProperty('--pull', part);
+        circle.toggleAttribute('data-ready', part === 1);
+        circle.toggleAttribute('data-turning', turning);
+        // Without an answer it must not stay.
+        if (turning) { const shown = circle; setTimeout(() => { if (circle === shown) showPull(0); }, 6000); }
+    }
+
     function refresh() {
         const now = performance.now();
         if (!isHome() || now - lastRefresh < 1200) return;
         lastRefresh = now;
+        showPull(pullThreshold, true);
         window.scrollTo(0, 0);
         browser.runtime.sendNativeMessage('onlytube_settings', 'refresh-home')
             .catch(error => console.warn('OnlyTube could not refresh Home', error));
@@ -45,14 +65,18 @@
         const touch = event.touches[0];
         if (!touch || event.touches.length !== 1 || touch.identifier !== pull.id || !isHome()) {
             pull = null;
+            showPull(0);
             return;
         }
         const dy = touch.clientY - pull.y;
         const dx = Math.abs(touch.clientX - pull.x);
         if (dy < -12 || (dx > 16 && dx > dy)) {
             pull = null;
-        } else if (dy > 12 && dy > dx && event.cancelable) {
+            showPull(0);
+        } else if ((pull.begun || dy > 12 && dy > dx) && event.cancelable) {
+            pull.begun = true;
             event.preventDefault();
+            showPull(dy - 12);
         }
     }, { capture: true, passive: false });
 
@@ -60,6 +84,7 @@
         if (!pull) return;
         const start = pull;
         pull = null;
+        showPull(0);
         const touch = Array.from(event.changedTouches).find(point => point.identifier === start.id);
         if (!event.isTrusted || !touch || event.touches.length || !atTop(event.target)) return;
         const dy = touch.clientY - start.y;
@@ -67,5 +92,5 @@
         if (dy >= pullThreshold && dx < dy * 0.65) refresh();
     }, { capture: true, passive: true });
 
-    window.addEventListener('touchcancel', () => { pull = null; }, true);
+    window.addEventListener('touchcancel', () => { pull = null; showPull(0); }, true);
 })();

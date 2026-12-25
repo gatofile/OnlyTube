@@ -1,0 +1,53 @@
+/* Movement on YouTube's page. OnlyTube settings > Animations turns all of it off. Each one ends without a transform:
+   what stays transformed would hold on to everything in it that is fixed to the screen. */
+.onlytube-ghost {
+    position: fixed;
+    z-index: 3;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+}
+.onlytube-ghost > :is(img, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.onlytube-ghost-menu { inset: 0; z-index: 100; overflow: visible; background: none; }
+.onlytube-ghost-menu * { animation: none !important; }
+
+/* The page that is on its way, below the picture that grows: it is there at once, and YouTube's text takes its place. */
+.onlytube-cover {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background: #0f0f0f;
+    pointer-events: none;
+}
+html[data-onlytube-black] .onlytube-cover { background: #000; }
+.onlytube-cover i { position: relative; display: block; height: 16px; margin: 14px 12px 0; border-radius: 8px; background: rgba(255, 255, 255, .09); }
+.onlytube-cover i:nth-of-type(2) { width: 62%; }
+.onlytube-cover i:nth-of-type(3) { width: 40%; height: 12px; }
+.onlytube-cover i:nth-of-type(4) { width: 40px; height: 40px; margin-top: 22px; border-radius: 50%; }
+.onlytube-cover i:nth-of-type(5) { width: 45%; margin: -28px 0 0 64px; }
+.onlytube-cover i:nth-of-type(6) { height: 72px; margin-top: 30px; border-radius: 12px; }
+.onlytube-cover i { animation: onlytube-breathe 1.1s ease-in-out infinite alternate; }
+
+@keyframes onlytube-breathe { to { opacity: .45; } }
+@keyframes onlytube-page { from { opacity: 0; transform: translateX(var(--ot-from, 0px)); } }
+@keyframes onlytube-pop { 40% { transform: scale(1.16); } }
+@keyframes onlytube-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes onlytube-menu { from { transform: translateY(100%); } }
+@keyframes onlytube-turn { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-onlytube-still]):not([data-onlytube-pip]) .page-container > * { animation: onlytube-page .3s cubic-bezier(.05, .7, .1, 1) backwards; }
+    html:not([data-onlytube-still]):not([data-onlytube-pip]) .watch-below-the-player { animation: onlytube-rise .36s cubic-bezier(.05, .7, .1, 1) backwards; }
+    html:not([data-onlytube-still]):not([data-onlytube-pip]) .ytSpecBottomSheetLayoutContainer { animation: onlytube-menu .34s cubic-bezier(.05, .7, .1, 1) backwards; }
+    html:not([data-onlytube-still]) .pivot-bar-item-tab[aria-selected="true"] c3-icon { animation: onlytube-pop .3s ease-out; }
+    html:not([data-onlytube-still]):not([data-onlytube-pip]) .page-container { overflow-x: clip; }
+    html:not([data-onlytube-still]) :is(.media-item-thumbnail-container, .pivot-bar-item-tab, .ytChipShapeChip, .ytSpecButtonShapeNextHost) { transition: scale .16s ease-out, background-color .16s ease-out; }
+    html:not([data-onlytube-still]) .media-item-thumbnail-container:active { scale: .98; }
+    html:not([data-onlytube-still]) :is(.pivot-bar-item-tab, .ytChipShapeChip, .ytSpecButtonShapeNextHost):active { scale: .95; }
+    html:not([data-onlytube-still]) #onlytube-pull[data-turning] i { animation: onlytube-turn .7s linear infinite; }
+}

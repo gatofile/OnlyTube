@@ -1,18 +1,107 @@
 /* Paint a dark page canvas immediately, before YouTube's styles arrive. */
 html, body { background-color: #0f0f0f !important; color-scheme: dark !important; }
 
-#onlytube-settings-button {
-    display: block;
+/* OnlyTube settings > Black theme. */
+html[data-onlytube-black], html[data-onlytube-black] body { background-color: #000 !important; }
+html[data-onlytube-black], html[data-onlytube-black] [dark], html[data-onlytube-black] body {
+    --yt-spec-base-background: #000 !important;
+    --yt-spec-brand-background-solid: #000 !important;
+    --yt-spec-brand-background-primary: #000 !important;
+    --yt-spec-general-background-a: #000 !important;
+    --yt-spec-general-background-b: #000 !important;
+    --yt-spec-general-background-c: #000 !important;
+    --yt-sys-color-baseline--base-background: #000 !important;
+}
+html[data-onlytube-black] :is(ytm-app, ytm-mobile-topbar-renderer, ytm-pivot-bar-renderer, ytm-browse, ytm-watch, .page-container) {
+    background-color: #000 !important;
+}
+
+/* OnlyTube settings > Accent color. */
+html[data-onlytube-accent], html[data-onlytube-accent] [dark], html[data-onlytube-accent] body {
+    --yt-spec-static-brand-red: var(--ot-accent) !important;
+    --yt-spec-brand-button-background: var(--ot-accent) !important;
+    --yt-spec-red-indicator: var(--ot-accent) !important;
+    --yt-sys-color-baseline--static-brand-red: var(--ot-accent) !important;
+}
+html[data-onlytube-accent] svg :is([fill="#FF0033" i], [fill="#F03" i], [fill="#FF0000" i], [fill="#F00" i], [fill="red" i]) {
+    fill: var(--ot-accent) !important;
+}
+html[data-onlytube-accent] :is(.thumbnail-overlay-resume-playback-progress, .ytProgressBarLineProgressBarPlayed) {
+    background: var(--ot-accent) !important;
+}
+
+/* Switches that are on. */
+.ytSwitchShapeTrackActive { background-color: var(--ot-accent, #ff0033) !important; }
+.ytSwitchShapeKnobActive { background-color: #101010 !important; }
+
+/* YouTube colors the top of the You page after the profile picture. */
+html[data-onlytube-you] :is(.ytPageHeaderViewModelBackground, .YtmBrowsePageHeaderPortal, .ytCinematicContainerViewModelHost) { display: none !important; }
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(yt-light-shape, .contribYtLightShapeHost) { display: none !important; }
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(.ytSpecButtonShapeNextHost, .ytChipShapeChip, :is(button, a)[style*="background"]) {
+    background: rgba(255, 255, 255, .1) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #f1f1f1 !important;
+}
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(.ytSpecButtonShapeNextHost, .ytChipShapeChip) :is(div, span, yt-icon, c3-icon, svg) { color: #f1f1f1 !important; }
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(.ytSpecButtonShapeNextHost, .ytChipShapeChip) :is(div, span):not(.ytIconWrapperHost *) { background-color: transparent !important; }
+html[data-onlytube-you] .ytPageHeaderViewModelHost :is(button, a, span)[style*="color"] { color: #f1f1f1 !important; }
+
+/* Picture-in-picture shows the video and nothing else. */
+html[data-onlytube-pip], html[data-onlytube-pip] body { overflow: hidden !important; background: #000 !important; }
+html[data-onlytube-pip] body * { visibility: hidden !important; }
+html[data-onlytube-pip] [data-onlytube-pip-part] {
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+    perspective: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    contain: none !important;
+    container-type: normal !important;
+    content-visibility: visible !important;
+    will-change: auto !important;
+    clip-path: none !important;
+    mask: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+    animation: none !important;
+}
+html[data-onlytube-pip] body [data-onlytube-pip-part="video"] {
+    visibility: visible !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    object-fit: contain !important;
+    z-index: 2147483647 !important;
+}
+
+/* An update is waiting: a dot on the way to OnlyTube settings. */
+html[data-onlytube-update] :is(ytm-pivot-bar-item-renderer:last-of-type .pivot-bar-item-tab, ytm-topbar-menu-button-renderer:has(.topbar-menu-button-avatar)) { position: relative; }
+html[data-onlytube-update] :is(ytm-pivot-bar-item-renderer:last-of-type .pivot-bar-item-tab, ytm-topbar-menu-button-renderer:has(.topbar-menu-button-avatar))::after,
+html[data-onlytube-update] #onlytube-settings-button::after {
+    content: "";
     box-sizing: border-box;
-    width: calc(100% - 32px);
-    min-height: 48px;
-    margin: 8px 16px;
-    padding: 10px 12px;
-    border: 1px solid rgba(127, 127, 127, .5);
-    border-radius: 12px;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-    font-weight: 600;
-    text-align: start;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #0f0f0f;
+    border-radius: 50%;
+    background: var(--ot-accent, #ff0033);
+    pointer-events: none;
+}
+html[data-onlytube-update] :is(ytm-pivot-bar-item-renderer:last-of-type .pivot-bar-item-tab, ytm-topbar-menu-button-renderer:has(.topbar-menu-button-avatar))::after {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-start: calc(50% + 6px);
+}
+html[data-onlytube-update] #onlytube-settings-button::after {
+    display: inline-block;
+    margin-inline-start: 8px;
+    vertical-align: middle;
 }

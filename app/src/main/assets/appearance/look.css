@@ -1,0 +1,125 @@
+/* The look of YouTube's lists, bars and menus in OnlyTube, and of what OnlyTube adds to them. */
+
+/* Pictures of videos: round corners, and a little room at the sides instead of from edge to edge. */
+:is(.video-thumbnail-container-large, .video-thumbnail-container-large.rounded-thumbnail) { border-radius: 14px !important; }
+@media (orientation: portrait) and (max-width: 600px) {
+    :is(ytm-search, ytm-browse, ytm-watch) :is(ytm-item-section-renderer, lazy-list, .rich-item-single-standard-column) ytm-video-with-context-renderer
+        ytm-media-item:not(.big-shorts-singleton) .media-item-thumbnail-container:not(.stacked) { padding-inline: 12px !important; }
+    :is(ytm-search, ytm-browse, ytm-watch) :is(ytm-item-section-renderer, lazy-list, .rich-item-single-standard-column) ytm-video-with-context-renderer
+        ytm-media-item:not(.big-shorts-singleton) .media-item-thumbnail-container:not(.stacked) .video-thumbnail-container-large { margin-inline: 0 !important; }
+}
+
+/* The bars at the top and bottom. */
+ytm-pivot-bar-renderer { border-top: 1px solid rgba(255, 255, 255, .07) !important; }
+.pivot-bar-item-tab[aria-selected="true"] { color: var(--ot-accent, #ff0033) !important; }
+.pivot-bar-item-tab[aria-selected="true"] :is(.pivot-bar-item-title, c3-icon, svg) { color: var(--ot-accent, #ff0033) !important; }
+
+/* Chips and menus. */
+.ytChipShapeChip { border-radius: 16px !important; }
+.ytSpecBottomSheetLayoutContainer { border-radius: 24px !important; }
+
+/* Refreshing Home by pulling. */
+#onlytube-pull {
+    position: fixed;
+    z-index: 5;
+    inset-block-start: 56px;
+    left: 50%;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    margin-left: -21px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 50%;
+    background: #22262c;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+    opacity: var(--pull);
+    transform: translateY(calc((var(--pull) - 1) * 60px)) rotate(calc(var(--pull) * 270deg));
+    pointer-events: none;
+}
+#onlytube-pull i {
+    display: block;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid var(--ot-accent, #ff0033);
+    border-top-color: transparent;
+    border-radius: 50%;
+}
+
+/* OnlyTube's own row on YouTube's settings page, with the sizes of the rows below it. */
+#onlytube-settings-button {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    margin: 0 0 8px;
+    padding: 4px 18px;
+    border: 0;
+    border-radius: 0;
+    color: #f1f1f1;
+    background: transparent;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+    text-align: start;
+}
+#onlytube-settings-button:active { background: rgba(255, 255, 255, .1); }
+#onlytube-settings-button svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-inline-end: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+/* Hide Shorts: the button at the bottom, the channel's tab, the shelves, and Shorts between other videos. */
+[data-onlytube-no-shorts] :is(ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, .big-shorts-singleton, yt-tab-shape[tab-title="Shorts"],
+    ytm-pivot-bar-item-renderer:has(.pivot-shorts), :is(grid-shelf-view-model, ytm-rich-section-renderer):has(ytm-shorts-lockup-view-model),
+    :is(ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-rich-item-renderer):has(a[href^="/shorts/"])) { display: none !important; }
+
+/* The number of dislikes, under the button. */
+dislike-button-view-model[data-onlytube-dislikes] { position: relative !important; }
+dislike-button-view-model[data-onlytube-dislikes]::after {
+    content: attr(data-onlytube-dislikes);
+    position: absolute;
+    top: calc(50% + 13px);
+    left: 50%;
+    transform: translateX(-50%);
+    color: #aaa;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Audio only. */
+[data-onlytube-audio] #movie_player video { opacity: 0 !important; }
+#onlytube-audio-cover {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+}
+#onlytube-audio-cover i { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .45; }
+#onlytube-audio-cover span {
+    position: absolute;
+    top: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(0, 0, 0, .6);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}

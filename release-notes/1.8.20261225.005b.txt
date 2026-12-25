@@ -1,0 +1,7 @@
+• Default video quality: separate for Wi-Fi (1080p at first) and mobile data (480p at first)
+• Remember playback speed: new videos play at the speed you last chose
+• In fullscreen, swipe up or down on the left for brightness and on the right for volume
+• Dislike counts under the dislike button. They come from returnyoutubedislikeapi.com, which gets the video's ID
+• Audio only: a cover instead of the video, with the smallest picture YouTube has, to save data. Also in the player's settings
+• Hide Shorts, off until you turn it on
+• Each has its own switch in OnlyTube settings → More settings → Video

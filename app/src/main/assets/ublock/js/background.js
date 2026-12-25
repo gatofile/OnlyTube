@@ -84,7 +84,7 @@ const hiddenSettingsDefault = {
     popupPanelOrientation: 'unset',
     requestJournalProcessPeriod: 1000,
     requestStatsDisabled: false,
-    selfieDelayInSeconds: 53,
+    selfieDelayInSeconds: 6, // OnlyTube: 53 in uBlock Origin. Without a selfie every start compiles all lists again, and pages wait.
     strictBlockingBypassDuration: 120,
     toolbarWarningTimeout: 60,
     trustedListPrefixes: 'ublock-',

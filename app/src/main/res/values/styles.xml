@@ -5,9 +5,13 @@
         <item name="android:statusBarColor">#0F0F0F</item>
         <item name="android:navigationBarColor">#0F0F0F</item>
         <item name="android:windowBackground">#0F0F0F</item>
-        <item name="android:colorAccent">#FF625A</item>
+        <item name="android:colorAccent">#00AFF0</item>
     </style>
     <style name="AppTheme" parent="BaseAppTheme" />
+    <style name="TubeDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_open</item>
+        <item name="android:windowExitAnimation">@anim/dialog_close</item>
+    </style>
     <string name="settings_label">Settings</string>
     <string name="home_label">YouTube home</string>
 </resources>

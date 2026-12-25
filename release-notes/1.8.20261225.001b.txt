@@ -1,0 +1,15 @@
+• Sleep timer: up to 24 hours or until the video ends, with a gentle fade
+• New settings menu with icons, and animations you can turn off
+• Black theme and accent colors
+• 32 languages, following YouTube's by default
+• OnlyTube recovers by itself when the browser closes unexpectedly
+• The loading screen shows progress, tries again with a tap, and continues when the connection returns
+• Reload player, for when YouTube stops responding
+• Free up space weekly or on demand, without signing you out
+• Choose whether to get beta versions and automatic update checks
+• Interrupted update downloads continue where they stopped
+• What's new shows the notes of every version, also before updating
+• A dot on You, at the bottom, when an update is ready
+• Report a problem with a private log that you can read first
+• Restore default settings without signing out
+• Links to GitHub, Ko-fi and other projects

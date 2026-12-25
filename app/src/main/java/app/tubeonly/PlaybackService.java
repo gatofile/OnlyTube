@@ -30,7 +30,7 @@ public final class PlaybackService extends Service {
         }
         try { app.startForegroundService(new Intent(app, PlaybackService.class)); }
         catch (RuntimeException error) {
-            android.util.Log.w("OnlyTube", "Playback service start restricted", error);
+            EventLog.w("OnlyTube", "Playback service start restricted", error);
             app.holdPlaybackFocus();
         }
     }
@@ -46,18 +46,14 @@ public final class PlaybackService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         app = (TubeApp)getApplication();
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Media playback", NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("Silent playback controls for the lock screen and notification shade");
-        channel.setSound(null, null); channel.enableVibration(false); channel.setShowBadge(false);
-        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        getSystemService(NotificationManager.class).createNotificationChannel(channel);
+        createChannel();
         session = new MediaSession(this, "OnlyTube");
         session.setPlaybackToLocal(new android.media.AudioAttributes.Builder()
             .setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE).build());
         session.setSessionActivity(openApp());
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { command("play"); }
-            @Override public void onPause() { if (app.media != null) app.media.pause(); }
+            @Override public void onPause() { app.pauseVideo(); }
             @Override public void onStop() { stopPlayback(); }
             @Override public void onSeekTo(long milliseconds) {
                 if (app.media != null) app.media.seekTo(Math.max(0, milliseconds)/1000.0, false);
@@ -68,6 +64,28 @@ public final class PlaybackService extends Service {
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setActive(true);
         current = this;
+    }
+
+    /** Also gives an existing channel its name in another language. */
+    private void createChannel() {
+        NotificationChannel channel = new NotificationChannel(CHANNEL, Texts.t("Media playback"), NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription(Texts.t("Silent playback controls for the lock screen and notification shade"));
+        channel.setSound(null, null); channel.enableVibration(false); channel.setShowBadge(false);
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        getSystemService(NotificationManager.class).createNotificationChannel(channel);
+    }
+
+    static void languageChanged() {
+        if (current == null) return;
+        current.createChannel();
+        lookChanged();
+    }
+
+    /** The notification is drawn again with the new words or color. */
+    static void lookChanged() {
+        if (current == null) return;
+        current.stateKnown = false;
+        current.update(false);
     }
 
     private void command(String action) {
@@ -82,7 +100,7 @@ public final class PlaybackService extends Service {
         String action = intent == null ? null : intent.getAction();
         if ("stop".equals(action)) { stopPlayback(); return START_NOT_STICKY; }
         if ("play".equals(action)) app.media.play();
-        else if ("pause".equals(action)) app.media.pause();
+        else if ("pause".equals(action)) app.pauseVideo();
         else if ("next".equals(action)) app.media.nextTrack();
         else if ("previous".equals(action)) app.media.previousTrack();
         update(app.playing && !"pause".equals(action));
@@ -141,16 +159,16 @@ public final class PlaybackService extends Service {
             .setSmallIcon(R.drawable.ic_play).setContentTitle(app.title).setContentText(app.artist)
             .setCategory(Notification.CATEGORY_TRANSPORT).setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openApp()).setOnlyAlertOnce(true).setShowWhen(false)
-            .setOngoing(app.playing || waitingForNext).setColor(0xff00aff0)
+            .setOngoing(app.playing || waitingForNext).setColor(Theme.accent)
             .addAction(new Notification.Action.Builder(app.playing ? R.drawable.ic_pause : R.drawable.ic_play,
-                app.playing ? "Pause" : "Play", action(app.playing ? "pause" : "play")).build())
-            .addAction(new Notification.Action.Builder(R.drawable.ic_close, "Stop", action("stop")).build())
+                Texts.t(app.playing ? "Pause" : "Play"), action(app.playing ? "pause" : "play")).build())
+            .addAction(new Notification.Action.Builder(R.drawable.ic_close, Texts.t("Stop"), action("stop")).build())
             .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1));
         if (app.artwork != null) builder.setLargeIcon(app.artwork);
         return builder.build();
     }
     private void stopPlayback() {
-        if (app.media != null) app.media.pause();
+        app.pauseVideo();
         app.playing = false;
         stopSelf();
     }
@@ -161,7 +179,7 @@ public final class PlaybackService extends Service {
         session.setActive(false); session.release();
         stopForeground(STOP_FOREGROUND_REMOVE);
         getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID);
-        if (app.playing && !app.closing && app.media != null) app.media.pause();
+        if (app.playing && !app.closing) app.pauseVideo();
         super.onDestroy();
     }
     @Override public IBinder onBind(Intent intent) { return null; }

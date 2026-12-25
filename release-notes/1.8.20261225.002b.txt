@@ -1,0 +1,6 @@
+• Picture-in-picture: leave the app while a video plays and it continues in a small window
+• The sleep timer is also in the player's settings menu, with the time that is left
+• Blue is now the default accent color, in the menus and on YouTube
+• Red makes the menus red too
+• No more color from your profile picture on the You page
+• Switches in YouTube's menus are visible again with the black theme

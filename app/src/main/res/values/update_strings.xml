@@ -12,6 +12,7 @@
     <string name="update_ready_body">The download is verified. Android will ask you to confirm installation.</string>
     <string name="update_install_action">Install update</string>
     <string name="update_later_action">Later</string>
+    <string name="update_notes_title">What’s new</string>
     <string name="update_failed_title">Couldn’t download the update</string>
     <string name="update_failed_body">Check your connection and free space, then try again.</string>
     <string name="update_retry_action">Retry download</string>

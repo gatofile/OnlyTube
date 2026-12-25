@@ -47,6 +47,29 @@
             android:textSize="25sp" />
 
         <TextView
+            android:id="@+id/update_notes_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:accessibilityHeading="true"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/update_notes_title"
+            android:textColor="#B9E9FF"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/update_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="6dp"
+            android:lineSpacingExtra="3dp"
+            android:textColor="#F5F7FA"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/update_body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
