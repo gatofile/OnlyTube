@@ -152,8 +152,15 @@ public final class SmokeInstrumentation extends Instrumentation {
             runOnMainSync(() -> {
                 app.session.setNavigationDelegate(null);
                 readTitles(app.session);
-                app.session.loadUri(uri);
             });
+            // The engine sometimes misses that a video starts. On YouTube the app's page script then starts it again,
+            // but that script is not on this page, so the page is loaded again.
+            for (int load = 1; load <= 4 && !app.playing; load++) {
+                android.util.Log.i("OnlyTubeTest", "Local video, load " + load);
+                runOnMainSync(() -> app.session.loadUri(uri));
+                long limit = android.os.SystemClock.elapsedRealtime() + 12_000L;
+                while (!app.playing && android.os.SystemClock.elapsedRealtime() < limit) android.os.SystemClock.sleep(100L);
+            }
             await(() -> app.playing, "Local video did not play");
             await(() -> PlaybackService.sessionToken() != null, "Android media session was not created");
             android.media.session.MediaController controller = new android.media.session.MediaController(activity, PlaybackService.sessionToken());

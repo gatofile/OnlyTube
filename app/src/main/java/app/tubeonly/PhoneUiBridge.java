@@ -9,6 +9,9 @@ import org.mozilla.geckoview.WebExtension;
 final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.PortDelegate {
     private final TubeApp app;
     private WebExtension.Port port;
+    private boolean videoSounds;
+    private int unheard;
+    private final Runnable checkHeard = this::checkHeard;
 
     PhoneUiBridge(TubeApp app) { this.app = app; }
 
@@ -21,6 +24,7 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
             return;
         }
         port = incoming;
+        unheard = 0;
         incoming.setDelegate(this);
         sendTexts();
         sendAnimations();
@@ -39,8 +43,23 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
     }
 
     private void showsVideo(JSONObject video) {
+        boolean sounds = video != null && !video.optBoolean("silent");
+        if (sounds != videoSounds) {
+            videoSounds = sounds;
+            app.ui.removeCallbacks(checkHeard);
+            if (sounds) app.ui.postDelayed(checkHeard, 1_500L);
+        }
         MainActivity phone = app.activity.get();
         if (phone != null) phone.pictureInPicture.showsVideo(video);
+    }
+
+    /** The page plays a video with sound. If the browser did not tell the app, the page starts it again. */
+    private void checkHeard() {
+        if (app.playing) unheard = 0;
+        if (!videoSounds || app.playing || app.closing || unheard >= 5) return;
+        if (unheard++ == 0) EventLog.add("Player", "the browser did not say that the video plays");
+        send("unheard", "asked", unheard);
+        app.ui.postDelayed(checkHeard, 2_000L);
     }
 
     /** What the page sees of the video in the small window; also for the log in a problem report. */

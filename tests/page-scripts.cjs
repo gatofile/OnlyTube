@@ -192,6 +192,25 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     await told(v => v === null, 'A video before it played: ');
     await page.evaluate(() => { const v = document.querySelector('video'); v.src = '/clip.webm'; return v.play(); });
     await told(v => v?.width > 0 && v.height > 0 && v.right - v.left === 320 && v.bottom - v.top === 180, 'The app was not told about the video: ');
+    await page.evaluate(() => { document.querySelector('video').muted = false; });
+    await told(v => v?.silent === false, 'The app was not told that the video sounds: ');
+    // When the browser missed that it plays, the app asks for one more start; a video without sound stays as it is.
+    const restarts = () => page.evaluate(() => window.restarts.join());
+    await page.waitForFunction(() => document.querySelector('video').readyState > 2);
+    await page.evaluate(() => { window.restarts = []; for (const type of ['pause', 'play']) document.querySelector('video').addEventListener(type, () => window.restarts.push(type)); });
+    for (const asked of [1, 3]) {
+        await send({ type: 'unheard', asked });
+        await page.waitForTimeout(1500);
+        assert.equal(await restarts(), 'pause,play', 'The video was not started again');
+        assert.equal(await page.evaluate(() => { window.restarts = []; return document.querySelector('video').paused; }), false);
+    }
+    await page.evaluate(() => { document.querySelector('video').muted = true; });
+    await told(v => v?.silent === true, 'The app was not told that the video is silent: ');
+    await send({ type: 'unheard', asked: 1 });
+    await page.waitForTimeout(300);
+    assert.equal(await restarts(), '', 'A silent video was started again');
+    await page.evaluate(() => { document.querySelector('video').muted = false; });
+    await told(v => v?.silent === false, 'The app was not told that the video sounds: ');
     const before = await page.evaluate(() => JSON.stringify(document.querySelector('video').getBoundingClientRect()));
     await send({ type: 'pip', enabled: true });
     await page.setViewportSize({ width: 240, height: 135 });

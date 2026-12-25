@@ -37,7 +37,7 @@ public final class TubeApp extends Application {
     private String network = "";
     final SleepTimer sleepTimer = new SleepTimer(this);
     final PhoneUiBridge phoneUi = new PhoneUiBridge(this);
-    private final Handler ui = new Handler(Looper.getMainLooper());
+    final Handler ui = new Handler(Looper.getMainLooper());
 
     private SharedPreferences prefs() { return getSharedPreferences("onlytube", MODE_PRIVATE); }
     boolean animations() { return prefs().getBoolean("player_animation", true); }
