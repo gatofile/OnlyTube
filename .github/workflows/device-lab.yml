@@ -1,3 +1,4 @@
+# Runs the test of the release many times; removed again before the release.
 name: The playback test again and again on six devices
 on:
   push:
