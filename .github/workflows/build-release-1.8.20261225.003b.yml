@@ -1,4 +1,4 @@
-# Third build: the playback test reads from the page itself whether the picture moves in the small window.
+# Fourth build: the app hears of every video, also when the browser did not tell it.
 name: Build and publish OnlyTube 1.8.20261225.003b
 
 on:
