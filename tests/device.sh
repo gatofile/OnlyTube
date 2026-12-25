@@ -52,6 +52,12 @@ instrument() {
 
 # Android's own messages about the emulator's launcher would cover the app. OnlyTube's own are checked for below.
 adb shell settings put global hide_error_dialogs 1
+# One that is there already, from the start of the emulator, stays until its app is gone. Only the launcher's.
+for _ in 1 2 3; do
+    adb shell dumpsys window windows | grep -q "Application Not Responding: com.google.android.apps.nexuslauncher" || break
+    echo "The emulator's launcher does not answer; it is started again."
+    adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 5
+done
 healthy() {
     step="no crash or freeze of OnlyTube"
     sleep 2

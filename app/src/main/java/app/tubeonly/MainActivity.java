@@ -470,6 +470,31 @@ public final class MainActivity extends Activity {
         if (on && app.session.isOpen() && view.getSession() == app.session) attachPage();
     }
 
+    /** A slow phone takes the focus away, or stops the app for a moment, after the small window has opened. */
+    private final Runnable keepHeld = () -> {
+        if (isInPictureInPictureMode() && !activityResumed && screenOn()) hold(true);
+    };
+
+    private void keepHeldSoon() {
+        ui.removeCallbacks(keepHeld);
+        ui.postDelayed(keepHeld, 700);
+    }
+
+    private boolean screenOn() { return getSystemService(android.os.PowerManager.class).isInteractive(); }
+
+    /** Nothing of the video is on the screen any more. */
+    private void letGo() {
+        ui.removeCallbacks(keepHeld);
+        hold(false);
+        app.session.setFocused(false);
+        app.session.setActive(false);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (!focused && held) keepHeldSoon();
+    }
+
     /** The browser thinks the page is hidden although it is not. */
     void wakePicture() {
         if (!held || !app.session.isOpen()) return;
@@ -1173,6 +1198,8 @@ public final class MainActivity extends Activity {
             hold(true);
         }
         app.phoneUi.sendPictureInPicture(on);
+        if (on) keepHeldSoon();
+        else if (stopped && held) letGo();
         // Closing the small window ends the video; opening the app from it does not.
         if (!on && stopped) app.pauseVideo();
     }
@@ -1213,9 +1240,10 @@ public final class MainActivity extends Activity {
     @Override protected void onStop() {
         stopped = true;
         if (held) {
-            hold(false);
-            app.session.setFocused(false);
-            app.session.setActive(false);
+            // Android also stops the app in between, while the small window opens. That it was closed is told right after this.
+            boolean opening = isInPictureInPictureMode() && screenOn();
+            EventLog.i("OnlyTube", "Stopped with a video, small window " + (opening ? "stays" : "gone"));
+            if (opening) keepHeldSoon(); else letGo();
         }
         if (!app.playing) app.session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
         super.onStop();
