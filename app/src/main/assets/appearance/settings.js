@@ -1,25 +1,29 @@
+// One row on YouTube's settings page, drawn like YouTube's own, that opens OnlyTube settings.
 (() => {
     const page = globalThis.onlytubePage;
     const say = page?.say ?? (english => english);
     const box = document.createElement('div');
     box.id = 'onlytube-buttons';
 
-    function make(id, message) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.id = id;
-        button.addEventListener('click', event => {
-            if (!event.isTrusted || !settingsPage()?.contains(button)) return;
-            event.preventDefault();
-            event.stopPropagation();
-            browser.runtime.sendNativeMessage('onlytube_settings', message)
-                .catch(error => console.warn('OnlyTube could not open its menu', error));
-        });
-        box.append(button);
-        return button;
-    }
-    const settingsButton = make('onlytube-settings-button', 'open-settings');
-    const sleepButton = make('onlytube-sleep-button', 'open-sleep-timer');
+    const button = document.createElement('button'), text = document.createElement('span');
+    button.type = 'button';
+    button.id = 'onlytube-settings-button';
+    button.addEventListener('click', event => {
+        if (!event.isTrusted || !settingsPage()?.contains(button)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        browser.runtime.sendNativeMessage('onlytube_settings', 'open-settings')
+            .catch(error => console.warn('OnlyTube could not open its menu', error));
+    });
+    // Sliders: YouTube's first row already has the gear.
+    const SVG = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(SVG, 'svg'), lines = document.createElementNS(SVG, 'path');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    lines.setAttribute('d', 'M3 7h9M18 7h3M15 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 17h3M12 17h9M9 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z');
+    icon.append(lines);
+    button.append(icon, text);
+    box.append(button);
 
     function settingsPage() {
         if (location.pathname !== '/select_site') return null;
@@ -28,16 +32,11 @@
         return settings.querySelector('ytm-setting-category-collection-renderer') || settings;
     }
 
-    function label(button, text) {
-        if (button.textContent !== text) button.textContent = text;
-    }
-
     function sync() {
         const settings = settingsPage();
         if (!settings) { box.remove(); return; }
-        label(settingsButton, say('OnlyTube settings'));
-        label(sleepButton, say('Sleep timer'));
-        sleepButton.toggleAttribute('data-active', page?.sleeping === true);
+        const words = say('OnlyTube settings');
+        if (text.textContent !== words) text.textContent = words;
         if (box.parentElement !== settings) settings.prepend(box);
     }
 

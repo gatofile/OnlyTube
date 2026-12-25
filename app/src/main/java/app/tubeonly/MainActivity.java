@@ -137,6 +137,7 @@ public final class MainActivity extends Activity {
         });
         app.session.setContentDelegate(new GeckoSession.ContentDelegate() {
             @Override public void onFirstContentfulPaint(GeckoSession s) {
+                if (!app.pagePainted) EventLog.i("OnlyTube", "Page drawn " + (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()) + " ms after the app started");
                 app.pagePainted = true; showStartupState();
             }
             @Override public void onPaintStatusReset(GeckoSession s) {
@@ -351,12 +352,13 @@ public final class MainActivity extends Activity {
         startupShown = on;
         startup.animate().cancel();
         startup.setAlpha(1);
+        startup.setScaleX(1); startup.setScaleY(1);
         startup.setVisibility(View.VISIBLE);
         if (on) return;
         startup.setClickable(false);
         startup.setFocusable(false);
         if (!app.animations()) { startup.setVisibility(View.GONE); return; }
-        startup.animate().alpha(0).setDuration(240).withEndAction(() -> { if (!startupShown) startup.setVisibility(View.GONE); });
+        startup.animate().alpha(0).scaleX(1.05f).scaleY(1.05f).setDuration(300).withEndAction(() -> { if (!startupShown) startup.setVisibility(View.GONE); });
     }
 
     private boolean canRetry() {

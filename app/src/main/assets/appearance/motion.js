@@ -4,7 +4,7 @@
     'use strict';
     const page = globalThis.onlytubePage;
     if (!page) return;
-    const EASE = 'cubic-bezier(.2, 0, 0, 1)', PLAYER = '#player-container-id', SHEET = '.ytSpecBottomSheetLayoutContainer';
+    const EASE = 'cubic-bezier(.05, .7, .1, 1)', PLAYER = '#player-container-id', SHEET = '.ytSpecBottomSheetLayoutContainer';
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const moves = () => !page.small && !calm.matches && !document.fullscreenElement && !!document.body
         && !document.documentElement.hasAttribute('data-onlytube-still');
@@ -49,26 +49,67 @@
         return image && { image, box: boxOf(image.closest(pictures)) || boxOf(image) };
     }
 
-    // Opening: the picture that was tapped grows into the player.
-    let turn = 0, opened = { id: null, source: '' };
+    // Opening: the picture that was tapped grows into the player. It starts at the tap, not when YouTube has the
+    // page: until then a sketch of the page is below it.
+    let turn = 0, opened = { id: null, source: '' }, touched = 0;
+    window.addEventListener('pointerdown', () => { touched = performance.now(); }, true);
+    /** Where YouTube puts the player on a phone that is held upright. */
+    function placeOfPlayer() {
+        if (watching()) return playerBox();
+        if (innerWidth > innerHeight || innerWidth > 700) return null;
+        const bar = document.querySelector('ytm-mobile-topbar-renderer')?.getBoundingClientRect();
+        return { left: 0, top: bar?.bottom > 0 ? bar.bottom : 48, width: innerWidth, height: innerWidth * 9 / 16 };
+    }
+    function coverPage(player) {
+        const made = document.createElement('div');
+        made.className = 'onlytube-cover';
+        made.setAttribute('aria-hidden', 'true');
+        made.style.top = player.top + 'px';
+        made.style.paddingTop = player.height + 'px';
+        for (let i = 0; i < 6; i++) made.append(document.createElement('i'));
+        document.body.append(made);
+        made.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+        return made;
+    }
+    const underPlayer = () => document.querySelector('.watch-below-the-player');
+    const wordsBelow = () => underPlayer()?.textContent.slice(0, 300) || '';
     async function open(link) {
         const mine = ++turn, found = pictureOf(link), id = idOf(link.href);
         opened = { id, source: found?.image.currentSrc || '' };
-        if (!found?.box || watching()) return;
-        const image = found.image.cloneNode(), from = found.box, until = performance.now() + 1200;
+        const there = () => watching() && idOf(location.href) === id;
+        if (!found?.box || !id || there()) return;
+        const image = found.image.cloneNode(), from = found.box, before = watching() ? wordsBelow() : '';
         for (const name of ['id', 'class', 'style', 'loading']) image.removeAttribute(name);
-        let to = null;
-        while (performance.now() < until) {
-            await frame();
-            if (mine !== turn) return;
-            to = watching() && playerBox();
-            if (to) break;
-        }
-        if (!to || !moves()) return;
-        const made = ghost(image, to);
-        await run(made, [{ transform: between(from, to), borderRadius: '14px' }, { transform: 'none', borderRadius: '0px' }], 320);
-        await run(made, [{ opacity: 1 }, { opacity: 0 }], 160, 'linear');
-        made.remove();
+        const started = performance.now();
+        /** False when something else was opened meanwhile, or it took too long. */
+        const until = async (test, longest) => {
+            const end = performance.now() + longest;
+            while (mine === turn && moves() && performance.now() < end) { if (test()) return true; await frame(); }
+            return false;
+        };
+        let to = placeOfPlayer();
+        if (!to && !(await until(() => there() && (to = playerBox()), 1200))) return;
+        const cover = coverPage(to), made = ghost(image, to), parts = [cover, made];
+        const drop = () => parts.forEach(part => part.remove());
+        const last = setTimeout(drop, 9000);
+        const leave = (part, time) => part.isConnected && mine === turn
+            ? part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: time, easing: 'linear', fill: 'both' }).finished.then(() => part.remove(), () => part.remove()) : part.remove();
+        try {
+            const grown = made.animate([{ transform: between(from, to), borderRadius: '14px' }, { transform: 'none', borderRadius: '0px' }], { duration: 380, easing: EASE, fill: 'both' }).finished;
+            const arrived = await until(there, 5000);
+            await grown;
+            if (!arrived) { await Promise.all(parts.map(part => leave(part, 160))); return; }
+            const since = performance.now(), wanted = () => touched > since;
+            const real = playerBox();
+            if (real && Math.abs(real.height - to.height) + Math.abs(real.top - to.top) > 3)
+                await made.animate([{ transform: 'none' }, { transform: between(real, to) }], { duration: 140, easing: EASE, fill: 'both' }).finished;
+            // The text and the video do not wait for each other. A finger on the page ends the waiting.
+            await Promise.all([
+                until(() => wanted() || underPlayer()?.getBoundingClientRect().height > 160 && wordsBelow() !== before, 2500).then(() => leave(cover, 200)),
+                until(() => wanted() || [...document.querySelectorAll(PLAYER + ' video')].some(video => !video.paused && video.readyState > 2 && video.currentTime > 0), Math.max(400, 1800 - (since - started))).then(() => leave(made, 180))
+            ]);
+        } catch (_) { /* Taken away below. */ }
+        finally { clearTimeout(last); drop(); }
     }
 
     // Closing: the last picture of the video goes back to its place in the list, or falls away.
@@ -105,23 +146,40 @@
             const link = id && [...document.querySelectorAll(`.page-container a[href*="v=${CSS.escape(id)}"]`)].find(found => boxOf(found)?.width > 80);
             if (link) to = boxOf(link.querySelector(pictures) || link);
         }
-        if (to) await run(made, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: between(to, from), borderRadius: '14px', opacity: 0 }], 300);
-        else await run(made, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { transform: 'translate(14%, 35vh) scale(.72)', borderRadius: '20px', opacity: 0 }], 260, 'cubic-bezier(.4, 0, 1, 1)');
+        if (to) await run(made, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: between(to, from), borderRadius: '14px', opacity: 0 }], 360);
+        else await run(made, [{ transform: 'none', borderRadius: '0px', opacity: 1 }, { transform: 'translate(14%, 38vh) scale(.72)', borderRadius: '20px', opacity: 0 }], 300, 'cubic-bezier(.3, 0, .8, .5)');
         made.remove();
+    }
+
+    // Other pages come in from the side they are on: a tab from its place in the bar, the last page from before.
+    const TAB = 'ytm-pivot-bar-item-renderer';
+    const comeFrom = distance => document.documentElement?.style.setProperty('--ot-from', distance + 'px');
+    function choosePageSide(target) {
+        const tab = target.closest(TAB);
+        if (tab) {
+            const tabs = [...document.querySelectorAll(TAB)], now = tabs.findIndex(found => found.querySelector('[aria-selected="true"]'));
+            comeFrom(now < 0 || tabs[now] === tab ? 0 : tabs.indexOf(tab) > now ? 28 : -28);
+        } else if (target.closest('a[href]')) comeFrom(target.closest('a[href*="/watch?"]') ? 0 : 28);
     }
 
     // Before YouTube's own listeners: these are registered before its scripts run.
     window.addEventListener('popstate', () => {
-        if (!watching() && document.querySelector('ytm-watch') && moves()) close(true);
+        const leaving = !watching() && document.querySelector('ytm-watch');
+        comeFrom(leaving || watching() ? 0 : -28);
+        if (leaving && moves()) close(true);
         else turn++;
     }, true);
     window.addEventListener('click', event => {
         if (!event.target.closest) return;
         if (watching()) shownId = idOf(location.href);
         if (!moves()) return;
+        choosePageSide(event.target);
         const link = event.target.closest('a[href*="/watch?"]');
         if (link) open(link);
-        else if (watching() && event.target.closest('ytm-mobile-topbar-renderer, ytm-pivot-bar-renderer')) close(false);
+        else if (event.target.closest('ytm-mobile-topbar-renderer, ytm-pivot-bar-renderer')) {
+            if (watching()) close(false);
+            else turn++;
+        }
     }, true);
 
     // Menus slide in by motion.css. YouTube takes them away at once, so a copy slides out.
@@ -137,7 +195,7 @@
             made.setAttribute('aria-hidden', 'true');
             made.append(copy);
             document.body.append(made);
-            run(made, [{ transform: 'none' }, { transform: 'translateY(100%)' }], 180, 'cubic-bezier(.4, 0, 1, 1)').then(() => made.remove());
+            run(made, [{ transform: 'none' }, { transform: 'translateY(100%)' }], 220, 'cubic-bezier(.3, 0, .8, .5)').then(() => made.remove());
             return;
         }
     }

@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261225.004b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-25T17:30:00Z",
+  "body": "• Smoother animations: a video starts to grow the moment you tap it, with its page already forming below. Pages come in from the side they are on\n• Menus and dialogs open and close more softly\n• YouTube's settings page now has a single OnlyTube settings row with an icon, like the rows around it. The sleep timer is still in the player's settings and in OnlyTube settings\n• Faster start: the ad blocker is ready much sooner when you open the app again, so YouTube waits less"
+ },
+ {
   "tag_name": "v1.8.20261225.003b",
   "draft": false,
   "prerelease": true,

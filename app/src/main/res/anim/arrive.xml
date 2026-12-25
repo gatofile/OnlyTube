@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick at first, then a soft stop: the same movement as on the page. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1=".05" android:controlY1=".7" android:controlX2=".1" android:controlY2="1" />

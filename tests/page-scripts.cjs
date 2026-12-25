@@ -132,19 +132,16 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
     await page.click('.mobile-topbar-header-endpoint');
     assert.deepEqual(await page.evaluate(() => window.app.asked), ['refresh-home']);
 
-    // The buttons on YouTube's settings page.
+    // The row on YouTube's settings page.
     await open('/select_site');
     assert.equal(await page.locator('#onlytube-settings-button').textContent(), 'OnlyTube settings');
     await send({ type: 'texts', texts: { 'OnlyTube settings': 'Definições do OnlyTube', 'Sleep timer': 'Temporizador' } });
     await page.waitForFunction(() => document.querySelector('#onlytube-settings-button').textContent === 'Definições do OnlyTube');
-    assert.equal(await page.locator('#onlytube-sleep-button').textContent(), 'Temporizador');
-    await send({ type: 'sleepTimer', active: true });
-    await page.waitForSelector('#onlytube-sleep-button[data-active]');
+    assert.equal(await page.locator('#onlytube-buttons button').count(), 1, 'Only the settings belong on this page');
     await page.evaluate(() => document.querySelector('#onlytube-settings-button').click());
     assert.deepEqual(await page.evaluate(() => window.app.asked), [], 'A page script could open the settings');
     await page.click('#onlytube-settings-button');
-    await page.click('#onlytube-sleep-button');
-    assert.deepEqual(await page.evaluate(() => window.app.asked), ['open-settings', 'open-sleep-timer']);
+    assert.deepEqual(await page.evaluate(() => window.app.asked), ['open-settings']);
     await page.evaluate(() => { history.pushState({}, '', '/'); document.querySelector('ytm-settings').hidden = true; });
     await page.waitForFunction(() => !document.querySelector('#onlytube-buttons'));
 
@@ -258,17 +255,27 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
             const place = document.querySelector('.page-container'), player = document.querySelector('#player-container-id');
             document.querySelector('#card').addEventListener('click', event => {
                 event.preventDefault();
-                history.pushState({}, '', '/watch?v=abc');
-                player.style.height = '225px';
-                place.innerHTML = '<ytm-watch><div class="watch-below-the-player">Text</div></ytm-watch>';
+                // YouTube needs a moment for the page, and longer for its text.
+                setTimeout(() => {
+                    history.pushState({}, '', '/watch?v=abc');
+                    player.style.height = '225px';
+                    place.innerHTML = '<ytm-watch><div class="watch-below-the-player"></div></ytm-watch>';
+                }, 300);
+                setTimeout(() => { document.querySelector('.watch-below-the-player').innerHTML = '<p style="height:400px">Text</p>'; }, 700);
             });
             window.addEventListener('popstate', () => { player.style.height = ''; place.innerHTML = card; });
         }, CARD);
         await page.waitForFunction(() => document.querySelector('#card img').naturalWidth > 0);
         await page.click('#card');
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(150);
+        // At once, before YouTube has the page.
+        assert.equal(await page.evaluate(() => location.pathname), '/results');
+        assert.equal(await count(GHOST), still ? 0 : 1);
+        assert.equal(await count('.onlytube-cover'), still ? 0 : 1);
+        await page.waitForSelector('.watch-below-the-player', { state: 'attached' });
         assert.equal(await style('.watch-below-the-player', 'animationName'), still ? 'none' : 'onlytube-rise');
-        await page.waitForTimeout(800);
+        await page.waitForTimeout(2600);
+        assert.equal(await count('.onlytube-cover'), 0, 'The sketch of the page stayed');
         assert.equal(await page.evaluate(() => window.ghosts), still ? 0 : 1, 'Opening a video, without movement: ' + still);
         assert.equal(await count(GHOST), 0, 'Something stayed above the video');
         assert.equal(await style('.watch-below-the-player', 'transform'), 'none');
@@ -307,5 +314,5 @@ const SETTINGS = '<ytm-settings><ytm-setting-category-collection-renderer><p>Acc
 
     assert.deepEqual(errors, []);
     await browser.close();
-    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings buttons, sleep timer in the player, picture-in-picture, the You page, movement and pulling to refresh.');
+    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement and pulling to refresh.');
 })().catch(error => { console.error('FAIL:', error); process.exit(1); });

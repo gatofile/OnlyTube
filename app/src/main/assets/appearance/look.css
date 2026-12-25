@@ -47,39 +47,32 @@ ytm-pivot-bar-renderer { border-top: 1px solid rgba(255, 255, 255, .07) !importa
     border-radius: 50%;
 }
 
-/* OnlyTube's own rows on YouTube's settings page. */
-#onlytube-buttons {
-    margin: 12px 16px 16px;
-    overflow: hidden;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, .06);
-}
-#onlytube-buttons button {
+/* OnlyTube's own row on YouTube's settings page, with the sizes of the rows below it. */
+#onlytube-settings-button {
     display: flex;
     align-items: center;
     box-sizing: border-box;
     width: 100%;
-    min-height: 56px;
-    margin: 0;
-    padding: 12px 16px;
+    min-height: 48px;
+    margin: 0 0 8px;
+    padding: 4px 18px;
     border: 0;
     border-radius: 0;
     color: #f1f1f1;
     background: transparent;
     font: inherit;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
     text-align: start;
 }
-#onlytube-buttons button + button { border-top: 1px solid rgba(255, 255, 255, .07); }
-#onlytube-buttons button:active { background: rgba(255, 255, 255, .08); }
-#onlytube-buttons button::before {
-    content: "";
+#onlytube-settings-button:active { background: rgba(255, 255, 255, .1); }
+#onlytube-settings-button svg {
     flex: none;
-    width: 8px;
-    height: 20px;
-    margin-inline-end: 14px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, .22);
+    width: 24px;
+    height: 24px;
+    margin-inline-end: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
 }
-#onlytube-settings-button::before, #onlytube-sleep-button[data-active]::before { background: var(--ot-accent, #ff0033) !important; }

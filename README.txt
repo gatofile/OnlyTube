@@ -1,4 +1,4 @@
-OnlyTube 1.8.20261225.003b (beta)
+OnlyTube 1.8.20261225.004b (beta)
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
@@ -6,7 +6,7 @@ Leaving the app while a video plays opens it in picture-in-picture; closing that
 
 The launcher icon is cyan blue across both adaptive layers, with only a white play triangle. The dark loading screen shows that logo above an OnlyFans-style OnlyTube vector wordmark in light lettering and blue script. The wordmark uses OFL-licensed font artwork; no fonts are downloaded at runtime. OnlyTube is independent and not affiliated with YouTube, Google or OnlyFans.
 
-Launch and page canvas are dark. Rendering begins once uBlock Origin and dark styling are ready; other extensions start in parallel. Installed extensions are reused, the engine and YouTube connections are warmed, visible/playing sessions receive high retention priority, and unused web-manifest downloads are disabled. Mozilla's normal cache and connection reuse remain enabled. No speed benchmark on a physical phone is claimed.
+Launch and page canvas are dark. Rendering begins once uBlock Origin and dark styling are ready; other extensions start in parallel. Installed extensions are reused, the engine and YouTube connections are warmed, visible/playing sessions receive high retention priority, and unused web-manifest downloads are disabled. Mozilla's normal cache and connection reuse remain enabled. The bundled uBlock Origin has one change: selfieDelayInSeconds in js/background.js is 6 instead of 53, so its prepared filters are saved soon after a start and the next start does not compile them again. No speed benchmark on a physical phone is claimed.
 
 Sign-in stays in the existing non-private browser profile until app data is cleared, the app is uninstalled, the user signs out, or Google expires the session. Install new signed versions over the existing app to retain this data.
 
@@ -16,7 +16,7 @@ YouTube link integration: enable the supported YouTube domains in Android's Open
 
 Refresh Home by tapping the YouTube logo or pulling down from the top of the feed.
 
-Videos, pages and menus open and close with short animations. They follow the Animations switch in OnlyTube settings and Android's own setting for reduced motion. The browser cache is emptied once a month, or on demand with Free up space.
+Videos, pages and menus open and close with short animations. A tapped video grows into the player at once, above a sketch of its page, until YouTube has the page ready. They follow the Animations switch in OnlyTube settings and Android's own setting for reduced motion. The browser cache is emptied once a month, or on demand with Free up space.
 
 Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs.
 
