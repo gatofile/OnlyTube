@@ -3,7 +3,7 @@
 // that its page is gone. A double tap on the video skips as far as the settings say.
 (() => {
     'use strict';
-    const HELD = 'data-onlytube-held', SKIP = 'data-onlytube-skip', TAPPED = 4; // YouTube's own number for a double tap.
+    const HELD = 'data-onlytube-held', KEPT = 'data-onlytube-kept', SKIP = 'data-onlytube-skip', TAPPED = 4; // YouTube's own number for a double tap.
     const NAMES = ['stopVideo', 'pauseVideo', 'playVideo', 'cancelPlayback', 'destroy', 'clearVideo', 'loadVideoByPlayerVars', 'loadVideoById',
         'cueVideoByPlayerVars', 'cueVideoById', 'mute', 'unMute', 'setVolume', 'setSize', 'setPlaybackRate', 'seekBy', 'seekTo'];
     const LOADS = /^(?:load|cue)/, LEAVES = new Set(['stopVideo', 'cancelPlayback', 'destroy']), GOES_ON = new Set(['playVideo', 'seekBy', 'seekTo']);
@@ -27,6 +27,10 @@
         }
         return given;
     }
+    function moving(player) {
+        const video = player.querySelector('video');
+        return !!video && !video.paused && !video.ended && video.readyState > 1;
+    }
     function wrap(player, name, own) {
         return function (...given) {
             if (player.getAttribute(HELD) !== 'open') {
@@ -36,6 +40,10 @@
                     // The lock screen may stop the video as well, but not YouTube on its way to another page.
                     if (!GOES_ON.has(name) && !(name === 'pauseVideo' && Date.now() - heldSince > 1500)) return undefined;
                 } else heldSince = 0;
+                // Asked to play while it plays, YouTube's player may start its video anew.
+                if (name === 'playVideo' && (player.hasAttribute(HELD) || player.hasAttribute(KEPT)) && moving(player)) return undefined;
+                // It came back from the corner and plays on: neither stopped nor from the start.
+                if ((LOADS.test(name) || name === 'stopVideo') && player.hasAttribute(KEPT)) return undefined;
             }
             return own.apply(this, name === 'seekBy' || name === 'seekTo' ? seek(player, name, given) : given);
         };
@@ -76,6 +84,50 @@
         } catch (_) { /* The small player ends with a new one. */ }
     }
     window.addEventListener('popstate', guard, true);
+
+    // YouTube's buttons on the video show once the player has told them that it plays. After its time in the corner it has
+    // nothing new to tell, so they hear it here. Its events for the page come from the first thing in its place, which is
+    // empty then.
+    const NEWS = { onVideoDataChange: () => ({ type: 'dataupdated', playertype: 1 }), onVolumeChange: player => ({ muted: !!player.isMuted?.(), volume: player.getVolume?.() ?? 100 }), onStateChange: player => player.getPlayerState?.() };
+    const listening = new WeakMap();
+    let returned = null, telling = null;
+    function listen(player) {
+        if (listening.has(player) || typeof player.addEventListener !== 'function') return;
+        const heard = new Map(Object.keys(NEWS).map(name => [name, new Set()])), { addEventListener: add, removeEventListener: remove } = player;
+        listening.set(player, heard);
+        player.addEventListener = function (name, use, ...given) {
+            const done = add.call(this, name, use, ...given);
+            if (heard.has(name)) { heard.get(name).add(use); if (returned?.player === player && Date.now() < returned.until) news(player, [[name, use]]); }
+            return done;
+        };
+        player.removeEventListener = function (name, use, ...given) { heard.get(name)?.delete(use); return remove.call(this, name, use, ...given); };
+    }
+    function news(player, more) {
+        returned.waiting.push(...more);
+        clearTimeout(telling);
+        telling = setTimeout(() => {
+            const waiting = returned.waiting.splice(0), heard = listening.get(player);
+            for (const [name, what] of Object.entries(NEWS)) for (const [of, use] of waiting) {
+                if (of !== name || !heard.get(name).has(use)) continue;
+                try { (typeof use === 'string' ? window[use] : use)?.(what(player)); } catch (_) { /* The others still hear it. */ }
+            }
+        }, 20);
+    }
+    document.addEventListener('onlytube-held', () => {
+        const player = document.querySelector('[' + HELD + ']'), place = document.getElementById('player');
+        returned = null;
+        if (player) listen(player);
+        if (place && !Object.hasOwn(place, 'firstElementChild')) {
+            const { get } = Object.getOwnPropertyDescriptor(Element.prototype, 'firstElementChild');
+            Object.defineProperty(place, 'firstElementChild', { configurable: true, get() { return get.call(this) || document.querySelector('#movie_player[' + HELD + ']'); } });
+        }
+    });
+    document.addEventListener('onlytube-returned', () => {
+        const player = document.getElementById('movie_player'), heard = player && listening.get(player);
+        if (!heard) return;
+        returned = { player, until: Date.now() + 8000, waiting: [] };
+        news(player, [...heard].flatMap(([name, uses]) => [...uses].map(use => [name, use])));
+    });
 
     // The page changes without a load.
     for (const name of ['pushState', 'replaceState']) {

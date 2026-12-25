@@ -4,8 +4,10 @@
     'use strict';
     const page = globalThis.onlytubePage, motion = page?.motion, choices = page?.choices;
     if (!motion || !choices) return;
-    const HELD = 'data-onlytube-held', PLACE = '#player', AROUND = '#player-container-id', PLAYER = '.html5-video-player';
-    const { boxOf, moves, EASE } = motion;
+    const HELD = 'data-onlytube-held', KEPT = 'data-onlytube-kept', PLACE = '#player', AROUND = '#player-container-id', PLAYER = '.html5-video-player';
+    const { boxOf, moves } = motion;
+    // Slower at the start than the rest of the app: the video goes a long way. After a swipe it is already on its way.
+    const TRAVEL = 'cubic-bezier(.3, .1, .1, 1)', THROWN = 'cubic-bezier(.2, .5, .2, 1)', FALL = 'cubic-bezier(.35, .1, .7, 1)';
     const watching = () => /^\/(?:watch|live)\b/.test(location.pathname), shorts = () => /^\/shorts\b/.test(location.pathname);
     const idOf = address => { try { const { pathname, searchParams } = new URL(address, location.href); return searchParams.get('v') || /^\/live\/([\w-]+)/.exec(pathname)?.[1] || null; } catch (_) { return null; } };
     const plain = box => box && { left: box.left, top: box.top, width: box.width, height: box.height };
@@ -107,7 +109,7 @@
     }
 
     /** The page of the video is gone, or about to be: the player leaves it before YouTube stops it. */
-    function leave() {
+    function leave(thrown = false) {
         const { id, address, box: last } = seen || {};
         if (held || !id || page.small) return;
         seen = null;
@@ -120,7 +122,8 @@
         box.id = 'onlytube-mini';
         for (const type of QUIET) box.addEventListener(type, event => event.stopPropagation());
         element.setAttribute(HELD, '');
-        held = { element, video, box, id, address, ratio, destroy: false, falls: !stays, opens: false, early: watching(), over: new AbortController() };
+        document.dispatchEvent(new Event('onlytube-held'));
+        held = { element, video, box, id, address, ratio, destroy: false, falls: !stays, opens: false, early: watching(), since: performance.now(), way: null, asked: false, over: new AbortController() };
         put(box, stays ? corner(ratio) : from);
         document.body.append(box);
         move(element, box);
@@ -135,30 +138,38 @@
                 ask(element, 'playVideo');
             })(held), 8000);
             if (animated) {
-                const start = pictureIn(from, ratio);
                 box.toggleAttribute('data-moving', true);
-                box.animate([{ transform: between(start, corner(ratio)) }, { transform: 'none' }], { duration: 360, easing: EASE })
-                    .finished.catch(() => {}).then(() => box.removeAttribute('data-moving'));
+                held.way = box.animate([{ transform: between(pictureIn(from, ratio), corner(ratio)) }, { transform: 'none' }], { duration: 420, easing: thrown ? THROWN : TRAVEL });
+                held.way.finished.catch(() => {}).then(() => box.removeAttribute('data-moving'));
             }
             for (const change of page.changes) change();
         } else fall(held, from);
     }
-    /** Back to its place in the list, or away. */
+    /** Down and out of the screen. */
     async function fall(mine, from) {
-        const { box, element, video, id } = mine;
+        const { box, element, video } = mine;
         box.toggleAttribute('data-moving', true);
         if (video && !video.paused && !ask(element, 'pauseVideo')) video.pause();
-        let to = null;
-        for (let i = 0; i < 9 && !to && held === mine; i++) {
-            await motion.frame();
-            const link = [...document.querySelectorAll(`.page-container a[href*="v=${CSS.escape(id)}"]`)].find(found => boxOf(found)?.width > 80);
-            if (link) to = boxOf(link.querySelector(motion.pictures) || link);
-        }
-        if (held !== mine) return;
-        await motion.run(box, to
-            ? [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: between(to, from), borderRadius: '14px', opacity: 0 }]
-            : [{ transform: 'none', opacity: 1 }, { transform: 'translate(14%, 38vh) scale(.72)', borderRadius: '20px', opacity: 0 }], to ? 360 : 300, to ? EASE : 'cubic-bezier(.3, 0, .8, .5)');
+        const size = .72, to = `translate(${from.width * (1 - size) / 2}px, ${innerHeight - from.top}px) scale(${size})`;
+        mine.way = box.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .45 }, { transform: to, opacity: 0 }], { duration: 340, easing: FALL, fill: 'both' });
+        await Promise.race([mine.way.finished.catch(() => {}), wait(800)]);
+        // Its page may still be there.
+        for (let i = 0; i < 60 && held === mine && mine.early && watching(); i++) await wait(50);
         if (held === mine) release();
+    }
+    /** The page that is left goes out while the video is on its way, and the next one finds everything as it was. */
+    function fadePage() {
+        const fades = parts().filter(Boolean).map(part => part.animate([{ opacity: getComputedStyle(part).opacity }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'both' }));
+        const end = performance.now() + 3000;
+        (function check() {
+            if (performance.now() < end && (watching() ? held : boxOf(document.querySelector('ytm-watch')))) { setTimeout(check, 30); return; }
+            for (const fade of fades) fade.cancel();
+        })();
+    }
+    /** The movement is handed to the phone's graphics before YouTube gets to work on the next page, which takes all of the page's time. */
+    async function begun(way) {
+        await Promise.race([way?.ready.catch(() => {}), wait(120)]);
+        await Promise.race([motion.frame().then(motion.frame), wait(120)]);
     }
     /** YouTube gets its player back as it would have left it: stopped, or taken apart when it asked for that. */
     function release() {
@@ -173,6 +184,27 @@
         element.removeAttribute(HELD);
         if (back) move(element, place); else element.remove();
         box.remove();
+        for (const change of page.changes) change();
+    }
+    let kept = null;
+    function letLoad() { kept?.element.removeAttribute(KEPT); kept = null; }
+    /** The page of the video is there again: the player goes back into it and plays on. */
+    function giveBack() {
+        const { element, box, over, id } = held, place = document.querySelector(PLACE);
+        held = null;
+        // YouTube's page may ask for it later still.
+        kept = { element, id };
+        element.setAttribute(KEPT, '');
+        setTimeout(mine => { if (kept === mine) letLoad(); }, 10000, kept);
+        page.mini = null;
+        resume = null;
+        over.abort();
+        move(element, place);
+        element.removeAttribute(HELD);
+        box.remove();
+        document.dispatchEvent(new Event('onlytube-returned'));
+        // YouTube's player measures its place then.
+        window.dispatchEvent(new Event('resize'));
         for (const change of page.changes) change();
     }
     function close() {
@@ -193,6 +225,13 @@
         link.click();
         link.remove();
     }
+    function shrink({ box }, grown) {
+        settle();
+        const { transform } = getComputedStyle(box);
+        grown?.cancel();
+        if (transform === 'none' || !moves()) { box.removeAttribute('data-moving'); return; }
+        box.animate([{ transform }, { transform: 'none' }], { duration: 420, easing: TRAVEL }).finished.catch(() => {}).then(() => box.removeAttribute('data-moving'));
+    }
     async function expand() {
         const mine = held;
         if (!mine || mine.opens || mine.closes) return;
@@ -205,28 +244,42 @@
         if (time > 0) target.searchParams.set('t', time + 's'); else target.searchParams.delete('t');
         resume = live ? null : { id, at: Date.now(), time: () => ended ? 0 : mine.last ?? video.currentTime };
         const to = moves() ? motion.placeOfPlayer() : null, cover = to && motion.coverPage(to);
-        const place = to && pictureIn(to, mine.ratio), now = corner(mine.ratio);
-        const grown = to && box.animate([{ transform: 'none', borderRadius: '12px' }, { transform: between(place, now), borderRadius: '0px' }], { duration: 340, easing: EASE, fill: 'both' });
+        mine.ends = ended;
+        mine.asked = mine.arrived = false;
+        const grown = to && box.animate([{ transform: 'none' }, { transform: between(pictureIn(to, mine.ratio), corner(mine.ratio)) }], { duration: 380, easing: TRAVEL, fill: 'both' });
         box.toggleAttribute('data-moving', true);
+        if (grown) await begun(grown);
+        if (held !== mine) { cover?.remove(); return; }
         goTo(target.pathname + target.search);
         const here = () => watching() && idOf(location.href) === id, until = async (test, longest) => {
             const end = performance.now() + longest;
-            while (held === mine && !test() && performance.now() < end) await wait(50);
+            while (held === mine && mine.opens && !test() && performance.now() < end) await wait(50);
             return test();
         };
-        const arrived = await until(here, 6000);
-        if (held === mine && !arrived) {
-            // The page did not come: back to the corner.
+        const arrived = mine.arrived = await until(here, 6000);
+        if (held === mine && !(arrived && mine.opens)) {
+            // The page did not come, or was left again: back to the corner.
             mine.opens = false;
             resume = null;
-            box.removeAttribute('data-moving');
-            grown?.cancel();
-            settle();
+            shrink(mine, grown);
         } else if (held === mine) {
-            await until(() => false, 7000); // The new player's start takes it away, in the listener below.
-            if (held === mine) release();
+            // YouTube takes the same player again, or has made another one: the start of that takes this away, in the listener below.
+            // It does not ask for a video that it takes for open still.
+            const since = performance.now(), alone = () => !mine.destroy && document.querySelector(PLACE)?.offsetHeight > 0 && !document.querySelector(PLACE + ' ' + PLAYER);
+            const ready = () => alone() && (mine.asked || !ended && performance.now() - since > 350);
+            await Promise.all([(async () => {
+                // YouTube leaves the page empty at times. The same link again fills it.
+                for (let i = 0; i < 3 && !(await until(ready, i ? 5000 : 2500)) && held === mine && mine.opens && !document.querySelector('ytm-watch'); i++) goTo(target.pathname + target.search);
+                await until(ready, 5000);
+            })(), grown && Promise.race([grown.finished.catch(() => {}), wait(800)])]);
+            if (held === mine) {
+                if (!mine.opens) { resume = null; shrink(mine, grown); }
+                else if (alone() && !ended) giveBack(); else release();
+            }
         }
         if (cover) {
+            // The video is below it now.
+            cover.style.clipPath = `inset(${to.height}px 0 0 0)`;
             await wait(arrived ? 250 : 0);
             cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' }).finished.catch(() => {}).then(() => cover.remove());
         }
@@ -246,11 +299,12 @@
 
     // Where the page goes.
     function moved() {
+        if (kept && idOf(location.href) !== kept.id) letLoad();
         if (watching()) {
             if (held && !((held.opens || held.early) && held.id === idOf(location.href))) release();
             remember();
         } else if (shorts()) { if (held) release(); leave(); seen = null; }
-        else { leave(); if (held) held.early = false; }
+        else { leave(); if (held) { held.early = false; if (held.arrived) held.opens = false; } }
     }
     document.addEventListener('onlytube-moved', moved);
     window.addEventListener('popstate', moved, true);
@@ -262,6 +316,7 @@
         if (detail === 'destroy') { held.destroy = true; held.element.id = 'onlytube_player'; }
         // The page of a video wants its player.
         else if (detail === 'load' && watching()) {
+            if (held.opens && !held.ends && held.id === idOf(location.href)) { held.asked = true; return; }
             held.last = held.video?.currentTime;
             const { last } = held;
             if (resume) resume.time = () => last;
@@ -275,7 +330,13 @@
     }, true);
 
     /** From the page of a video to the last page that is none. */
-    function goAway(back) {
+    async function goAway(back) {
+        if (held?.early && performance.now() - held.since < 1500) return;
+        if (!held && moves()) {
+            const { on, done } = drag || {};
+            leave(!!(on && done));
+            if (held) { const mine = held; fadePage(); await begun(mine.way); if (held !== mine || !watching()) return; }
+        }
         const entries = (() => { try { return [...navigation.entries()]; } catch (_) { return []; } })(), now = (() => { try { return navigation.currentEntry.index; } catch (_) { return -1; } })();
         for (let i = now - 1; i >= 0; i--) {
             const { pathname, origin } = new URL(entries[i].url || 'about:blank');

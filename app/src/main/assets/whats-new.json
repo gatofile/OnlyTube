@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261225.007b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-25T23:24:25Z",
+  "body": "• Mini player: tap it and the video opens again without stopping, with all its buttons: skip, settings, subtitles and full screen\n• Smoother animations when a video goes to the corner and when it opens again\n• New closing animation when the mini player is off\n• Refreshing Home while the mini player is open now brings new videos"
+ },
+ {
   "tag_name": "v1.8.20261225.006b",
   "draft": false,
   "prerelease": true,

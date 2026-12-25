@@ -15,7 +15,7 @@ ytm-pivot-bar-renderer{position:fixed;z-index:4;bottom:0;left:0;right:0;height:4
 <div id="player-container-id"><div id="player" hidden></div><div id="player-control-container"></div></div><div class="page-container"></div><ytm-pivot-bar-renderer><a href="/feed/library" class="you">You</a></ytm-pivot-bar-renderer></ytm-app>
 <script>(() => {
 const page = document.querySelector('.page-container'), place = document.getElementById('player'), controls = document.getElementById('player-control-container');
-window.yt = { calls: [], says: [], made: 0, slow: 0 };
+window.yt = { calls: [], says: [], made: 0, slow: 0, feeds: 0, blank: 0, quiet: false };
 let player = null;
 function make() {
     yt.made++;
@@ -23,24 +23,37 @@ function make() {
     player.id = 'movie_player';
     player.className = 'html5-video-player';
     player.innerHTML = '<div class="html5-video-container"><video class="html5-main-video" muted loop></video></div><div class="ytp-chrome">Controls</div>';
-    const mine = player, video = mine.querySelector('video'), own = {
-        loadVideoByPlayerVars({ id, t }) { mine.video = id; video.src = '/clip.webm?' + id; video.muted = true; video.addEventListener('loadedmetadata', () => { if (t) video.currentTime = t; }, { once: true }); video.play().catch(() => {}); },
+    const mine = player, video = mine.querySelector('video'), heard = [], native = mine.addEventListener, own = {
+        addEventListener(name, use, ...more) { if (/^on[A-Z]/.test(name)) heard.push([name, use]); else native.call(mine, name, use, ...more); },
+        removeEventListener(name, use) { const at = heard.findIndex(one => one[0] === name && one[1] === use); if (at >= 0) heard.splice(at, 1); },
+        getPlayerState: () => video.ended ? 0 : video.paused ? 2 : 1, isMuted: () => false, getVolume: () => 100,
+        loadVideoByPlayerVars({ id, t }) { mine.video = id; tell('onVideoDataChange', {}); tell('onVolumeChange', { muted: false }); tell('onStateChange', -1); video.src = '/clip.webm?' + id; video.muted = true; video.addEventListener('loadedmetadata', () => { if (t) video.currentTime = t; }, { once: true }); video.play().catch(() => {}); },
         stopVideo() { video.pause(); video.removeAttribute('src'); video.load(); },
         pauseVideo() { video.pause(); }, playVideo() { video.play().catch(() => {}); }, destroy() { video.pause(); mine.remove(); },
         seekBy(by) { video.currentTime += by; }, seekTo(to) { video.currentTime = to; }, getCurrentTime: () => yt.time ?? video.currentTime, getDuration: () => yt.time != null ? 600 : video.duration,
         getVideoData: () => ({ video_id: mine.video }), getPlaybackRate: () => video.playbackRate, setPlaybackRate(rate) { video.playbackRate = rate; }, getAvailableQualityLevels: () => []
     };
-    for (const [name, use] of Object.entries(own)) mine[name] = name.startsWith('get') ? use : function (...given) { yt.calls.push([name, ...given.map(g => g?.id || g)]); return use(...given); };
+    const tell = (name, what) => heard.slice().forEach(one => one[0] === name && one[1](what));
+    // A video takes its time to start: whoever listens by then hears it.
+    video.addEventListener('playing', () => setTimeout(() => { tell('onVolumeChange', { muted: false }); tell('onStateChange', own.getPlayerState()); }, 90));
+    video.addEventListener('pause', () => tell('onStateChange', 2));
+    for (const [name, use] of Object.entries(own)) mine[name] = /^(get|is|add|remove)/.test(name) ? use : function (...given) { yt.calls.push([name, ...given.map(g => g?.id || g)]); return use(...given); };
     mine.addEventListener('player-state-change', () => yt.says.push('state'));
     place.append(mine);
 }
 // What YouTube does with a finger on the video, from its own code.
-let hold = null, rate = 1, fast = false, taps = 0, way = 0, target = 0, done = null;
+let forget = null, hold = null, rate = 1, fast = false, taps = 0, way = 0, target = 0, done = null;
 function noHold() { document.body.classList.remove('prevent-highlights'); clearTimeout(hold); if (fast) { fast = false; overlayText('2x', false); player.setPlaybackRate(rate); } }
 function overlayText(text, on) { controls.querySelector('.fast').textContent = on ? text : ''; }
 function overlay() {
     controls.innerHTML = '<div id="overlay" style="height:225px"><span class="fast"></span><ytw-player-seek-overlay><span class="ytwPlayerSeekOverlayDuration"></span></ytw-player-seek-overlay></div>';
-    const over = controls.firstChild;
+    const over = controls.firstChild, state = { player: -1, muted: true }, on = [];
+    // Hidden until the player says that it plays, to listeners that come after YouTube's page has.
+    const show = () => { over.style.display = state.player > 0 && !state.muted ? '' : 'none'; };
+    const listen = (name, use) => { const mine = what => { use(what); show(); }; player.addEventListener(name, mine); on.push([player, name, mine]); };
+    show();
+    const late = setTimeout(() => { listen('onStateChange', now => { state.player = now; }); listen('onVolumeChange', ({ muted }) => { state.muted = muted; }); }, 40);
+    forget = () => { clearTimeout(late); for (const [from, ...given] of on) from.removeEventListener(...given); };
     let start = null;
     over.addEventListener('touchstart', event => { start = event.touches[0]; document.body.classList.add('prevent-highlights');
         hold = setTimeout(() => { fast = true; player.playVideo(); overlayText('2x', true); rate = player.getPlaybackRate(); player.setPlaybackRate(2); }, 500); });
@@ -57,16 +70,20 @@ function overlay() {
 }
 function render() {
     const { pathname, searchParams } = new URL(location.href);
+    if (pathname === '/watch' && yt.blank-- > 0) { page.replaceChildren(); controls.replaceChildren(); place.hidden = true; return; }
     if (pathname === '/watch') {
         page.innerHTML = '<ytm-watch style="display:block;padding-top:273px"><h1>Video ' + searchParams.get('v') + '</h1><a class="next" href="/watch?v=second00002">Next</a><a class="channel" href="/@someone">Channel</a><div style="height:1500px"></div></ytm-watch>';
         place.hidden = false;
         if (!document.getElementById('movie_player')) make();
         if (!controls.firstChild) overlay();
-        player.loadVideoByPlayerVars({ id: searchParams.get('v'), t: parseInt(searchParams.get('t')) || 0 });
+        // It does not ask for what it takes for open, and at times it asks late.
+        if (!yt.quiet) setTimeout(() => player.loadVideoByPlayerVars({ id: searchParams.get('v'), t: parseInt(searchParams.get('t')) || 0 }), yt.late || 0);
     } else {
         if (player) player.stopVideo();
         place.hidden = true;
+        forget?.();
         controls.replaceChildren();
+        yt.feeds++;
         page.innerHTML = '<ytm-search style="display:block;padding-top:60px">${LINK('first000001', 'one')}${LINK('second00002', 'two')}<div style="height:1500px"></div></ytm-search>';
     }
 }
@@ -161,6 +178,66 @@ render();
             // And the next one opens as usual.
             await t.watch('two');
             assert.deepEqual([(await t.video()).id, await page.locator(MINI).count()], ['second00002', 0]);
+            return t;
+        },
+        async 'the same video goes on, with its buttons'() {
+            const t = await start('/results'), { page } = t;
+            await t.watch();
+            await page.waitForFunction(() => document.querySelector('#overlay').style.display === '');
+            await page.evaluate(() => { window.stops = []; for (const type of ['pause', 'emptied', 'seeking', 'waiting']) document.querySelector('video').addEventListener(type, event => { if (!event.target.loop || type !== 'seeking') window.stops.push(type); }); });
+            for (const [how, set] of Object.entries({ usual: {}, late: { late: 1500 }, quiet: { late: 0, quiet: true }, blank: { quiet: false, blank: 1 } })) {
+                await page.evaluate(more => { Object.assign(window.yt, more, { blank: 0, calls: [] }); }, set);
+                if (how === 'usual') { await t.drag(100, 420); await t.touch('touchEnd'); } else await t.back();
+                await page.waitForFunction(() => location.pathname === '/results');
+                await t.inCorner();
+                await page.evaluate(blank => { window.yt.blank = blank; }, set.blank || 0);
+                await page.click(MINI + '-open', { position: { x: 90, y: 40 } });
+                await page.waitForSelector(MINI, { state: 'detached' });
+                assert.equal(await t.path(), '/watch', how);
+                await page.waitForFunction(() => document.querySelector('#overlay')?.style.display === '', null, { timeout: 2000 }).catch(() => assert.fail('The buttons of the player are gone: ' + how));
+                if (how === 'late') await page.waitForTimeout(1300);
+                const { paused, home, count, id } = await t.video();
+                assert.deepEqual({ paused, home, count, id, stops: await page.evaluate(() => window.stops) }, { paused: false, home: 'player', count: 1, id: 'first000001', stops: [] }, 'The video did not simply go on: ' + how);
+                await page.waitForFunction(() => !document.querySelector('.onlytube-cover'));
+                assert.deepEqual(await page.evaluate(() => ['.page-container', '#player-container-id'].map(name => getComputedStyle(document.querySelector(name)).opacity)), ['1', '1']);
+            }
+            // Its events reach the page again.
+            await page.evaluate(() => { window.reached = 0; document.addEventListener('player-state-change', () => window.reached++); document.querySelector('.html5-video-player').dispatchEvent(new Event('player-state-change', { bubbles: true })); });
+            assert.equal(await page.evaluate(() => window.reached), 1);
+            // And the next video loads as usual.
+            await page.evaluate(() => { window.yt.quiet = false; });
+            await page.click('.next');
+            await page.waitForFunction(() => document.querySelector('.html5-video-player').video === 'second00002');
+            await t.plays();
+            // Left again before the page has come: back to the corner.
+            await t.back();
+            await t.inCorner();
+            await page.evaluate(() => { window.yt.blank = 9; });
+            await page.click(MINI + '-open', { position: { x: 90, y: 40 } });
+            await page.waitForFunction(() => location.pathname === '/watch');
+            await page.waitForTimeout(500);
+            await page.evaluate(() => history.back());
+            await page.waitForFunction(() => location.pathname === '/results');
+            await page.waitForTimeout(700);
+            await t.inCorner();
+            return t;
+        },
+        async 'new videos on Home'() {
+            const t = await start('/'), { page } = t;
+            await t.watch();
+            await t.back();
+            await page.waitForFunction(() => location.pathname === '/');
+            await t.inCorner();
+            const feeds = await page.evaluate(() => window.yt.feeds);
+            await t.drag(200, 420);
+            await t.touch('touchEnd');
+            await page.waitForFunction(before => window.yt.feeds === before + 1, feeds);
+            await page.waitForSelector('#onlytube-pull', { state: 'detached' });
+            await t.inCorner();
+            assert.equal(await t.path(), '/');
+            assert(!(await page.evaluate(() => window.app.asked)).includes('refresh-home'), 'The page loads again, which ends the video');
+            await page.click(MINI + '-close');
+            await page.waitForSelector(MINI, { state: 'detached' });
             return t;
         },
         async 'back to the page of the video'() {

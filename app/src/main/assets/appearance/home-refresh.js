@@ -33,10 +33,17 @@
         lastRefresh = now;
         showPull(pullThreshold, true);
         window.scrollTo(0, 0);
-        // Loading the page again would end the video in the corner: YouTube brings new videos itself.
+        // Loading the page again would end the video in the corner. A link to Home makes YouTube ask for new videos,
+        // which its logo and its Home tab do not.
         if (globalThis.onlytubePage?.mini) {
-            document.querySelector(logo)?.click();
-            setTimeout(() => showPull(0), 900);
+            const link = document.createElement('a'), videos = document.querySelector('.page-container');
+            link.href = '/';
+            link.hidden = true;
+            (document.querySelector('ytm-app') || document.body).append(link);
+            link.click();
+            link.remove();
+            const done = () => { came.disconnect(); clearTimeout(last); showPull(0); }, came = new MutationObserver(done), last = setTimeout(done, 5000);
+            if (videos) came.observe(videos, { childList: true, subtree: true });
             return;
         }
         browser.runtime.sendNativeMessage('onlytube_settings', 'refresh-home')

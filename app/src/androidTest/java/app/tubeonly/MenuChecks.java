@@ -436,7 +436,20 @@ final class MenuChecks {
         SystemClock.sleep(3_000L);
         shot("youtube-after-video");
         check(onMain(() -> app.homePage), "Back did not show the page before the video");
-        if (played) check(onMain(() -> app.playing), "The video stopped when it moved to the corner");
+        if (!played) return;
+        check(onMain(() -> app.playing), "The video stopped when it moved to the corner");
+        // A touch on the small video opens it again, and it plays on.
+        int[] corner = new int[2];
+        test.runOnMainSync(() -> activity.root.getLocationOnScreen(corner));
+        float x = corner[0] + activity.root.getWidth() * .75f, y = corner[1] + activity.root.getHeight() * .82f;
+        long down = SystemClock.uptimeMillis();
+        touch(down, android.view.MotionEvent.ACTION_DOWN, x, y);
+        SystemClock.sleep(60L);
+        touch(down, android.view.MotionEvent.ACTION_UP, x, y);
+        await(() -> app.videoPage, "The small video did not open again");
+        SystemClock.sleep(6_000L);
+        shot("youtube-video-again");
+        check(onMain(() -> app.playing), "The video stopped when it opened again");
     }
 
     /** YouTube does not play videos for every computer that asks. Where it does, one must go on in the small window. */

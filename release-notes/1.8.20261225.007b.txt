@@ -1,0 +1,4 @@
+• Mini player: tap it and the video opens again without stopping, with all its buttons: skip, settings, subtitles and full screen
+• Smoother animations when a video goes to the corner and when it opens again
+• New closing animation when the mini player is off
+• Refreshing Home while the mini player is open now brings new videos
