@@ -52,6 +52,8 @@ instrument() {
 
 # Android's own messages about the emulator's launcher would cover the app. OnlyTube's own are checked for below.
 adb shell settings put global hide_error_dialogs 1
+# Android's explanation of fullscreen would cover the pictures of it.
+adb shell settings put secure immersive_mode_confirmations confirmed
 # One that is there already, from the start of the emulator, stays until its app is gone. Only the launcher's.
 for _ in 1 2 3; do
     adb shell dumpsys window windows | grep -q "Application Not Responding: com.google.android.apps.nexuslauncher" || break
