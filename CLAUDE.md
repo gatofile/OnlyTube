@@ -15,7 +15,7 @@ OnlyTube is an Android app that shows YouTube (`m.youtube.com`) in GeckoView, wi
 - Home never refreshes by itself, also not when a video is left. Only pulling it down or tapping Home does that.
 - A video opened again from the mini player has the same page: the same videos below it, at the same place.
 - The mini player is in the right corner by default, and there is a setting for the left. Thrown out to its own side or down, it closes. Up or a tap opens the video.
-- Swiping for brightness or volume never moves the video as if to close it. The sides of the video are for that, upright too and without fullscreen. Only the middle pulls the video down. With the setting off, the whole video does.
+- Swiping for brightness or volume never moves the video as if to close it. The sides of the video are for that, upright too and without fullscreen. The outer 10 % on the left and right do neither, so that Android's back swipe out of fullscreen is easy. Only the middle pulls the video down. With the setting off, the whole video does.
 - Battery matters: no timers or observers that work while nothing happens, and none while the app is not seen.
 - No Android Auto.
 - Buttons and dialogs look like those of the owner's other app, OnlyFy (`gatofile/onlyfy`): 14 dp for buttons, 24 dp for dialogs.

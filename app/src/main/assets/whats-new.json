@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261226.007b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T13:09:19Z",
+  "body": "• Leaving fullscreen is easier: the outer 10% on the left and right of the screen no longer change the brightness or volume"
+ },
+ {
   "tag_name": "v1.8.20261226.006b",
   "draft": false,
   "prerelease": true,

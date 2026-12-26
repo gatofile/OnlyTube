@@ -423,7 +423,7 @@ render();
                 return [moved, (await page.evaluate(() => window.app.told)).some(m => m.swipe === true)];
             };
             // The sides for that, the middle for the small player. The page behind stays too.
-            for (const [x, wanted] of [[40, [false, true]], [200, [true, true]], [360, [false, true]]]) assert.deepEqual(await swiped(x), wanted, 'Upright at ' + x);
+            for (const [x, wanted] of [[20, [false, true]], [60, [false, true]], [200, [true, true]], [360, [false, true]]]) assert.deepEqual(await swiped(x), wanted, 'Upright at ' + x);
             await page.evaluate(() => { document.querySelector('ytm-watch').style.height = '3000px'; });
             const place = await page.evaluate(() => scrollY);
             await t.drag(250, 70, 40);
