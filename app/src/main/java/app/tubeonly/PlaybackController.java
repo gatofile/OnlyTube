@@ -22,7 +22,7 @@ final class PlaybackController {
     };
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
-            resumeOnFocus = false;
+            cancelResume();
             app.pauseVideo();
         }
     };
@@ -39,11 +39,12 @@ final class PlaybackController {
                 if (app.media == null || app.closing) return;
                 if (change == AudioManager.AUDIOFOCUS_GAIN) {
                     focusHeld = true;
-                    if (resumeOnFocus) { resumeOnFocus = false; app.media.play(); }
+                    if (resumeOnFocus) { PlaybackService.starting(); resumeOnFocus = false; app.media.play(); }
                 } else {
                     focusHeld = false;
-                    resumeOnFocus = change != AudioManager.AUDIOFOCUS_LOSS && app.playing;
+                    resumeOnFocus = change != AudioManager.AUDIOFOCUS_LOSS && (resumeOnFocus || app.playing);
                     app.pauseVideo();
+                    PlaybackService.refresh();
                 }
             }).build();
         IntentFilter filter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
@@ -69,7 +70,16 @@ final class PlaybackController {
     }
 
     /** The person, or the sleep timer, wants it to stay paused after a call. */
-    void cancelResume() { resumeOnFocus = false; }
+    void cancelResume() {
+        if (!resumeOnFocus) return;
+        resumeOnFocus = false;
+        PlaybackService.refresh();
+    }
+    /** Paused for a call or another app's short sound, and plays on after it. */
+    boolean resumes() { return resumeOnFocus; }
+
+    /** Nothing plays, but the next video is on its way. */
+    void stayAwake(long milliseconds) { wakeLock.acquire(milliseconds); }
 
     void stop() { resumeOnFocus = false; pause(); }
 

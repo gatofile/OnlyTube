@@ -233,8 +233,8 @@ public final class MainActivity extends Activity {
             }
         });
         showStartupState();
-        handleIntent(getIntent());
-
+        // Android gives the link that once opened the app again when it brings the app back.
+        if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) handleIntent(getIntent());
     }
 
     private static void flatten(GeckoSession.PromptDelegate.ChoicePrompt.Choice[] input, java.util.ArrayList<GeckoSession.PromptDelegate.ChoicePrompt.Choice> out) {
@@ -250,8 +250,8 @@ public final class MainActivity extends Activity {
         String host = uri.getHost();
         if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null) return false;
         host = host.toLowerCase(java.util.Locale.ROOT);
-        return isYouTubeHost(host) || host.equals("accounts.google.com") || host.equals("myaccount.google.com")
-            || host.equals("consent.google.com") || host.equals("accounts.google.pt");
+        return isYouTubeHost(host) || host.equals("myaccount.google.com") || host.equals("consent.google.com")
+            || host.equals("gds.google.com") || YouTubeLink.signIn(host);
     }
 
     private static boolean isYouTubeHost(String host) {
@@ -320,9 +320,18 @@ public final class MainActivity extends Activity {
         }
         if (enabled) root.setPadding(0, 0, 0, 0);
         root.requestApplyInsets();
-        setRequestedOrientation(enabled ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        turnForVideo();
     }
+
+    /** Fullscreen has the shape of the video, also when the next one in a list is another. */
+    void turnForVideo() {
+        int wanted = !fullscreen ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            : pictureInPicture.upright() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        if (getRequestedOrientation() != wanted && !isDestroyed()) setRequestedOrientation(wanted);
+    }
+
+    boolean onScreen() { return !stopped; }
 
     private boolean pageVisible() { return app.navigationStarted && app.pagePainted && app.error == null; }
 
@@ -551,8 +560,17 @@ public final class MainActivity extends Activity {
     private void handleIntent(Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
-        if ("app.tubeonly.SETTINGS".equals(action)) root.post(this::showSettings);
-        if ("app.tubeonly.HOME".equals(action)) app.openIncomingLink("https://m.youtube.com/");
+        if ("app.tubeonly.SETTINGS".equals(action)) {
+            // The settings do not open above a fullscreen video, which takes a moment to leave.
+            if (fullscreen) { app.session.exitFullScreen(); ui.postDelayed(this::showSettings, 700L); }
+            else root.post(this::showSettings);
+        }
+        if ("app.tubeonly.HOME".equals(action)) {
+            closeExtensionOptions();
+            closeMenus();
+            if (fullscreen) app.session.exitFullScreen();
+            app.openIncomingLink("https://m.youtube.com/");
+        }
         String target = null;
         if (Intent.ACTION_VIEW.equals(action)) target = YouTubeLink.normalize(intent.getDataString());
         if (Intent.ACTION_SEND.equals(action)) target = YouTubeLink.fromSharedText(intent.getCharSequenceExtra(Intent.EXTRA_TEXT));

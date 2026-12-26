@@ -68,6 +68,27 @@ public final class SmokeInstrumentation extends Instrumentation {
             }));
     }
 
+    private static boolean keptByAndroid(MainActivity activity) {
+        for (android.service.notification.StatusBarNotification shown : activity.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
+            if ((shown.getNotification().flags & android.app.Notification.FLAG_FOREGROUND_SERVICE) != 0) return true;
+        return false;
+    }
+
+    /** As with a call behind a locked screen: the video waits and plays on. Android refuses a player that left the foreground meanwhile. */
+    private void soundOfAnotherApp(MainActivity activity, TubeApp app) {
+        await(() -> keptByAndroid(activity), "Playing in the background needs a foreground service");
+        android.media.AudioManager audio = activity.getSystemService(android.media.AudioManager.class);
+        android.media.AudioFocusRequest call = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setOnAudioFocusChangeListener(change -> {}, new android.os.Handler(android.os.Looper.getMainLooper())).build();
+        check(audio.requestAudioFocus(call) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED, "The test did not get the sound");
+        await(() -> !app.playing, "The video did not stop for another sound");
+        SystemClock.sleep(3_000L);
+        check(keptByAndroid(activity), "The player left the foreground while it waits to play on");
+        audio.abandonAudioFocusRequest(call);
+        await(() -> app.playing, "The video did not play on after another sound");
+        await(() -> keptByAndroid(activity), "The player is not in the foreground after another sound");
+    }
+
     private void picture(MainActivity activity, String name) throws java.io.IOException {
         Bitmap screen = getUiAutomation().takeScreenshot();
         if (screen == null) return;
@@ -183,10 +204,19 @@ public final class SmokeInstrumentation extends Instrumentation {
             android.app.NotificationChannel channel = activity.getSystemService(android.app.NotificationManager.class).getNotificationChannel("media_playback");
             check(channel != null && channel.getSound() == null && channel.getImportance() <= android.app.NotificationManager.IMPORTANCE_LOW,
                 "The playback notification must be silent");
+            org.json.JSONObject tall = new org.json.JSONObject().put("width", 180).put("height", 320)
+                .put("left", 0).put("top", 0).put("right", 1080).put("bottom", 608);
+            runOnMainSync(() -> {
+                activity.pictureInPicture.showsVideo(tall);
+                check(activity.pictureInPicture.upright(), "A tall video must be upright in fullscreen");
+            });
             // The page of the test is not YouTube's, so say what that would say.
             org.json.JSONObject shown = new org.json.JSONObject().put("width", 320).put("height", 180)
                 .put("left", 0).put("top", 0).put("right", 1080).put("bottom", 608);
-            runOnMainSync(() -> activity.pictureInPicture.showsVideo(shown));
+            runOnMainSync(() -> {
+                activity.pictureInPicture.showsVideo(shown);
+                check(!activity.pictureInPicture.upright(), "A wide video must be wide in fullscreen");
+            });
             SystemClock.sleep(1_000L);
             check(getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME), "Home did not work");
             await(activity::isInPictureInPictureMode, "Leaving the app did not open picture-in-picture");
@@ -246,9 +276,19 @@ public final class SmokeInstrumentation extends Instrumentation {
             await(() -> app.playing, "Lock-screen play did not resume the browser video in the background");
             await(() -> controller.getPlaybackState().getState() == android.media.session.PlaybackState.STATE_PLAYING,
                 "Android player did not report resumed playback");
+            soundOfAnotherApp(activity, app);
             runOnMainSync(() -> activity.startActivity(intent));
             await(() -> app.playing, "Returning interrupted playback");
             await(() -> !app.phoneUi.away(), "The page was not told that someone looks again");
+            // The page tells its position just when the time is up.
+            runOnMainSync(() -> {
+                app.sleepTimer.start(1L);
+                SystemClock.sleep(30L);
+                app.sleepTimer.playbackChanged();
+            });
+            await(() -> !app.playing && !app.sleepTimer.active(), "The sleep timer was forgotten when its time was up");
+            controller.getTransportControls().play();
+            await(() -> app.playing, "The video did not play again after the short sleep timer");
             // The sleep timer pauses the video, and the next one is as loud as before.
             runOnMainSync(() -> app.sleepTimer.start(3_000L));
             await(() -> app.sleepTimer.volume() < 1, "The sleep timer did not fade the sound");

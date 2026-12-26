@@ -37,6 +37,7 @@ final class PictureInPicture {
             place = new Rect(state.optInt("left"), state.optInt("top"), state.optInt("right"), state.optInt("bottom"));
             place.offset(corner[0], corner[1]);
         }
+        activity.turnForVideo();
         if (!offered || activity.isDestroyed()) return;
         try { activity.setPictureInPictureParams(params()); }
         catch (IllegalStateException | IllegalArgumentException refused) { EventLog.w("OnlyTube", "Picture-in-picture was refused", refused); }
@@ -44,6 +45,9 @@ final class PictureInPicture {
 
     /** A video plays that goes on in the small window. */
     boolean holds() { return offered && video; }
+
+    /** Taller than wide, as videos made with a phone are. */
+    boolean upright() { return shape != null && shape.getNumerator() < shape.getDenominator(); }
 
     private static Rational shape(int width, int height) {
         double ratio = (double)width / height;

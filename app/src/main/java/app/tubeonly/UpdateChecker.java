@@ -25,7 +25,7 @@ final class UpdateChecker {
     private static final String NOTES_INDEX="https://api.github.com/repos/gatofile/OnlyTube/releases?per_page=100";
     private java.util.List<ReleaseNotes> notes;
     private long notesAt;
-    private static final String BETA_PREF="betaUpdates";
+    private static final String BETA_PREF="betaUpdates", OLD_BETAS="oldBetas", OLD_BETAS_FOR="oldBetasFor";
     // Not "autoDownload" of older versions: "off" there still checked, and only asked before downloading.
     private static final String AUTOMATIC_PREF="automaticCheck";
     private static final long OFFER_CACHE_MS=30*60_000L;
@@ -195,13 +195,27 @@ final class UpdateChecker {
         try {
             long code=installedCode();
             Future<UpdateInfo> stable=feeds.submit(()->readFeed(FEED,code,null,false));
+            java.util.Set<String> oldBetas=java.util.Set.of();
+            int knownBetas=0;
             java.util.List<Future<UpdateInfo>> betas=new java.util.ArrayList<>();
             if (includeBeta) {
                 try {
-                    for (String tag:BetaReleaseIndex.tags(fetch(BETA_INDEX,1024*1024))) {
-                        betas.add(feeds.submit(()->readFeed("https://github.com/gatofile/"+REPO+
-                            "/releases/download/"+tag+"/update.json",code,tag.substring(1),true)));
+                    // A published version never changes, so what is not newer than this one is only read once.
+                    java.util.Set<String> old=java.util.concurrent.ConcurrentHashMap.newKeySet();
+                    if (preferences.getLong(OLD_BETAS_FOR,0)==code) old.addAll(preferences.getStringSet(OLD_BETAS,java.util.Set.of()));
+                    java.util.List<String> tags=BetaReleaseIndex.tags(fetch(BETA_INDEX,1024*1024));
+                    old.retainAll(tags);
+                    int known=old.size();
+                    for (String tag:tags) {
+                        if (old.contains(tag)) continue;
+                        betas.add(feeds.submit(()->{
+                            UpdateInfo beta=readFeed("https://github.com/gatofile/"+REPO+
+                                "/releases/download/"+tag+"/update.json",code,tag.substring(1),true);
+                            if (beta==null) old.add(tag);
+                            return beta;
+                        }));
                     }
+                    oldBetas=old; knownBetas=known;
                 } catch (Exception error) { failed=true; EventLog.w("OnlyTube", "Cannot read the list of betas", error); }
             }
             try { release=stable.get(); }
@@ -210,6 +224,8 @@ final class UpdateChecker {
                 try { release=UpdateInfo.newest(release,beta.get(),true); }
                 catch (ExecutionException error) { failed=true; }
             }
+            if (oldBetas.size()!=knownBetas) preferences.edit().putLong(OLD_BETAS_FOR,code)
+                .putStringSet(OLD_BETAS,new java.util.HashSet<>(oldBetas)).apply();
             if (release!=null) failed=false;
             else if (!failed) clearOldFiles();
         } catch (InterruptedException error) {

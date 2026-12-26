@@ -100,6 +100,8 @@
         try {
             const answer = await fetch('https://returnyoutubedislikeapi.com/votes?videoId=' + encodeURIComponent(video),
                 { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000) });
+            // A video it does not know stays without; a service that is busy is asked again later.
+            if (!answer.ok && answer.status !== 404 && answer.status !== 400) throw new Error(String(answer.status));
             const { likes, dislikes } = answer.ok ? await answer.json() : {}, known = count => Number.isSafeInteger(count) && count >= 0 ? count : undefined;
             counts.set(video, { likes: known(likes), dislikes: known(dislikes) });
             showCounts();

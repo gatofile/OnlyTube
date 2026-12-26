@@ -7,7 +7,15 @@ public final class YouTubeLinkTest {
         String actual = YouTubeLink.normalize(input);
         if (!java.util.Objects.equals(actual, expected)) throw new AssertionError(input + " -> " + actual + " expected " + expected);
     }
+    private static void signIn(String host, boolean expected) {
+        cases++;
+        if (YouTubeLink.signIn(host) != expected) throw new AssertionError(host + " must " + (expected ? "" : "not ") + "be a sign-in page");
+    }
     public static void main(String[] args) {
+        for (String host : new String[]{"accounts.google.com", "accounts.google.pt", "accounts.google.de", "accounts.google.co.uk", "accounts.google.com.br"})
+            signIn(host, true);
+        for (String host : new String[]{null, "", "accounts.google.", "accounts.google.evil", "accounts.google.com.evil.com", "accounts.google.co", "google.com", "xaccounts.google.com"})
+            signIn(host, false);
         expect("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30s", "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=30s");
         expect("https://youtu.be/dQw4w9WgXcQ?si=abc&t=5", "https://m.youtube.com/watch?v=dQw4w9WgXcQ&si=abc&t=5");
         expect("http://youtube.com/shorts/dQw4w9WgXcQ", "https://m.youtube.com/shorts/dQw4w9WgXcQ");

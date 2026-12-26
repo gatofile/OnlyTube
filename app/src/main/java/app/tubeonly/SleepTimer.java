@@ -15,7 +15,7 @@ final class SleepTimer {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable due = this::due;
     private long until; // elapsedRealtime, or 0
-    private boolean video, unknownLength;
+    private boolean video, unknownLength, played;
     private String current;
     private long videoEnd; // elapsedRealtime, or 0 when unknown
     private final Runnable fade = this::fade, fullVolume = this::fullVolume;
@@ -41,6 +41,7 @@ final class SleepTimer {
         clear();
         fullVolume();
         until = SystemClock.elapsedRealtime() + milliseconds;
+        played = app.playing;
         ui.postDelayed(due, milliseconds);
         fade();
         app.phoneUi.sendSleepTimer();
@@ -105,9 +106,11 @@ final class SleepTimer {
         // Paused by the timer: the next video that is played is as loud as before.
         if (!active() && volume < 1 && !app.playing) fullVolume();
         long now = SystemClock.elapsedRealtime();
+        boolean before = played;
+        played = app.playing;
         if (until > 0 && now >= until) {
-            // It ran out while the video was already paused. Playing again is a new choice.
-            if (app.playing) cancel();
+            // It ran out while the video was already paused: playing again is a new choice. Otherwise its time is now.
+            if (app.playing && before) finish(); else if (app.playing) cancel();
             return;
         }
         if (!video) return;

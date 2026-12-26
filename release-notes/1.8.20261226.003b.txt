@@ -1,0 +1,7 @@
+• After a phone call or another app's sound, the video plays on in the background, and OnlyTube no longer risks being closed by Android
+• Playing from the notification or a headset, and the next video on a slow connection, are more reliable with the screen off
+• Tall videos fill the screen in fullscreen instead of turning sideways
+• Signing in also works in countries where Google uses its own address, such as accounts.google.de
+• The sleep timer no longer misses its moment
+• Coming back from the recent apps list no longer opens an old link again
+• Dislikes are asked for again when their service was busy, and checking for beta updates uses less data

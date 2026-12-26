@@ -383,6 +383,10 @@ public final class TubeApp extends Application {
         sleepTimer.playbackChanged();
     }
 
+    boolean resumesAfterFocus() { return playback != null && playback.resumes(); }
+    void stayAwake(long milliseconds) { if (playback != null) playback.stayAwake(milliseconds); }
+    boolean onScreen() { MainActivity phone = activity.get(); return phone != null && phone.onScreen(); }
+
     void cancelFocusResume() { if (playback != null) playback.cancelResume(); }
 
     void holdPlaybackFocus() {

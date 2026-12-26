@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "OnlyTube appearance",
-  "version": "1.11.3",
+  "version": "1.11.4",
   "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "https://m.youtube.com/*", "https://www.youtube.com/*", "https://returnyoutubedislikeapi.com/*"],
   "browser_specific_settings": {"gecko": {"id": "appearance@tubeonly.app"}},
   "content_scripts": [{
