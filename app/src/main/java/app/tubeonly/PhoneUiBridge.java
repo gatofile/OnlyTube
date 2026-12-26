@@ -30,6 +30,7 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         MainActivity phone = app.activity.get();
         if (phone != null && phone.isInPictureInPictureMode()) sendPictureInPicture(true);
         if (app.sleepTimer.volume() < 1) sendVolume();
+        if (away) sendAway();
     }
 
     @Override public void onPortMessage(Object message, WebExtension.Port from) {
@@ -104,6 +105,20 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
     }
     /** The page shows nothing but its video in the small window. */
     void sendPictureInPicture(boolean on) { send("pip", "enabled", on); }
+    /** Nobody sees the video: the screen is off, or another app is in front. Only the sound matters then, so the page asks for
+     * a smaller picture, which the phone does not have to download and unpack in full. Not at once: many come right back. */
+    private static final long AWAY_MS = 30_000;
+    private boolean away;
+    private final Runnable goAway = () -> { away = true; sendAway(); };
+    boolean away() { return away; }
+    void seen(boolean seen) {
+        app.ui.removeCallbacks(goAway);
+        if (!seen) { if (!away) app.ui.postDelayed(goAway, AWAY_MS); return; }
+        if (!away) return;
+        away = false;
+        sendAway();
+    }
+    private void sendAway() { send("away", "enabled", away); }
     /** The next pause is meant. */
     void sendRest() { send("rest", "asked", true); }
     /** The sleep timer makes the page's players quieter, or as loud as they were. */

@@ -19,15 +19,29 @@
 
     // Quality. Once for each video, so that another choice in the player's own menu stays.
     const LEVELS = ['tiny', 'small', 'medium', 'large', 'hd720', 'hd1080', 'hd1440', 'hd2160', 'hd2880', 'highres'], SET = 'onlytube-quality-set';
-    let quality = null, tries = 0, trying = null;
+    // Enough for when nobody looks, without the worse sound that comes with the smallest ones.
+    const UNSEEN = 'medium';
+    let before = null, quality = null, tries = 0, trying = null;
     const wasSet = () => { try { return !!localStorage.getItem(SET); } catch (_) { return false; } };
     const noteSet = on => { try { if (on) localStorage.setItem(SET, '1'); else localStorage.removeItem(SET); } catch (_) { /* Set again next time. */ } };
     function setQuality() {
         const own = player(), video = own && playing(own);
         // Not for the small previews in lists.
-        if (!video || !opened() || typeof own.setPlaybackQualityRange !== 'function') return;
-        const wanted = choices.audio && watching() ? 'tiny' : choices.quality, now = `${video} ${wanted}`;
+        if (!video || !opened() && !(page.mini && (page.away || before)) || typeof own.setPlaybackQualityRange !== 'function') return;
+        const sound = choices.audio && (watching() || page.mini), chosen = sound ? 'tiny' : choices.quality;
+        const less = page.away && !(LEVELS.includes(chosen) && LEVELS.indexOf(chosen) < LEVELS.indexOf(UNSEEN)), wanted = less ? UNSEEN : chosen, now = `${video} ${wanted}`;
         if (now === quality) return;
+        if (!page.away && before) {
+            // Back to what the video had, which may come from the player's own menu.
+            const { video: of, level, chosen: then } = before;
+            before = null;
+            if (of === video && then === chosen && [...LEVELS, 'auto'].includes(level)) {
+                own.setPlaybackQualityRange(level, level);
+                noteSet(level !== 'auto');
+                quality = now;
+                return;
+            }
+        }
         if (!LEVELS.includes(wanted)) {
             // Back to YouTube's own choice, but only from one that was made here.
             if (wasSet()) { own.setPlaybackQualityRange('auto', 'auto'); noteSet(false); }
@@ -42,6 +56,12 @@
             return;
         }
         const best = offered.findLast(level => LEVELS.indexOf(level) <= LEVELS.indexOf(wanted)) || offered[0];
+        if (less) {
+            // The next video in a list starts without a choice of its own.
+            const level = quality === `${video} ${chosen}` ? read(own, 'getPreferredQuality') : undefined;
+            before = { video, chosen, level };
+            if (LEVELS.includes(level) && LEVELS.indexOf(level) <= LEVELS.indexOf(best)) { quality = now; return; }
+        }
         own.setPlaybackQualityRange(best, best);
         noteSet(true);
         quality = now;

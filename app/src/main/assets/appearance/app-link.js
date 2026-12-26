@@ -25,7 +25,7 @@
         if (level < 1) fade();
     }, true);
 
-    const page = globalThis.onlytubePage = { texts: {}, sleeping: false, sleepsAt: 0, sleepLabel: '', changes: new Set(), small: false, restUntil: 0, pip: null, connected: null, mini: null, back: null };
+    const page = globalThis.onlytubePage = { texts: {}, sleeping: false, sleepsAt: 0, sleepLabel: '', changes: new Set(), small: false, away: false, restUntil: 0, pip: null, connected: null, mini: null, back: null };
     page.say = english => page.texts[english] || english;
     page.tell = message => {
         if (!port) return false;
@@ -60,6 +60,8 @@
         }
         else if (message?.type === 'volume' && Number.isFinite(message.level)) { level = Math.min(1, Math.max(0, message.level)); fade(); return; }
         else if (message?.type === 'pip') { showSmall(message.enabled === true); return; }
+        // Nobody sees the page, so only the sound matters.
+        else if (message?.type === 'away') page.away = message.enabled === true;
         // The app is about to pause the video, and means it.
         else if (message?.type === 'rest') { page.restUntil = Date.now() + 2000; return; }
         else if (message?.type === 'back') { if (page.back) { page.tell({ back: true }); page.back(); } return; }

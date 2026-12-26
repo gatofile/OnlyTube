@@ -48,11 +48,11 @@ public final class SmokeInstrumentation extends Instrumentation {
         return log.substring(Math.max(0, log.lastIndexOf("App: started, version"))).contains("Page: loaded");
     }
 
-    /** Visible, focused, times drawn, frames of the video, paused. */
+    /** Visible, focused, times drawn, frames of the video, paused, AV1 offered. */
     private String[] noticed() { return pageTitle.split(" "); }
 
     private static boolean movedOn(String[] before, String[] after) {
-        return before.length == 5 && after.length == 5 && Integer.parseInt(after[2]) > Integer.parseInt(before[2]) + 10
+        return before.length == 6 && after.length == 6 && Integer.parseInt(after[2]) > Integer.parseInt(before[2]) + 10
             && Integer.parseInt(after[3]) > Integer.parseInt(before[3]) + 10;
     }
 
@@ -151,7 +151,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 // The browser counts the frames from zero again when the video starts over.
                 "let frames=0,counted=0;setInterval(()=>{const v=document.querySelector('video'),now=v.getVideoPlaybackQuality().totalVideoFrames;" +
                 "frames+=now<counted?now:now-counted;counted=now;document.title=" +
-                "[document.visibilityState,document.hasFocus(),drawn,frames,v.paused].join(' ')},500);" +
+                "[document.visibilityState,document.hasFocus(),drawn,frames,v.paused,MediaSource.isTypeSupported('video/mp4; codecs=\"av01.0.08M.08\"')].join(' ')},500);" +
                 "document.querySelector('video').play();</script></body></html>";
             String uri = "data:text/html;base64," + Base64.encodeToString(html.getBytes(java.nio.charset.StandardCharsets.UTF_8), Base64.NO_WRAP);
             runOnMainSync(() -> {
@@ -193,7 +193,11 @@ public final class SmokeInstrumentation extends Instrumentation {
             SystemClock.sleep(3_000L);
             await(() -> app.playing && activity.isInPictureInPictureMode(), "The video did not play on in picture-in-picture");
             // Playing is not enough: the page has to be drawn, and the picture has to move.
-            await(() -> noticed().length == 5, "The test page said nothing: " + pageTitle);
+            await(() -> noticed().length == 6, "The test page said nothing: " + pageTitle);
+            // A phone that decodes AV1 with its processor must not be sent any.
+            await(() -> app.decoding != null, "The app does not know what the phone decodes");
+            android.util.Log.i("OnlyTubeTest", "Video decoding: " + app.decoding + ", the page is offered AV1: " + noticed()[5]);
+            check(noticed()[5].equals(String.valueOf(app.decoding.offersAv1())), "The page is offered the wrong videos: " + pageTitle + ", " + app.decoding);
             for (int round = 0; round < 2; round++) {
                 String[] before = noticed();
                 // A slow device tells it late; a picture that stands still never gets further.
@@ -232,6 +236,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             AtomicBoolean stillPlaying = new AtomicBoolean();
             runOnMainSync(() -> stillPlaying.set(app.playing && !activity.isInPictureInPictureMode()));
             check(stillPlaying.get(), "Audio must continue in the background without PiP");
+            await(() -> app.phoneUi.away(), "The page was not told that nobody looks");
+            check(app.playing, "The sound stopped when the picture got smaller");
             controller.getTransportControls().pause();
             await(() -> !app.playing, "Lock-screen pause did not pause the browser video");
             await(() -> controller.getPlaybackState().getState() == android.media.session.PlaybackState.STATE_PAUSED,
@@ -242,6 +248,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 "Android player did not report resumed playback");
             runOnMainSync(() -> activity.startActivity(intent));
             await(() -> app.playing, "Returning interrupted playback");
+            await(() -> !app.phoneUi.away(), "The page was not told that someone looks again");
             // The sleep timer pauses the video, and the next one is as loud as before.
             runOnMainSync(() -> app.sleepTimer.start(3_000L));
             await(() -> app.sleepTimer.volume() < 1, "The sleep timer did not fade the sound");

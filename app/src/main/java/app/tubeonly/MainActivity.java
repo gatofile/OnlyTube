@@ -1259,6 +1259,7 @@ public final class MainActivity extends Activity {
         app.phoneUi.sendPictureInPicture(on);
         if (on) keepHeldSoon();
         else if (stopped && held) letGo();
+        if (!on && stopped) app.phoneUi.seen(false);
         // Closing the small window ends the video; opening the app from it does not.
         if (!on && stopped) app.pauseVideo();
     }
@@ -1266,6 +1267,7 @@ public final class MainActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         stopped = false;
+        app.phoneUi.seen(true);
         // The small window comes back after the screen was off, without the app being in front.
         if (isInPictureInPictureMode()) hold(true);
     }
@@ -1304,6 +1306,7 @@ public final class MainActivity extends Activity {
             EventLog.i("OnlyTube", "Stopped with a video, small window " + (opening ? "stays" : "gone"));
             if (opening) keepHeldSoon(); else letGo();
         }
+        if (!isInPictureInPictureMode() || !screenOn()) app.phoneUi.seen(false);
         if (!app.playing) app.session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
         super.onStop();
     }

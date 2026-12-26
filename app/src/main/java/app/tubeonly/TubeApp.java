@@ -34,6 +34,7 @@ public final class TubeApp extends Application {
     int pending;
     private int extensionAttempt;
     private boolean extensionsRetried;
+    VideoDecoding decoding;
     private String network = "";
     final SleepTimer sleepTimer = new SleepTimer(this);
     final PhoneUiBridge phoneUi = new PhoneUiBridge(this);
@@ -134,6 +135,7 @@ public final class TubeApp extends Application {
         // The color scheme above does not always reach the pages, and YouTube then draws black text for a white page.
         GeckoPreferenceController.setGeckoPref("layout.css.prefers-color-scheme.content-override", 0, GeckoPreferenceController.PREF_BRANCH_USER)
             .accept(done -> {}, error -> EventLog.w("OnlyTube", "Cannot ask YouTube for its dark colors", error));
+        VideoDecoding.choose(this);
         runtime.warmUp();
         GeckoWebExecutor network = new GeckoWebExecutor(runtime);
         network.speculativeConnect("https://m.youtube.com/");

@@ -20,6 +20,7 @@ final class ProblemReport {
             "\nNetwork: " + app.network() +
             "\nMemory: " + memory(app) +
             "\nBattery: " + battery(app) +
+            "\nVideo decoding: " + (app.decoding == null ? "unknown" : app.decoding) +
             "\nLanguage: " + Texts.code() +
             "\nBlack theme: " + onOff(Theme.black()) + ", accent: " + Theme.NAMES[Theme.choice()] + ", animations: " + onOff(app.animations()) +
             "\n" + app.video +

@@ -38,8 +38,8 @@ const REAL = `<ytm-watch><div id="movie_player" class="html5-video-player" style
 <like-button-view-model><button id="like" aria-label="like this video along with 111,095 other people" style="width:48px;height:48px">L</button></like-button-view-model><dislike-button-view-model><button style="width:48px;height:48px">D</button></dislike-button-view-model></ytm-watch>
 <div id="list" style="position:absolute;z-index:30;top:300px;height:80px;width:400px;overflow-y:auto"><div style="height:900px">More</div></div>
 <script>(() => { const player = document.getElementById('movie_player'), video = document.querySelector('video');
-window.yt = { levels: ['hd1080', 'hd720', 'large', 'tiny', 'auto'], id: new URLSearchParams(location.search).get('v') || location.pathname.split('/')[2], live: false, set: [] };
-Object.assign(player, { getAvailableQualityLevels: () => yt.levels, setPlaybackQualityRange: (a, b) => yt.set.push(a + ' ' + b), getVideoData: () => ({ video_id: yt.id, isLive: yt.live }),
+window.yt = { levels: ['hd1080', 'hd720', 'large', 'tiny', 'auto'], id: new URLSearchParams(location.search).get('v') || location.pathname.split('/')[2], live: false, set: [], level: 'auto' };
+Object.assign(player, { getAvailableQualityLevels: () => yt.levels, getPreferredQuality: () => yt.level, setPlaybackQualityRange: (a, b) => { yt.level = a; yt.set.push(a + ' ' + b); }, getVideoData: () => ({ video_id: yt.id, isLive: yt.live }),
 getPlaybackRate: () => video.playbackRate, setPlaybackRate: rate => { video.playbackRate = rate; } }); })();</script>`;
 const SHORTS = `<a href="/shorts/x" id="link">x</a><ytm-pivot-bar-item-renderer><div class="pivot-shorts">Shorts</div></ytm-pivot-bar-item-renderer><ytm-reel-shelf-renderer>Shelf</ytm-reel-shelf-renderer>
 <grid-shelf-view-model id="grid"><ytm-shorts-lockup-view-model>S</ytm-shorts-lockup-view-model></grid-shelf-view-model><grid-shelf-view-model id="other">Videos</grid-shelf-view-model>
@@ -359,6 +359,49 @@ const asked = [];
     await until(set, ['hd1080 hd1080', 'large large', 'large large'], 'The next video');
     await choose({});
     await until(set, ['hd1080 hd1080', 'large large', 'large large', 'auto auto'], 'Turned off');
+
+    // While nobody looks, a smaller picture; then what there was before, also when that came from the player's own menu.
+    const away = async enabled => { await send({ type: 'away', enabled }); await settle(); };
+    const last = async () => (await set()).at(-1), many = async () => (await set()).length;
+    await open('/watch?v=abcdefghij1&real');
+    await choose({ quality: 'hd1080' });
+    await until(set, ['hd1080 hd1080']);
+    await away(true);
+    assert.deepEqual(await set(), ['hd1080 hd1080', 'tiny tiny'], 'The picture stayed large while nobody looked');
+    await away(false);
+    assert.equal(await last(), 'hd1080 hd1080', 'The quality did not come back');
+    await page.evaluate(() => { yt.levels = ['hd1080', 'hd720', 'large', 'medium', 'tiny', 'auto']; yt.level = 'hd720'; });
+    await away(true);
+    assert.equal(await last(), 'medium medium');
+    await away(false);
+    assert.equal(await last(), 'hd720 hd720', 'The choice in the menu was lost');
+    // The next video starts in the meantime.
+    await away(true);
+    await page.evaluate(() => { yt.id = 'abcdefghij6'; document.body.append(document.createElement('p')); });
+    await settle();
+    assert.equal(await last(), 'medium medium');
+    await away(false);
+    assert.equal(await last(), 'hd1080 hd1080', 'The next video stayed small');
+    // Smaller already, by the menu or by the settings.
+    await page.evaluate(() => { yt.level = 'tiny'; });
+    let times = await many();
+    await away(true);
+    assert.equal(await many(), times, 'The picture became larger');
+    await away(false);
+    assert.equal(await last(), 'tiny tiny');
+    await choose({ quality: 'tiny' });
+    await settle();
+    times = await many();
+    await away(true);
+    await away(false);
+    assert.equal(await many(), times, 'A small picture was changed');
+    // Without a choice in the settings YouTube decides again.
+    await choose({});
+    await settle();
+    await away(true);
+    assert.equal(await last(), 'medium medium');
+    await away(false);
+    assert.equal(await last(), 'auto auto', 'YouTube does not decide any more');
     await open('/');
     await page.evaluate(() => { const player = document.createElement('div'); player.id = 'movie_player'; window.previewed = 0;
         Object.assign(player, { getPlaybackRate: () => 1, getVideoData: () => ({ video_id: 'abcdefghij1' }), getAvailableQualityLevels: () => ['tiny'], setPlaybackQualityRange: () => window.previewed++ }); document.body.append(player); });
@@ -494,5 +537,5 @@ const asked = [];
 
     assert.deepEqual(errors, []);
     await browser.close();
-    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement, Shorts, quality, speed, likes, dislikes, audio only, swipes and pulling to refresh.');
+    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement, Shorts, quality, a smaller picture while nobody looks, speed, likes, dislikes, audio only, swipes and pulling to refresh.');
 })().catch(error => { console.error('FAIL:', error); process.exit(1); });

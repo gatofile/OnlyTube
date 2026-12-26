@@ -20,6 +20,8 @@ public final class PlaybackService extends Service {
     private long lastDuration = -1;
     private android.graphics.Bitmap lastArtwork;
     private boolean waitingForNext;
+    private long lastActions, lastPositionAt;
+    private double lastPosition, lastRate;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable endSession = () -> { if (!app.playing) stopSelf(); waitingForNext = false; };
 
@@ -127,6 +129,9 @@ public final class PlaybackService extends Service {
         if ((app.mediaFeatures & Feature.SEEK_TO) != 0) actions |= PlaybackState.ACTION_SEEK_TO;
         if ((app.mediaFeatures & Feature.NEXT_TRACK) != 0) actions |= PlaybackState.ACTION_SKIP_TO_NEXT;
         if ((app.mediaFeatures & Feature.PREVIOUS_TRACK) != 0) actions |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+        if (!metadataChanged && !acquireFocus && stateKnown && lastPlaying == app.playing && foreground == (app.playing || waitingForNext) &&
+            actions == lastActions && asExpected()) return;
+        lastActions = actions; lastPosition = app.position; lastPositionAt = app.positionUpdatedAt; lastRate = app.playbackRate;
         session.setPlaybackState(new PlaybackState.Builder().setActions(actions)
             .setState(app.playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
                 Math.max(0, (long)(app.position*1000)), app.playing ? (float)app.playbackRate : 0f,
@@ -145,6 +150,12 @@ public final class PlaybackService extends Service {
         stateKnown = true; lastPlaying = app.playing;
     }
 
+    /** The page tells its position again and again. Android counts on by itself, and wakes the notification for each new one. */
+    private boolean asExpected() {
+        if (app.playbackRate != lastRate) return false;
+        double counted = lastPosition + (app.playing ? (app.positionUpdatedAt - lastPositionAt) / 1000.0 * lastRate : 0);
+        return Math.abs(counted - app.position) < 1;
+    }
     private long durationMs() { return Double.isFinite(app.duration) && app.duration > 0 ? (long)(app.duration*1000) : 0; }
     private PendingIntent openApp() {
         return PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class)
