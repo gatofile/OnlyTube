@@ -158,24 +158,34 @@
 
     // Whether a finger is on the video itself, and not on a list or menu above it, which has to scroll.
     function onVideo({ target, touches: [finger] }) {
-        if (!(target instanceof Element) || target.closest('bottom-sheet-container, [role="dialog"], [role="menu"], [role="slider"], input')) return false;
+        if (!(target instanceof Element) || target.closest('bottom-sheet-container, [role="dialog"], [role="menu"], [role="slider"], input, [class*="ProgressBar"], [class*="progress-bar"], [class*="scrubber"]')) return false;
         for (let part = target; part && part !== document.body && part !== root; part = part.parentElement)
             if (part.scrollHeight > part.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(part).overflowY)) return false;
-        return [...document.querySelectorAll('video')].some(video => {
+        return [...document.querySelectorAll('video, #player')].some(video => {
             const box = video.getBoundingClientRect();
             return box.width > 0 && finger.clientX >= box.left && finger.clientX <= box.right && finger.clientY >= box.top && finger.clientY <= box.bottom;
         });
     }
+    let swiped = false, side = null;
     window.addEventListener('touchstart', event => {
-        if (!choices.swipe || !event.isTrusted || !page.fills()) return;
-        filled = true;
-        page.tell({ swipe: event.touches.length === 1 && onVideo(event) });
+        side = null;
+        if (!choices.swipe || !event.isTrusted || !page.large()) return;
+        const [finger] = event.touches, swipe = event.touches.length === 1 && onVideo(event);
+        if (swipe && page.onSide(finger)) side = { x: finger.clientX, y: finger.clientY };
+        swiped = true;
+        page.tell({ swipe });
     }, { capture: true, passive: true });
-    // After that the phone has its own brightness again.
-    let filled = false;
+    // Until the app takes the finger, the page stays where it is.
+    window.addEventListener('touchmove', event => {
+        if (!side) return;
+        const [finger] = event.touches, x = Math.abs(finger.clientX - side.x), y = Math.abs(finger.clientY - side.y);
+        if (event.touches.length > 1 || x > 16 && x > y) side = null;
+        else if (y > x && event.cancelable) event.preventDefault();
+    }, { capture: true, passive: false });
+    // After the video the phone has its own brightness again.
     function showBrightness() {
-        if (!filled || page.fills()) return;
-        filled = false;
+        if (!swiped || page.large()) return;
+        swiped = false;
         page.tell({ swipesOver: true });
     }
 

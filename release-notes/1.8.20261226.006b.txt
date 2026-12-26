@@ -1,0 +1,3 @@
+• Swiping for brightness or volume no longer moves the video
+• Brightness and volume now also work without fullscreen: swipe up or down on the left or right side of the video
+• To send a video to the mini player, pull it down by the middle

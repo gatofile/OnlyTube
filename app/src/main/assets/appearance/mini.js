@@ -451,9 +451,7 @@
         drag = null;
         const [finger] = event.touches, target = event.target;
         if (!event.isTrusted || event.touches.length !== 1 || !watching() || page.fullscreen() || page.small || !(target instanceof Element) || target.closest(NOT_HERE)) return;
-        // The sides are for brightness and volume.
-        const side = finger.clientX / innerWidth;
-        if (choices.swipe && (side < .35 || side > .65) && page.fills()) return;
+        if (page.onSide(finger)) return;
         const box = boxOf(document.querySelector(PLACE)) || boxOf(document.querySelector(AROUND + ' ' + PLAYER)), around = document.querySelector(AROUND)?.getBoundingClientRect();
         if (!box || !around || !target.closest(AROUND) && !target.closest('#player-control-container, #player-control-overlay')) return;
         drag = { id: finger.identifier, x: finger.clientX, y: finger.clientY, on: false, part: 0, target, path: [[performance.now(), finger.clientY]],

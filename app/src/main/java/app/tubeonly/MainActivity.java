@@ -879,7 +879,7 @@ public final class MainActivity extends Activity {
         qualities[1] = list.entry(R.drawable.ic_settings_mobile, "Quality on mobile data", VideoChoices.label(video.quality(true)), "onlytube-quality-mobile", open.apply(() -> qualitySettings(true)));
         showQualities.run();
         videoToggle(list.toggle(R.drawable.ic_settings_speed, "Remember playback speed", "New videos play at the speed you last chose", "onlytube-speed", video.on(VideoChoices.SPEED)), VideoChoices.SPEED, null);
-        videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "In fullscreen: brightness on the left, volume on the right", "onlytube-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES, null);
+        videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "On the video: brightness on the left, volume on the right", "onlytube-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES, null);
         videoToggle(list.toggle(R.drawable.ic_settings_hold, "Hold for 2x speed", "Hold a finger on the video to play it twice as fast", "onlytube-hold", video.on(VideoChoices.HOLD)), VideoChoices.HOLD, null);
         list.entry(R.drawable.ic_settings_skip, "Double tap to skip", VideoChoices.skipLabel(video.skip()), "onlytube-skip", open.apply(this::skipSettings));
         View[] side = new View[1];

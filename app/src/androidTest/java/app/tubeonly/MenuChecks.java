@@ -350,7 +350,7 @@ final class MenuChecks {
         audio.setStreamVolume(stream, loudest / 2, 0);
         int middle = audio.getStreamVolume(stream);
         java.util.function.Supplier<Float> brightness = () -> onMain(() -> activity.getWindow().getAttributes().screenBrightness);
-        swipe(.1f, .4f, .6f, true, null);
+        swipe(.1f, .4f, .6f, false, null);
         check(brightness.get() < 0, "A swipe on a page changed the brightness");
         test.runOnMainSync(() -> activity.setPlayerFullscreen(true));
         SystemClock.sleep(3_000L);
@@ -450,11 +450,22 @@ final class MenuChecks {
         while (SystemClock.elapsedRealtime() < deadline && !onMain(() -> app.playing)) SystemClock.sleep(500L);
         boolean played = onMain(() -> app.playing);
         Log.i("OnlyTubeTest", "Leaving a video that " + (played ? "plays" : "does not play"));
+        if (played) {
+            // The page itself says here that the finger is on the video, which stays large.
+            boolean swipes = onMain(() -> app.video.on(VideoChoices.SWIPES));
+            test.runOnMainSync(() -> app.video.turn(VideoChoices.SWIPES, true));
+            SystemClock.sleep(1_000L);
+            swipe(.12f, .2f, .5f, false, "swipe-on-youtube-video");
+            check(onMain(() -> activity.getWindow().getAttributes().screenBrightness) >= 0, "A swipe on YouTube's video did not change the brightness");
+            check(onMain(() -> app.videoPage), "A swipe for brightness left the video");
+            test.runOnMainSync(() -> app.video.turn(VideoChoices.SWIPES, swipes));
+        }
         test.runOnMainSync(activity::onBackPressed);
         await(() -> !app.videoPage, "Back did not leave the video");
         SystemClock.sleep(3_000L);
         shot("youtube-after-video");
         check(onMain(() -> app.homePage), "Back did not show the page before the video");
+        check(onMain(() -> activity.getWindow().getAttributes().screenBrightness) < 0, "The brightness of the video stayed after it");
         if (!played) return;
         check(onMain(() -> app.playing), "The video stopped when it moved to the corner");
         // A touch on the small video opens it again, and it plays on.

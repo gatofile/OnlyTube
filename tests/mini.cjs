@@ -422,8 +422,19 @@ render();
                 await page.waitForFunction(() => !document.querySelector('#player-container-id').style.transform);
                 return [moved, (await page.evaluate(() => window.app.told)).some(m => m.swipe === true)];
             };
-            assert.deepEqual(await swiped(40), [true, false], 'Upright');
-            // On its side, without fullscreen: the sides for that, the middle for the small player.
+            // The sides for that, the middle for the small player. The page behind stays too.
+            for (const [x, wanted] of [[40, [false, true]], [200, [true, true]], [360, [false, true]]]) assert.deepEqual(await swiped(x), wanted, 'Upright at ' + x);
+            await page.evaluate(() => { document.querySelector('ytm-watch').style.height = '3000px'; });
+            const place = await page.evaluate(() => scrollY);
+            await t.drag(250, 70, 40);
+            await t.touch('touchEnd');
+            await page.waitForTimeout(200);
+            assert.equal(await page.evaluate(() => scrollY), place, 'The page moves with the finger');
+            // Without that choice the whole video goes to the corner.
+            await t.choose({ swipe: false });
+            assert.deepEqual(await swiped(40), [true, false], 'Off');
+            await t.choose({ swipe: true });
+            // On its side, without fullscreen.
             await page.setViewportSize({ width: 800, height: 360 });
             await page.waitForTimeout(300);
             for (const [x, wanted] of [[60, [false, true]], [350, [true, true]]]) assert.deepEqual(await swiped(x), wanted, 'On its side at ' + x);
@@ -434,11 +445,16 @@ render();
             await page.evaluate(() => { window.app.told.length = 0; document.querySelector('h1').onclick = () => document.querySelector('#player-container-id').requestFullscreen(); });
             await page.setViewportSize({ width: 400, height: 800 });
             await page.waitForTimeout(400);
-            assert((await page.evaluate(() => window.app.told)).some(m => m.swipesOver), 'The phone does not get its brightness back');
             await page.click('h1');
             await page.waitForFunction(() => document.fullscreenElement);
             assert.deepEqual(await swiped(60), [false, true], 'Fullscreen');
-            await page.evaluate(() => document.exitFullscreen());
+            await page.evaluate(() => { window.app.told.length = 0; return document.exitFullscreen(); });
+            await page.waitForTimeout(300);
+            assert(!(await page.evaluate(() => window.app.told)).some(m => m.swipesOver), 'The brightness goes back although the video is still here');
+            await t.back();
+            await page.waitForFunction(() => location.pathname === '/results');
+            await page.waitForTimeout(400);
+            assert((await page.evaluate(() => window.app.told)).some(m => m.swipesOver), 'The phone does not get its brightness back');
             return t;
         },
         async 'a swipe down'() {

@@ -15,7 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-/** Holds the page. On a video that fills the screen, a finger up or down the left side changes the brightness, and the right side the volume. */
+/** Holds the page. On the large video, a finger up or down the left side changes the brightness, and the right side the volume. */
 final class VideoSwipes extends FrameLayout {
     private static final int NONE = 0, WATCHING = 1, BRIGHTNESS = 2, VOLUME = 3;
     private static final long LONG_PRESS = 350L, SHOWN = 700L;
@@ -52,7 +52,7 @@ final class VideoSwipes extends FrameLayout {
     /** The page says whether the finger that has just come down is on the video, and not on a menu above it. */
     void touchesVideo(boolean video) { onVideo = video; }
 
-    /** The page says that the video no longer fills the screen, which it also does on a phone on its side without fullscreen. */
+    /** The page says that the large video is gone. Without fullscreen nothing else tells. */
     void over() { if (!fullscreen) fullscreen(false); }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
@@ -64,7 +64,7 @@ final class VideoSwipes extends FrameLayout {
             downAt = event.getEventTime();
             float edge = dp(40), side = downX / Math.max(1, getWidth());
             // Android's own swipes begin at the edges, and the middle belongs to YouTube.
-            state = (fullscreen || getWidth() > getHeight()) && activity.app.video.on(VideoChoices.SWIPES) && !activity.isInPictureInPictureMode() &&
+            state = activity.app.video.on(VideoChoices.SWIPES) && !activity.isInPictureInPictureMode() &&
                 downY > edge && downY < getHeight() - edge && (side < .35f || side > .65f) ? WATCHING : NONE;
         } else if (action == MotionEvent.ACTION_POINTER_DOWN && state == WATCHING) state = NONE;
         else if (action == MotionEvent.ACTION_MOVE && state == WATCHING) {
@@ -94,7 +94,7 @@ final class VideoSwipes extends FrameLayout {
     }
 
     private void move(float y) {
-        level = Math.max(0, Math.min(1, startLevel + (startY - y) / (getHeight() * .7f)));
+        level = Math.max(0, Math.min(1, startLevel + (startY - y) / (Math.min(getWidth(), getHeight()) * .7f)));
         if (state == BRIGHTNESS) setBrightness(Math.max(.01f, level));
         else {
             int wanted = Math.round(level * loudest());

@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261226.006b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T12:43:31Z",
+  "body": "• Swiping for brightness or volume no longer moves the video\n• Brightness and volume now also work without fullscreen: swipe up or down on the left or right side of the video\n• To send a video to the mini player, pull it down by the middle"
+ },
+ {
   "tag_name": "v1.8.20261226.005b",
   "draft": false,
   "prerelease": true,
