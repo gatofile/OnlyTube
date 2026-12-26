@@ -108,7 +108,7 @@ render();
         window.app = { told: [], asked: [], send: message => heard.forEach(listener => listener(message)) };
         window.browser = { runtime: { sendNativeMessage: async (_, message) => { window.app.asked.push(message); }, connectNative: () => ({ onMessage: { addListener: f => heard.push(f) }, onDisconnect: { addListener() {} }, postMessage: m => window.app.told.push(m), disconnect() {} }) } };
     });
-    for (const name of ['player-hook.js', 'theme.js', 'app-link.js', 'choices.js', 'motion.js', 'mini.js']) await context.addInitScript(read(name));
+    for (const name of ['player-hook.js', 'lists.js', 'theme.js', 'app-link.js', 'choices.js', 'motion.js', 'mini.js']) await context.addInitScript(read(name));
 
     const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false, mini: true, skip: 10, hold: true };
     const MINI = '#onlytube-mini';
@@ -230,6 +230,13 @@ render();
             await page.waitForFunction(() => location.pathname === '/');
             await t.inCorner();
             const feeds = await page.evaluate(() => window.yt.feeds);
+            // A finger on the small video means that video, and not Home behind it.
+            await t.drag(650, 780, 290);
+            assert.equal(await page.locator('#onlytube-pull').count(), 0, 'The small video pulls Home down');
+            await t.touch('touchEnd');
+            await page.waitForTimeout(300);
+            assert.equal(await page.evaluate(() => window.yt.feeds), feeds, 'A swipe on the small video brings new videos');
+            await t.inCorner();
             await t.drag(200, 420);
             await t.touch('touchEnd');
             await page.waitForFunction(before => window.yt.feeds === before + 1, feeds);

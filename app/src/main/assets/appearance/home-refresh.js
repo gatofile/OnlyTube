@@ -3,7 +3,7 @@
     const logo = 'ytm-mobile-topbar-renderer .mobile-topbar-logo, '
         + 'ytm-mobile-topbar-renderer .mobile-topbar-header-endpoint, '
         + 'ytm-mobile-topbar-renderer [aria-label="YouTube Home"]';
-    const blocked = 'input,textarea,select,[contenteditable="true"],[role="dialog"],[aria-modal="true"]';
+    const blocked = 'input,textarea,select,[contenteditable="true"],[role="dialog"],[aria-modal="true"],#onlytube-mini';
     const isHome = () => location.pathname === '/' && !document.fullscreenElement;
     let pull = null;
     let lastRefresh = -Infinity;
@@ -40,9 +40,13 @@
             link.href = '/';
             link.hidden = true;
             (document.querySelector('ytm-app') || document.body).append(link);
+            document.dispatchEvent(new Event('onlytube-refresh'));
             link.click();
             link.remove();
-            const done = () => { came.disconnect(); clearTimeout(last); showPull(0); }, came = new MutationObserver(done), last = setTimeout(done, 5000);
+            const first = () => document.querySelector('.page-container a[href*="/watch?"]'), before = first(), address = before?.href;
+            const done = () => { came.disconnect(); clearTimeout(last); showPull(0); }, last = setTimeout(done, 5000);
+            // Pictures that load in the old list are not the answer.
+            const came = new MutationObserver(() => { const now = first(); if (now && (now !== before || now.href !== address)) done(); });
             if (videos) came.observe(videos, { childList: true, subtree: true });
             return;
         }

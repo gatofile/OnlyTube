@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261226.002b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T08:45:42Z",
+  "body": "• Leaving a video, by a swipe down or the back gesture, no longer brings new videos: Home, Subscriptions and your search stay as they were, at the same place in the list\n• New videos on Home come when you pull it down, also while a video plays in the corner\n• A swipe down on the small video no longer refreshes Home behind it\n• The circle stays until the new videos are there when you pull Home down"
+ },
+ {
   "tag_name": "v1.8.20261226.001b",
   "draft": false,
   "prerelease": true,
