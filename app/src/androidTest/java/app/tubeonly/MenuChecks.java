@@ -253,9 +253,9 @@ final class MenuChecks {
         checkDarkPage("YouTube with the black theme");
     }
 
-    private static final String[] CHOICES = {VideoChoices.QUALITY, VideoChoices.SPEED, VideoChoices.SWIPES, VideoChoices.HOLD, VideoChoices.MINI, VideoChoices.DISLIKES, VideoChoices.AUDIO, VideoChoices.HIDE_SHORTS};
-    private static final String[] SWITCHES = {"onlytube-quality", "onlytube-speed", "onlytube-swipes", "onlytube-hold", "onlytube-mini", "onlytube-dislikes", "onlytube-audio", "onlytube-hide-shorts"};
-    private static boolean byDefault(String choice) { return !VideoChoices.AUDIO.equals(choice) && !VideoChoices.HIDE_SHORTS.equals(choice); }
+    private static final String[] CHOICES = {VideoChoices.QUALITY, VideoChoices.SPEED, VideoChoices.SWIPES, VideoChoices.HOLD, VideoChoices.MINI_LEFT, VideoChoices.MINI, VideoChoices.ORIGINAL_TITLES, VideoChoices.DISLIKES, VideoChoices.AUDIO, VideoChoices.HIDE_SHORTS};
+    private static final String[] SWITCHES = {"onlytube-quality", "onlytube-speed", "onlytube-swipes", "onlytube-hold", "onlytube-mini-left", "onlytube-mini", "onlytube-original-titles", "onlytube-dislikes", "onlytube-audio", "onlytube-hide-shorts"};
+    private static boolean byDefault(String choice) { return !VideoChoices.AUDIO.equals(choice) && !VideoChoices.HIDE_SHORTS.equals(choice) && !VideoChoices.MINI_LEFT.equals(choice); }
 
     private void show(String tag) {
         test.runOnMainSync(() -> {
@@ -298,6 +298,13 @@ final class MenuChecks {
         load("https://m.youtube.com/results?search_query=music", "results-without-shorts");
         fromPage("{\"speed\":1.5}");
         await(() -> app.video.speed() == 1.5, "The speed was not kept");
+        test.runOnMainSync(() -> { app.title = "Ein Lied"; app.artist = "Someone"; });
+        fromPage("{\"titles\":{\"was\":\"Ein Lied\",\"now\":\"A song\"}}");
+        await(() -> "A song".equals(app.shownTitle()), "The original title is not shown");
+        test.runOnMainSync(() -> app.title = "Another one");
+        check("Another one".equals(app.shownTitle()), "The next video has the title of the one before");
+        fromPage("{\"titles\":{\"was\":\"\",\"now\":\"\"}}");
+        await(() -> !app.shownTitle().equals("A song"), "The original title stayed");
     }
 
     /** A message like the page's own. */

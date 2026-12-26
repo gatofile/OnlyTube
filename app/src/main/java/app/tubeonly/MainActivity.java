@@ -882,7 +882,18 @@ public final class MainActivity extends Activity {
         videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "In fullscreen: brightness on the left, volume on the right", "onlytube-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES, null);
         videoToggle(list.toggle(R.drawable.ic_settings_hold, "Hold for 2x speed", "Hold a finger on the video to play it twice as fast", "onlytube-hold", video.on(VideoChoices.HOLD)), VideoChoices.HOLD, null);
         list.entry(R.drawable.ic_settings_skip, "Double tap to skip", VideoChoices.skipLabel(video.skip()), "onlytube-skip", open.apply(this::skipSettings));
-        videoToggle(list.toggle(R.drawable.ic_settings_mini, "Mini player", "When you leave a video, it keeps playing small in the corner", "onlytube-mini", video.on(VideoChoices.MINI)), VideoChoices.MINI, null);
+        View[] side = new View[1];
+        Runnable showSide = () -> {
+            // The whole line, which turns the switch too.
+            View line = (View)side[0].getParent();
+            for (View part : new View[]{side[0], line}) part.setEnabled(video.on(VideoChoices.MINI));
+            line.setAlpha(line.isEnabled() ? 1 : .4f);
+        };
+        videoToggle(list.toggle(R.drawable.ic_settings_mini, "Mini player", "When you leave a video, it keeps playing small in the corner", "onlytube-mini", video.on(VideoChoices.MINI)), VideoChoices.MINI, showSide);
+        side[0] = list.toggle(R.drawable.ic_settings_mini_left, "Mini player on the left", "In the left corner instead of the right one", "onlytube-mini-left", video.on(VideoChoices.MINI_LEFT));
+        videoToggle((Switch)side[0], VideoChoices.MINI_LEFT, null);
+        showSide.run();
+        videoToggle(list.toggle(R.drawable.ic_settings_titles, "Original titles", "Titles as they were written, not translated", "onlytube-original-titles", video.on(VideoChoices.ORIGINAL_TITLES)), VideoChoices.ORIGINAL_TITLES, null);
         videoToggle(list.toggle(R.drawable.ic_settings_dislike, "Like and dislike counts", "How many people liked or disliked a video", "onlytube-dislikes", video.on(VideoChoices.DISLIKES)), VideoChoices.DISLIKES, null);
         videoToggle(list.toggle(R.drawable.ic_settings_audio, "Audio only", "A cover instead of the video, to save data", "onlytube-audio", video.on(VideoChoices.AUDIO)), VideoChoices.AUDIO, null);
         videoToggle(list.toggle(R.drawable.ic_settings_shorts, "Hide Shorts", "No Shorts in lists, search and the bar below", "onlytube-hide-shorts", video.on(VideoChoices.HIDE_SHORTS)), VideoChoices.HIDE_SHORTS, null);

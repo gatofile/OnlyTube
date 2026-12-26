@@ -46,7 +46,7 @@
     function corner(ratio) {
         let width = Math.min(240, innerWidth * .5), height = width / ratio;
         if (ratio < 1) { height = Math.min(230, innerHeight * .3); width = Math.max(112, height * ratio); }
-        return { left: innerWidth - 12 - width, top: innerHeight - bottom() - height, width, height };
+        return { left: choices.miniLeft ? 12 : innerWidth - 12 - width, top: innerHeight - bottom() - height, width, height };
     }
     function put(box, at) { for (const side of ['left', 'top', 'width', 'height']) box.style[side] = at[side] + 'px'; }
     function settle() { if (held && !held.falls && !held.opens && !page.small) put(held.box, corner(held.ratio)); }
@@ -93,6 +93,7 @@
         line.id = 'onlytube-mini-line';
         held.controls = { open, play, end };
         box.append(open, play, end, line);
+        followFinger(held);
         const passed = () => { line.style.transform = `scaleX(${video.duration > 0 && Number.isFinite(video.duration) ? Math.min(1, video.currentTime / video.duration) : 0})`; };
         for (const type of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata']) video.addEventListener(type, () => {
             if (held?.video !== video) return;
@@ -216,6 +217,67 @@
         motion.run(mine.box, [{ transformOrigin: '50% 50%', transform: 'none', opacity: 1 }, { transformOrigin: '50% 50%', transform: 'scale(.6)', opacity: 0 }], 170, 'ease-in').then(() => { if (held === mine) release(); });
     }
 
+    // A finger on the small player. Down, or out at the side where it is, takes it away like the cross; up opens the video.
+    const SLACK = 10, FLICK = .3;
+    function followFinger(mine) {
+        const { box } = mine, listen = (type, use, passive) => box.addEventListener(type, event => { if (event.isTrusted) use(event); }, { passive });
+        let hand = null;
+        const out = () => choices.miniLeft ? -1 : 1;
+        const place = (x, y) => { box.style.transform = x || y ? `translate(${x}px, ${y}px)` : ''; };
+        function back() {
+            const from = box.style.transform;
+            hand = null;
+            place(0, 0);
+            if (from && moves()) box.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: THROWN });
+        }
+        listen('touchstart', event => {
+            if (hand?.way) back();
+            const [finger] = event.touches;
+            hand = event.touches.length === 1 && !mine.opens && !mine.closes ? { id: finger.identifier, x: finger.clientX, y: finger.clientY, way: null, far: 0, path: [[performance.now(), 0]] } : null;
+        }, true);
+        listen('touchmove', event => {
+            if (!hand || held !== mine || mine.opens || mine.closes) return;
+            const finger = [...event.touches].find(({ identifier }) => identifier === hand.id);
+            if (!finger || event.touches.length > 1) { back(); return; }
+            const right = finger.clientX - hand.x, down = finger.clientY - hand.y;
+            if (!hand.way) {
+                if (Math.hypot(right, down) < SLACK) return;
+                hand.way = Math.abs(right) > Math.abs(down) ? 'side' : down > 0 ? 'down' : 'up';
+            }
+            event.preventDefault();
+            // How far it is on its way. The other way it hardly moves.
+            const far = hand.far = hand.way === 'side' ? right * out() : hand.way === 'down' ? down : -down;
+            const shown = far > 0 ? Math.max(0, far - SLACK) : far * .15;
+            if (hand.way === 'side') place(shown * out(), 0); else place(0, hand.way === 'down' ? shown : -shown);
+            hand.path.push([performance.now(), far]);
+            hand.path = hand.path.filter(([time]) => performance.now() - time < 120);
+        }, false);
+        listen('touchend', event => {
+            if (!hand?.way) { hand = null; return; }
+            // No tap on the button below the finger.
+            event.preventDefault();
+            const { way, far, path } = hand, [time, from] = path[0] || [0, 0], [lastTime, last] = path.at(-1) || [0, 0];
+            const speed = lastTime > time && performance.now() - lastTime < 80 ? (last - from) / (lastTime - time) : 0;
+            const enough = way === 'side' ? box.offsetWidth * .4 : Math.min(70, box.offsetHeight * .5);
+            if (held !== mine || mine.opens || mine.closes || !(far > enough && speed > -.2 || far > 20 && speed > FLICK)) { back(); return; }
+            hand = null;
+            if (way === 'up') expand(); else throwOut(mine, way === 'side' ? out() : 0, speed);
+        }, false);
+        listen('touchcancel', () => { if (hand?.way) back(); hand = null; }, true);
+    }
+    /** Out of the screen, from where the finger let it go. */
+    function throwOut(mine, side, speed) {
+        const { box, element, video } = mine, at = box.getBoundingClientRect(), from = box.style.transform || 'none', edge = 20;
+        mine.closes = true;
+        if (!ask(element, 'pauseVideo')) video.pause();
+        if (!moves()) { release(); return; }
+        const left = side > 0 ? innerWidth - at.left + edge : side < 0 ? -at.right - edge : 0, down = side ? 0 : innerHeight - at.top + edge;
+        const time = Math.min(260, Math.max(120, Math.abs(left || down) / Math.max(speed, .9)));
+        const to = `translate(${left}px, ${down}px)` + (from === 'none' ? '' : ' ' + from);
+        box.toggleAttribute('data-moving', true);
+        motion.run(box, [{ transform: from }, { transform: to }], time, speed > FLICK ? 'linear' : 'ease-in').then(() => { if (held === mine) release(); });
+    }
+
     // Back to the page of the video, at the same second. The small player grows into the place and stays until that one plays.
     function goTo(address) {
         const link = document.createElement('a');
@@ -235,6 +297,8 @@
     async function expand() {
         const mine = held;
         if (!mine || mine.opens || mine.closes) return;
+        // A finger may have moved it.
+        const start = mine.box.style.transform || 'none';
         mine.opens = true;
         const { box, video, id, address } = mine, target = new URL(address, location.href), ended = video.ended || video.duration - video.currentTime < 2;
         const live = !Number.isFinite(video.duration);
@@ -246,7 +310,8 @@
         const to = moves() ? motion.placeOfPlayer() : null, cover = to && motion.coverPage(to);
         mine.ends = ended;
         mine.asked = mine.arrived = false;
-        const grown = to && box.animate([{ transform: 'none' }, { transform: between(pictureIn(to, mine.ratio), corner(mine.ratio)) }], { duration: 380, easing: TRAVEL, fill: 'both' });
+        const grown = to && box.animate([{ transform: start }, { transform: between(pictureIn(to, mine.ratio), corner(mine.ratio)) }], { duration: 380, easing: TRAVEL, fill: 'both' });
+        box.style.removeProperty('transform');
         box.toggleAttribute('data-moving', true);
         if (grown) await begun(grown);
         if (held !== mine) { cover?.remove(); return; }

@@ -320,7 +320,7 @@ const asked = [];
     assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.video-thumbnail-container-large').getBoundingClientRect(); return [b.left, b.right]; }).then(([l, r]) => r - l < 400 || [l, r]), true, 'A picture goes from edge to edge');
 
     // Hide Shorts, off until it is turned on, and right away on the next page.
-    const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false, mini: true, skip: 10, hold: true };
+    const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false, mini: true, miniLeft: false, originalTitles: false, skip: 10, hold: true };
     const choose = more => send({ ...CHOICES, ...more });
     const hidden = () => page.evaluate(() => [...document.querySelectorAll('ytm-pivot-bar-item-renderer:has(.pivot-shorts), ytm-reel-shelf-renderer, #grid, #other, ytm-rich-section-renderer, yt-tab-shape, #short, #long, #home')]
         .filter(part => getComputedStyle(part).display === 'none').length);

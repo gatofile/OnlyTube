@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261226.004b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T10:06:39Z",
+  "body": "• The mini player can sit in the left corner: Settings, More settings, Mini player on the left\n• Swipe the mini player out at its side, or down, to close it\n• Swipe the mini player up to open the video again\n• Titles show as they were written instead of translated by YouTube, in lists, on the video and on the lock screen. You can turn it off in More settings"
+ },
+ {
   "tag_name": "v1.8.20261226.003b",
   "draft": false,
   "prerelease": true,

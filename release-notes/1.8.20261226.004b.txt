@@ -1,0 +1,4 @@
+• The mini player can sit in the left corner: Settings, More settings, Mini player on the left
+• Swipe the mini player out at its side, or down, to close it
+• Swipe the mini player up to open the video again
+• Titles show as they were written instead of translated by YouTube, in lists, on the video and on the lock screen. You can turn it off in More settings

@@ -25,6 +25,7 @@ public final class TubeApp extends Application {
     boolean playing, ready, loading, pagePainted, closing, navigationStarted;
     private String pendingIncomingLink;
     String title = "YouTube", artist = "", error;
+    private String translatedTitle = "", originalTitle = "";
     double position, duration, playbackRate = 1;
     long positionUpdatedAt = SystemClock.elapsedRealtime(), mediaFeatures, artworkGeneration;
     Bitmap artwork;
@@ -208,6 +209,14 @@ public final class TubeApp extends Application {
         session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
         StorageMaintenance.start(this);
         installExtensions();
+    }
+
+    /** The title as it was written, when YouTube says its own translation. The sleep timer follows the video by YouTube's. */
+    String shownTitle() { return !originalTitle.isEmpty() && title.trim().equals(translatedTitle) ? originalTitle : title; }
+    void showOriginalTitle(String translated, String original) {
+        String before = shownTitle();
+        translatedTitle = translated; originalTitle = original;
+        if (!before.equals(shownTitle())) PlaybackService.refresh();
     }
 
     void installExtensions() {

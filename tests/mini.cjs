@@ -110,7 +110,7 @@ render();
     });
     for (const name of ['player-hook.js', 'lists.js', 'theme.js', 'app-link.js', 'choices.js', 'motion.js', 'mini.js']) await context.addInitScript(read(name));
 
-    const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false, mini: true, skip: 10, hold: true };
+    const CHOICES = { type: 'choices', hideShorts: false, quality: '', remember: false, speed: 0, dislikes: false, swipe: false, audio: false, mini: true, miniLeft: false, originalTitles: false, skip: 10, hold: true };
     const MINI = '#onlytube-mini';
     async function start(path, more = {}) {
         const page = await context.newPage(), errors = [];
@@ -181,6 +181,86 @@ render();
             assert.deepEqual([(await t.video()).id, await page.locator(MINI).count()], ['second00002', 0]);
             return t;
         },
+        async 'a finger throws it out, or opens the video'() {
+            const t = await start('/results'), { page } = t;
+            const box = () => page.locator(MINI).boundingBox();
+            const pull = async (right, down, { step = 12, pause = 10, rest = 0, end = false } = {}) => {
+                const at = await box(), x = at.x + at.width / 2, y = at.y + at.height / 2, steps = Math.round(Math.hypot(right, down) / step);
+                await t.touch('touchStart', x, y);
+                for (let i = 1; i <= steps; i++) { await t.touch('touchMove', x + right * i / steps, y + down * i / steps); await page.waitForTimeout(pause); }
+                if (end && !rest) return t.touch('touchEnd');
+                await page.waitForTimeout(rest);
+                if (end) return t.touch('touchEnd');
+                return { x: (await box()).x - at.x, y: (await box()).y - at.y };
+            };
+            const again = async () => { if (await t.path() !== '/watch') await t.watch(); else await t.plays(); await t.back(); await page.waitForFunction(() => location.pathname === '/results'); await page.waitForSelector(MINI + ':not([data-moving])'); };
+            for (const miniLeft of [false, true]) {
+                await t.choose({ miniLeft });
+                const out = miniLeft ? -1 : 1, name = miniLeft ? ' on the left' : ' on the right';
+                await again();
+                const { x, y, width } = await box();
+                assert.deepEqual([Math.round(miniLeft ? x : 400 - x - width), Math.floor(y)], [12, 626], 'The wrong corner' + name);
+                // Not far enough, or the wrong way: it comes back and plays on.
+                for (const [right, down] of [[out * 45, 0], [-out * 150, 0], [0, 40], [0, -40]]) {
+                    const moved = await pull(right, down, { rest: 150 });
+                    if (right === -out * 150) assert(Math.abs(moved.x) < 30, 'It follows the wrong way' + name + ': ' + moved.x);
+                    else assert(Math.sign(moved.x) === Math.sign(right) && Math.sign(moved.y) === Math.sign(down) && Math.hypot(moved.x, moved.y) > 20, 'It does not follow the finger' + name + ': ' + JSON.stringify(moved));
+                    await t.touch('touchEnd');
+                    await page.waitForTimeout(330);
+                    const now = await box();
+                    assert.deepEqual([now.x, now.y, (await t.video()).paused, await t.path(), await page.evaluate(() => scrollY)], [x, y, false, '/results', 0], 'It did not come back' + name);
+                }
+                // Out at its side and down, slowly far enough or with a flick.
+                for (const [right, down, how] of [[out * 110, 0, { rest: 150 }], [out * 60, 0, { step: 20, pause: 0 }], [0, 90, { rest: 150 }], [0, 50, { step: 17, pause: 0 }]]) {
+                    await page.evaluate(() => { window.way = []; const look = () => { const one = document.querySelector('#onlytube-mini'); if (one) { const b = one.getBoundingClientRect(); window.way.push([b.left, b.top, b.right]); requestAnimationFrame(look); } }; look(); });
+                    await pull(right, down, { ...how, end: true });
+                    await page.waitForSelector(MINI, { state: 'detached', timeout: 1500 });
+                    const last = (await page.evaluate(() => window.way)).at(-1), what = JSON.stringify([right, down, last]) + name;
+                    assert(right ? (miniLeft ? last[2] < 60 : last[0] > 340) : last[1] > 730, 'It did not leave the screen: ' + what);
+                    const { paused, home, count } = await t.video();
+                    assert.deepEqual({ paused, home, count, path: await t.path() }, { paused: true, home: 'player', count: 1, path: '/results' }, 'Not closed like the cross does: ' + what);
+                    await again();
+                }
+                // Up, over a button too: only the video opens.
+                await page.evaluate(() => { window.yt.calls = []; });
+                await pull(0, -90, { rest: 100 });
+                await t.touch('touchEnd');
+                await page.waitForSelector(MINI, { state: 'detached' });
+                assert.equal(await t.path(), '/watch', 'It did not open' + name);
+                await t.plays();
+                const { paused, home, count, id } = await t.video();
+                assert.deepEqual({ paused, home, count, id }, { paused: false, home: 'player', count: 1, id: 'first000001' }, 'The video did not go on' + name);
+                assert(!(await page.evaluate(() => window.yt.calls)).some(([name]) => name === 'pauseVideo'), 'It was paused on the way');
+                await page.waitForFunction(() => !document.querySelector('.onlytube-cover'));
+            }
+            // A tap still does what it did, and the other corner is taken at once.
+            await again();
+            await t.choose({ miniLeft: false });
+            await t.inCorner();
+            await page.tap(MINI + '-play');
+            await page.waitForFunction(() => document.querySelector('video').paused);
+            // Without movement.
+            await t.send({ type: 'animations', enabled: false });
+            await pull(120, 0, { rest: 100 });
+            await t.touch('touchEnd');
+            await page.waitForSelector(MINI, { state: 'detached', timeout: 300 });
+            return t;
+        },
+        async 'it goes to the left corner too'() {
+            const t = await start('/results', { miniLeft: true }), { page } = t;
+            await t.watch();
+            await t.drag(100, 420);
+            const around = await page.evaluate(() => document.querySelector('#player').getBoundingClientRect().toJSON());
+            assert(around.left < 13 && around.right < 350, 'The finger does not take it to the left: ' + JSON.stringify(around));
+            await page.evaluate(() => { window.way = []; const look = () => { const one = document.querySelector('#onlytube-mini'); if (one) { const b = one.getBoundingClientRect(); window.way.push([b.left, b.right]); } if (window.way.length < 40) requestAnimationFrame(look); }; look(); });
+            await t.touch('touchEnd');
+            await page.waitForFunction(() => location.pathname === '/results');
+            await page.waitForSelector(MINI + ':not([data-moving])');
+            const way = await page.evaluate(() => window.way);
+            assert(way.every(([left]) => left > -2 && left < 14), 'It leaves the left side on its way: ' + JSON.stringify(way.slice(0, 5)));
+            assert.deepEqual(await page.locator(MINI).boundingBox().then(b => [b.x, b.width].map(Math.round)), [12, 200]);
+            return t;
+        },
         async 'the same video goes on, with its buttons'() {
             const t = await start('/results'), { page } = t;
             await t.watch();
@@ -229,14 +309,20 @@ render();
             await t.back();
             await page.waitForFunction(() => location.pathname === '/');
             await t.inCorner();
-            const feeds = await page.evaluate(() => window.yt.feeds);
+            let feeds = await page.evaluate(() => window.yt.feeds);
             // A finger on the small video means that video, and not Home behind it.
             await t.drag(650, 780, 290);
             assert.equal(await page.locator('#onlytube-pull').count(), 0, 'The small video pulls Home down');
             await t.touch('touchEnd');
             await page.waitForTimeout(300);
             assert.equal(await page.evaluate(() => window.yt.feeds), feeds, 'A swipe on the small video brings new videos');
+            // It went away with that. Home is pulled down with it there.
+            await page.waitForSelector(MINI, { state: 'detached' });
+            await t.watch();
+            await t.back();
+            await page.waitForFunction(() => location.pathname === '/');
             await t.inCorner();
+            feeds = await page.evaluate(() => window.yt.feeds);
             await t.drag(200, 420);
             await t.touch('touchEnd');
             await page.waitForFunction(before => window.yt.feeds === before + 1, feeds);

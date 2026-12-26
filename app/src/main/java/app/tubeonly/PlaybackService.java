@@ -136,16 +136,16 @@ public final class PlaybackService extends Service {
     @android.annotation.SuppressLint({"MissingPermission", "NotificationPermission"})
     private void update(boolean acquireFocus) {
         if (app.closing) return;
-        boolean metadataChanged = !java.util.Objects.equals(lastTitle, app.title) ||
+        boolean metadataChanged = !java.util.Objects.equals(lastTitle, app.shownTitle()) ||
             !java.util.Objects.equals(lastArtist, app.artist) || lastDuration != durationMs() || lastArtwork != app.artwork;
         if (metadataChanged) {
             MediaMetadata.Builder metadata = new MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, app.title)
+                .putString(MediaMetadata.METADATA_KEY_TITLE, app.shownTitle())
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, app.artist)
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs());
             if (app.artwork != null) metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, app.artwork);
             session.setMetadata(metadata.build());
-            lastTitle = app.title; lastArtist = app.artist; lastDuration = durationMs(); lastArtwork = app.artwork;
+            lastTitle = app.shownTitle(); lastArtist = app.artist; lastDuration = durationMs(); lastArtwork = app.artwork;
         }
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE |
             PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP;
@@ -197,7 +197,7 @@ public final class PlaybackService extends Service {
     }
     private Notification notification() {
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_play).setContentTitle(app.title).setContentText(app.artist)
+            .setSmallIcon(R.drawable.ic_play).setContentTitle(app.shownTitle()).setContentText(app.artist)
             .setCategory(Notification.CATEGORY_TRANSPORT).setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openApp()).setOnlyAlertOnce(true).setShowWhen(false)
             .setOngoing(stays()).setColor(Theme.accent)

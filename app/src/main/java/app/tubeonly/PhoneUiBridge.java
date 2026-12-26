@@ -43,6 +43,8 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
             MainActivity phone = app.activity.get();
             if (phone != null) phone.root.touchesVideo(state.optBoolean("swipe"));
         }
+        JSONObject titles = state.optJSONObject("titles");
+        if (titles != null) app.showOriginalTitle(titles.optString("was"), titles.optString("now"));
         if (state.has("back")) app.ui.removeCallbacks(goBack);
         if (state.has("smallVideo")) smallVideo(state.optString("smallVideo"));
     }
@@ -90,7 +92,8 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         send("choices", "hideShorts", video.on(VideoChoices.HIDE_SHORTS), "quality", video.level(app.onMobileData()),
             "remember", video.on(VideoChoices.SPEED), "speed", video.on(VideoChoices.SPEED) ? video.speed() : 0,
             "dislikes", video.on(VideoChoices.DISLIKES), "swipe", video.on(VideoChoices.SWIPES), "audio", video.on(VideoChoices.AUDIO),
-            "mini", video.on(VideoChoices.MINI), "skip", video.skip(), "hold", video.on(VideoChoices.HOLD));
+            "mini", video.on(VideoChoices.MINI), "miniLeft", video.on(VideoChoices.MINI_LEFT),
+            "originalTitles", video.on(VideoChoices.ORIGINAL_TITLES), "skip", video.skip(), "hold", video.on(VideoChoices.HOLD));
     }
     void sendSleepTimer() { send("sleepTimer", "active", app.sleepTimer.active(), "left", app.sleepTimer.left(),
         "label", app.sleepTimer.endOfVideo() ? Texts.t("End of this video") : ""); }
