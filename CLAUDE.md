@@ -34,6 +34,8 @@ Good to know about YouTube's page: the page of a video comes from `/watch?...&pb
 ## Versions
 
 - Names are `1.8.YYYYMMDD.NNNb`. The `b` means pre-release: it is published with `--prerelease --latest=false`, and the latest stable release stays the latest.
+- Without the `b` it is a stable release and becomes the latest: the workflow sees that from the name, and `update-history.py` needs `--stable`. Its notes tell everything since the last stable release, in at most 1500 characters. Users of a beta get it because its `versionCode` is higher.
+- Only 1.8.20261226.007 and what came later is on the releases page. The owner had the older releases deleted and kept their tags. `whats-new.json` still has their notes.
 - The owner says which number comes next. Otherwise it is the next one (`.005b`, `.006b`).
 
 ## Tests
@@ -54,7 +56,7 @@ Where it matters, also look at the real `m.youtube.com`: the copies of it in the
 4. In a second commit, remove `device-lab.yml` again, rename `.github/workflows/build-release-<old version>.yml` to the new version, and replace the old version everywhere in it. Pushing that starts the build, the signing and the update tests. It publishes nothing yet.
 5. Look at both runs every minute. If something fails, find the cause, fix it and run it again. Never skip or weaken a test to get through.
 6. When the six phones and the `release` and `upgrade` jobs are all green, put `<run id of the build> yes` in `release-notes/go-ahead.txt`, commit and push. The run waits for that for 80 minutes, then publishes.
-7. Check that the release is there, is a pre-release, and has its APK. Then remove `go-ahead.txt` and push.
+7. Check that the release is there, is a pre-release (or the latest one, for a stable version), and has its APK. Then remove `go-ahead.txt` and push.
 
 If anything in the app changes after step 4, the phones and the build must run again on the new state.
 

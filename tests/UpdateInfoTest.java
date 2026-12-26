@@ -93,6 +93,14 @@ public final class UpdateInfoTest {
             UpdateInfo.newest(stable,beta,true)!=beta || UpdateInfo.newest(stable,beta,false)!=stable ||
             UpdateInfo.newest(null,beta,false)!=null || UpdateInfo.newest(later,beta,true)!=later)
             throw new AssertionError("Beta selection failed");
+        // The stable 1.8.20261226.007 reaches 1.7.4 and its own betas, whether betas are on or off.
+        String last="1.8.20261226.007b", stableName="1.8.20261226.007";
+        UpdateInfo lastBeta=validate(14,28,last,URL.replace(VERSION,last),PKG).asPrerelease();
+        for (long installed:new long[]{14,16,27,28}) {
+            UpdateInfo found=validate(installed,29,stableName,URL.replace(VERSION,stableName),PKG);
+            if (found==null || found.prerelease || UpdateInfo.newest(found,null,true)!=found || UpdateInfo.newest(found,lastBeta,true)!=found ||
+                UpdateInfo.newest(found,lastBeta,false)!=found) throw new AssertionError("The stable version does not reach "+installed);
+        }
         if (validate(15,15,betaName,URL.replace(VERSION,betaName),PKG)!=null) throw new AssertionError("Installed beta prompted again");
         if (stable.withNotes(null).notes.length()!=0 || stable.withNotes("a".repeat(9000)).notes.length()>1501) throw new AssertionError("Notes are not limited");
         reject(2,"1.8.0.3.4",URL.replace(VERSION,"1.8.0.3.4"),PKG);

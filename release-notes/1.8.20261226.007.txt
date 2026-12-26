@@ -1,0 +1,12 @@
+• Mini player: leave a video and it plays on in a corner, right or left. Swipe it away to close it, up to open it again
+• Picture-in-picture when you leave the app while a video plays
+• Swipe up or down on the video: brightness on the left, volume on the right
+• Default video quality for Wi-Fi and mobile data, and a remembered playback speed
+• Sleep timer, audio only, hide Shorts, like and dislike counts, and original titles instead of translated ones
+• Choose how far a double tap skips, and turn hold for 2x speed on or off
+• Home, searches and the videos below a video stay as they were when you come back
+• New look and animations, black theme, accent colors and 32 languages
+• Faster start and less battery use
+• More reliable playback with the screen off and after calls
+• New settings: reload the player, free up space, report a problem, restore defaults
+• Updates continue where they stopped, show what's new first, and betas are a choice

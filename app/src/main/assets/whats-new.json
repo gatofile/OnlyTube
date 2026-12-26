@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261226.007",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-26T13:51:49Z",
+  "body": "• Mini player: leave a video and it plays on in a corner, right or left. Swipe it away to close it, up to open it again\n• Picture-in-picture when you leave the app while a video plays\n• Swipe up or down on the video: brightness on the left, volume on the right\n• Default video quality for Wi-Fi and mobile data, and a remembered playback speed\n• Sleep timer, audio only, hide Shorts, like and dislike counts, and original titles instead of translated ones\n• Choose how far a double tap skips, and turn hold for 2x speed on or off\n• Home, searches and the videos below a video stay as they were when you come back\n• New look and animations, black theme, accent colors and 32 languages\n• Faster start and less battery use\n• More reliable playback with the screen off and after calls\n• New settings: reload the player, free up space, report a problem, restore defaults\n• Updates continue where they stopped, show what's new first, and betas are a choice"
+ },
+ {
   "tag_name": "v1.8.20261226.007b",
   "draft": false,
   "prerelease": true,

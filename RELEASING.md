@@ -25,9 +25,11 @@ TubeTest.
 2. Write `release-notes/<version>.txt` (1 to 1500 characters) and run
    `python3 scripts/update-history.py <version>`. It saves the notes in the
    app for What's new.
-3. Copy the latest `.github/workflows/build-release-*.yml`, change the version
-   and push it. It builds, signs and tests the app, then publishes a
-   pre-release with the APK and `update.json`. The latest stable release stays
-   the same.
+3. Rename the latest `.github/workflows/build-release-1.8.*.yml`, change the
+   version in it and push it. It builds, signs and tests the app, and waits for
+   `release-notes/go-ahead.txt`. A version that ends in `b` becomes a
+   pre-release and the latest stable release stays the same. Any other version
+   becomes the latest stable release.
 
-Every later stable release needs a higher `versionCode` than the betas before it.
+A stable version works the same way: leave out the `b`, and run
+`python3 scripts/update-history.py --stable <version>`. Every later stable release needs a higher `versionCode` than the betas before it.

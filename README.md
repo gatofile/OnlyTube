@@ -1,6 +1,12 @@
 # OnlyTube
 
-OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock Origin, keeps you signed in between sessions, and supports background audio with silent lock-screen media controls.
+OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock Origin and SponsorBlock, keeps you signed in between sessions, and plays on in the background with silent lock-screen media controls.
+
+- **Mini player:** pull a video down by its middle, or go back, and it plays on in the corner. Swipe it out at its side or down to close it, up or a tap opens it again.
+- **Picture-in-picture** when you leave the app while a video plays.
+- **Brightness and volume:** swipe up or down on the left or right side of the video. The middle and the outer edges leave the video or fullscreen.
+- **Your place is kept:** Home, searches and the videos below a video stay as they were when you come back.
+- **Sleep timer, audio only, default quality, black theme** and more, all in the settings.
 
 ## Download and install
 
@@ -10,8 +16,15 @@ OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock O
 2. If Android asks for permission, enable **Allow from this source** for the app that opened the APK.
 3. Tap **Install**, then open OnlyTube.
 
-If you used OnlyTube 1.6.1 or TubeTest, install the current version manually and sign in
-once. It can sit alongside either older app. Starting in 1.7.2, OnlyTube downloads updates inside the app, verifies the APK checksum, package, version and signer, then opens Android’s installer. Open **You → Settings → OnlyTube settings → Check for updates** or long-press the launcher icon and choose **Settings**. Under **Automatic updates**, choose automatic downloads on unmetered networks or the default ask-first behavior. Android still requires your approval to install. Install over 1.7.1 to preserve sign-in.
+Install a new version over the current one to stay signed in.
+
+### Updates
+
+OnlyTube looks for a new version when it opens and downloads it inside the app. It checks the checksum, package, version and signer, then opens Android's installer. Android always asks you before it installs. To look yourself, open **You → Settings → OnlyTube settings → More settings → Check for updates**.
+
+- **From 1.7.2 or later, and from every beta:** the app finds the newest version by itself.
+- **From 1.7.0 or 1.7.1:** install the newest version by hand, over the current one.
+- **From 1.6.1 or TubeTest:** install the newest version by hand and sign in once. It can sit alongside either older app.
 
 ## Settings
 
@@ -27,7 +40,7 @@ If the browser closes unexpectedly, OnlyTube starts it again.
 
 ### Beta versions
 
-Betas are published as [pre-releases](https://github.com/gatofile/OnlyTube/releases). Version 1.7.4 and older only find stable versions, so install your first beta manually over the current app. Then turn on **Beta updates** in OnlyTube settings to get the next ones.
+Turn on **Beta updates** in OnlyTube settings to get new things early, as [pre-releases](https://github.com/gatofile/OnlyTube/releases). When the stable version that follows is out, the app offers you that one. Turn the switch off to get only stable versions from then on. Versions 1.7.2 to 1.7.4 find only stable versions.
 
 ## Open shared YouTube links
 
