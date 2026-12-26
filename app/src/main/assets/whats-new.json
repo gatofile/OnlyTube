@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261226.001b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T00:14:15Z",
+  "body": "• The row at the top of Home (All, Gaming and so on) no longer shows in the wrong place for a moment when you open or leave a video"
+ },
+ {
   "tag_name": "v1.8.20261225.007b",
   "draft": false,
   "prerelease": true,

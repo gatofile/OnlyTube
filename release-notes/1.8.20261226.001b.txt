@@ -1,0 +1,1 @@
+• The row at the top of Home (All, Gaming and so on) no longer shows in the wrong place for a moment when you open or leave a video

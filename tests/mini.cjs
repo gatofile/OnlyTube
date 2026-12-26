@@ -11,6 +11,7 @@ const LINK = (id, name) => `<ytm-media-item style="display:block;height:260px"><
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;background:#0f0f0f;color:#fff}
 #player-container-id{position:fixed;z-index:2;top:48px;left:0;right:0}#player{position:relative;height:225px;background:#000}#player[hidden]{display:none}
 .html5-video-player{position:absolute;inset:0}.html5-main-video{position:absolute;width:400px;height:225px;left:0;top:0}#overlay{position:absolute;inset:0;z-index:5}
+.page-container{position:relative;top:48px}.rich-grid-sticky-header ytm-feed-filter-chip-bar-renderer{position:fixed;z-index:3;top:48px;left:0;right:0;height:48px;background:#a00}
 ytm-pivot-bar-renderer{position:fixed;z-index:4;bottom:0;left:0;right:0;height:48px;background:#222}</style></head><body><ytm-app>
 <div id="player-container-id"><div id="player" hidden></div><div id="player-control-container"></div></div><div class="page-container"></div><ytm-pivot-bar-renderer><a href="/feed/library" class="you">You</a></ytm-pivot-bar-renderer></ytm-app>
 <script>(() => {
@@ -72,7 +73,7 @@ function render() {
     const { pathname, searchParams } = new URL(location.href);
     if (pathname === '/watch' && yt.blank-- > 0) { page.replaceChildren(); controls.replaceChildren(); place.hidden = true; return; }
     if (pathname === '/watch') {
-        page.innerHTML = '<ytm-watch style="display:block;padding-top:273px"><h1>Video ' + searchParams.get('v') + '</h1><a class="next" href="/watch?v=second00002">Next</a><a class="channel" href="/@someone">Channel</a><div style="height:1500px"></div></ytm-watch>';
+        page.innerHTML = '<ytm-watch style="display:block;padding-top:225px"><h1>Video ' + searchParams.get('v') + '</h1><a class="next" href="/watch?v=second00002">Next</a><a class="channel" href="/@someone">Channel</a><div style="height:1500px"></div></ytm-watch>';
         place.hidden = false;
         if (!document.getElementById('movie_player')) make();
         if (!controls.firstChild) overlay();
@@ -84,7 +85,7 @@ function render() {
         forget?.();
         controls.replaceChildren();
         yt.feeds++;
-        page.innerHTML = '<ytm-search style="display:block;padding-top:60px">${LINK('first000001', 'one')}${LINK('second00002', 'two')}<div style="height:1500px"></div></ytm-search>';
+        page.innerHTML = '<ytm-search style="display:block;padding-top:60px">' + (pathname === '/' ? '<div class="rich-grid-sticky-header"><ytm-feed-filter-chip-bar-renderer>All Gaming</ytm-feed-filter-chip-bar-renderer></div>' : '') + '${LINK('first000001', 'one')}${LINK('second00002', 'two')}<div style="height:1500px"></div></ytm-search>';
     }
 }
 const show = () => setTimeout(render, yt.slow);
@@ -238,6 +239,38 @@ render();
             assert(!(await page.evaluate(() => window.app.asked)).includes('refresh-home'), 'The page loads again, which ends the video');
             await page.click(MINI + '-close');
             await page.waitForSelector(MINI, { state: 'detached' });
+            return t;
+        },
+        async 'the topics of Home stay in their place'() {
+            const t = await start('/'), { page } = t;
+            await t.watch();
+            await page.evaluate(() => {
+                window.seen = [];
+                (function look() {
+                    const topics = document.querySelector('ytm-feed-filter-chip-bar-renderer'), cover = document.querySelector('.onlytube-cover');
+                    if (topics) window.seen.push({ top: Math.round(topics.getBoundingClientRect().top), covered: cover ? Number(getComputedStyle(cover).opacity) : null, opacity: Number(getComputedStyle(topics).opacity) });
+                    requestAnimationFrame(look);
+                })();
+            });
+            for (const how of ['swipe', 'back']) {
+                await page.evaluate(() => { window.seen = []; window.yt.slow = 0; });
+                if (how === 'swipe') { await t.drag(100, 420); await t.touch('touchEnd'); } else await t.back();
+                await page.waitForFunction(() => location.pathname === '/');
+                await t.inCorner();
+                const came = await page.evaluate(() => window.seen);
+                assert(came.length > 5, 'Home was not seen');
+                assert.deepEqual([...new Set(came.map(({ top }) => top))], [48], 'The topics were in another place: ' + how);
+                assert.equal(came.at(-1).opacity, 1);
+                // YouTube takes its time for the page of the video: Home is still there, below the cover.
+                await page.evaluate(() => { window.seen = []; window.yt.slow = 900; });
+                await page.click(MINI + '-open', { position: { x: 90, y: 40 } });
+                await page.waitForSelector(MINI, { state: 'detached' });
+                const left = (await page.evaluate(() => window.seen)).filter(({ covered }) => covered === 1);
+                assert(left.length > 5, 'The cover was not seen');
+                assert.deepEqual(left.filter(({ opacity }) => opacity > .1), [], 'The topics are above the page that opens: ' + how);
+                await t.plays();
+                await page.waitForFunction(() => !document.querySelector('.onlytube-cover'));
+            }
             return t;
         },
         async 'back to the page of the video'() {

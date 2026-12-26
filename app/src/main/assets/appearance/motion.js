@@ -166,8 +166,18 @@
             menus.observe(place, { childList: true, subtree: true });
         }
     }
+    /** Marked before it is first drawn, and for good: another animation later on would start anew. */
+    const marked = new WeakSet();
+    function markHome() {
+        for (const shown of document.querySelector('.page-container')?.children || []) {
+            if (marked.has(shown)) continue;
+            marked.add(shown);
+            if (location.pathname === '/') shown.setAttribute('data-onlytube-home', '');
+        }
+    }
     let pending = false;
     new MutationObserver(() => {
+        markHome();
         if (pending) return;
         pending = true;
         requestAnimationFrame(() => { pending = false; sync(); });
