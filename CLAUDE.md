@@ -35,7 +35,7 @@ Good to know about YouTube's page: the page of a video comes from `/watch?...&pb
 
 - Names are `1.8.YYYYMMDD.NNNb`. The `b` means pre-release: it is published with `--prerelease --latest=false`, and the latest stable release stays the latest.
 - Without the `b` it is a stable release and becomes the latest: the workflow sees that from the name, and `update-history.py` needs `--stable`. Its notes tell everything since the last stable release, in at most 1500 characters. Users of a beta get it because its `versionCode` is higher.
-- Only 1.8.20261226.007 and what came later is on the releases page. The owner had the older releases deleted and kept their tags. `whats-new.json` still has their notes, except 1.6.1.
+- The owner wants only 1.8.20261226.007 and what came later on the releases page, with the tags of the older ones kept. A cloud session is not allowed to delete releases, so the owner does that. `whats-new.json` keeps the notes of deleted versions, except 1.6.1.
 - The owner says which number comes next. Otherwise it is the next one (`.005b`, `.006b`).
 
 ## Tests
