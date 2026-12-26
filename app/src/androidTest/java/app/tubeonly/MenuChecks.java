@@ -326,9 +326,16 @@ final class MenuChecks {
         long down = SystemClock.uptimeMillis();
         touch(down, android.view.MotionEvent.ACTION_DOWN, x, top + height * from);
         if (onVideo) fromPage("{\"swipe\":true}");
-        for (int i = 1; i <= 20; i++) { touch(down, android.view.MotionEvent.ACTION_MOVE, x, top + height * (from + (to - from) * i / 20)); SystemClock.sleep(10); }
-        touch(down, android.view.MotionEvent.ACTION_UP, x, top + height * to);
+        // The finger has the same speed on every phone. A busy one would otherwise make it rest first, which is the hold for 2x.
+        long third = 0;
+        for (int i = 1; i <= 20; i++) {
+            touch(down, down + i * 10L, android.view.MotionEvent.ACTION_MOVE, x, top + height * (from + (to - from) * i / 20));
+            if (i == 3) third = SystemClock.uptimeMillis() - down;
+            SystemClock.sleep(10);
+        }
+        touch(down, down + 210L, android.view.MotionEvent.ACTION_UP, x, top + height * to);
         test.waitForIdleSync();
+        Log.i("OnlyTubeTest", "Swipe at " + side + ": the phone needed " + third + " ms for the first steps");
         if (name != null) {
             Bitmap screen = test.getUiAutomation().takeScreenshot();
             if (screen == null) return;
@@ -337,8 +344,9 @@ final class MenuChecks {
             screen.recycle();
         }
     }
-    private void touch(long down, int action, float x, float y) {
-        android.view.MotionEvent event = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
+    private void touch(long down, int action, float x, float y) { touch(down, SystemClock.uptimeMillis(), action, x, y); }
+    private void touch(long down, long at, int action, float x, float y) {
+        android.view.MotionEvent event = android.view.MotionEvent.obtain(down, at, action, x, y, 0);
         event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
         check(test.getUiAutomation().injectInputEvent(event, true), "Android did not take the touch");
         event.recycle();
