@@ -1,24 +1,24 @@
 # Waits for a go-ahead after the tests before anything is published.
-name: Build and publish OnlyTube 1.8.20261225.007b
+name: Build and publish OnlyTube 1.8.20261226.001b
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/build-release-1.8.20261225.007b.yml"
+      - ".github/workflows/build-release-1.8.20261226.001b.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: onlytube-1.8.20261225.007b-release
+  group: onlytube-1.8.20261226.001b-release
   cancel-in-progress: false
 
 env:
-  TAG: v1.8.20261225.007b
-  VERSION: 1.8.20261225.007b
-  APK: OnlyTube-1.8.20261225.007b.apk
+  TAG: v1.8.20261226.001b
+  VERSION: 1.8.20261226.001b
+  APK: OnlyTube-1.8.20261226.001b.apk
   EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
   ANDROID_HOME: /usr/local/lib/android/sdk
 
