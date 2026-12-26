@@ -6,6 +6,11 @@
     if (!page) return;
     const EASE = 'cubic-bezier(.05, .7, .1, 1)', PLAYER = '#player-container-id', SHEET = '.ytSpecBottomSheetLayoutContainer';
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    /** YouTube has a fullscreen of its own too, for when the browser's is refused. */
+    page.fullscreen = () => !!document.fullscreenElement || document.body?.getAttribute('faux-fullscreen') === 'true';
+    /** Whether the video fills the screen: in fullscreen, or because the phone is on its side. */
+    page.fills = () => page.fullscreen() || !page.small && innerWidth > innerHeight && /^\/(?:watch|live)\b/.test(location.pathname) &&
+        [...document.querySelectorAll('#player video')].some(video => video.getBoundingClientRect().height > innerHeight * .6);
     const moves = () => !page.small && !calm.matches && !document.fullscreenElement && !!document.body
         && !document.documentElement.hasAttribute('data-onlytube-still');
     const watching = () => location.pathname === '/watch';

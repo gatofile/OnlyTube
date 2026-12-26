@@ -1,0 +1,3 @@
+• Opening a video again from the mini player brings its page back as it was, with the same videos below it, at the same place
+• Buttons in the settings and dialogs are less rounded
+• Swiping for brightness or volume no longer moves the video as if to close it, and also works with the phone on its side without fullscreen

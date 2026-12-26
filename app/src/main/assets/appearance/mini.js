@@ -315,6 +315,8 @@
         box.toggleAttribute('data-moving', true);
         if (grown) await begun(grown);
         if (held !== mine) { cover?.remove(); return; }
+        // The page comes as it was, with the same videos below: lists.js.
+        document.dispatchEvent(new Event('onlytube-reopen'));
         goTo(target.pathname + target.search);
         const here = () => watching() && idOf(location.href) === id, until = async (test, longest) => {
             const end = performance.now() + longest;
@@ -448,12 +450,16 @@
         if (drag?.on) { if (event.touches.length > 1) return; dropDrag(); }
         drag = null;
         const [finger] = event.touches, target = event.target;
-        if (!event.isTrusted || event.touches.length !== 1 || !watching() || document.fullscreenElement || page.small || !(target instanceof Element) || target.closest(NOT_HERE)) return;
+        if (!event.isTrusted || event.touches.length !== 1 || !watching() || page.fullscreen() || page.small || !(target instanceof Element) || target.closest(NOT_HERE)) return;
+        // The sides are for brightness and volume.
+        const side = finger.clientX / innerWidth;
+        if (choices.swipe && (side < .35 || side > .65) && page.fills()) return;
         const box = boxOf(document.querySelector(PLACE)) || boxOf(document.querySelector(AROUND + ' ' + PLAYER)), around = document.querySelector(AROUND)?.getBoundingClientRect();
         if (!box || !around || !target.closest(AROUND) && !target.closest('#player-control-container, #player-control-overlay')) return;
         drag = { id: finger.identifier, x: finger.clientX, y: finger.clientY, on: false, part: 0, target, path: [[performance.now(), finger.clientY]],
             start: { ...plain(box), originX: box.left - around.left, originY: box.top - around.top } };
     }, { capture: true, passive: true });
+    document.addEventListener('fullscreenchange', dropDrag);
     window.addEventListener('touchmove', event => {
         if (!drag || drag.done || !event.isTrusted) return;
         const finger = [...event.touches].find(({ identifier }) => identifier === drag.id);

@@ -43,6 +43,10 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
             MainActivity phone = app.activity.get();
             if (phone != null) phone.root.touchesVideo(state.optBoolean("swipe"));
         }
+        if (state.has("swipesOver")) {
+            MainActivity phone = app.activity.get();
+            if (phone != null) phone.root.over();
+        }
         JSONObject titles = state.optJSONObject("titles");
         if (titles != null) app.showOriginalTitle(titles.optString("was"), titles.optString("now"));
         if (state.has("back")) app.ui.removeCallbacks(goBack);

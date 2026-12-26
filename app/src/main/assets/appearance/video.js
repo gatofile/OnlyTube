@@ -167,14 +167,23 @@
         });
     }
     window.addEventListener('touchstart', event => {
-        if (choices.swipe && document.fullscreenElement && event.isTrusted) page.tell({ swipe: event.touches.length === 1 && onVideo(event) });
+        if (!choices.swipe || !event.isTrusted || !page.fills()) return;
+        filled = true;
+        page.tell({ swipe: event.touches.length === 1 && onVideo(event) });
     }, { capture: true, passive: true });
+    // After that the phone has its own brightness again.
+    let filled = false;
+    function showBrightness() {
+        if (!filled || page.fills()) return;
+        filled = false;
+        page.tell({ swipesOver: true });
+    }
 
-    function sync() { setQuality(); setSpeed(); showCounts(); showCover(); }
+    function sync() { setQuality(); setSpeed(); showCounts(); showCover(); showBrightness(); }
     let soon = null;
     const later = () => { soon ??= setTimeout(() => { soon = null; sync(); }, 150); };
     for (const type of ['loadstart', 'loadedmetadata', 'playing']) window.addEventListener(type, () => { tries = 0; sync(); }, true);
-    window.addEventListener('popstate', later);
+    for (const type of ['popstate', 'resize']) window.addEventListener(type, later);
     new MutationObserver(later).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] });
     page.changes.add(sync);
     sync();

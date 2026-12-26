@@ -31,7 +31,7 @@ final class TubeDialog {
     }
     static RippleDrawable action(Context c, boolean primary) {
         return new RippleDrawable(ColorStateList.valueOf(0x33ffffff),
-            shape(c,primary ? Theme.button : Theme.secondary, primary ? Color.TRANSPARENT : Theme.secondaryBorder,24),null);
+            shape(c,primary ? Theme.button : Theme.secondary, primary ? Color.TRANSPARENT : Theme.secondaryBorder,14),null);
     }
     static void button(Button button, boolean primary) {
         if (button == null) return;
@@ -53,7 +53,7 @@ final class TubeDialog {
         Window window = dialog.getWindow();
         if (window == null) return;
         Context c = dialog.getContext();
-        window.setBackgroundDrawable(shape(c,Theme.card,Theme.border,28));
+        window.setBackgroundDrawable(shape(c,Theme.card,Theme.border,24));
         // Near the thumb, like YouTube's own menus.
         window.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         WindowManager.LayoutParams place = window.getAttributes();

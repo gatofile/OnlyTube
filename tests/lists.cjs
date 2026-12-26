@@ -35,7 +35,22 @@ function whole(path) {
     asked.push('page ' + path);
     return new Promise(done => { const x = new XMLHttpRequest(); x.open('GET', location.origin + path + (path.includes('?') ? '&' : '?') + 'pbj=1'); x.setRequestHeader('x-youtube-client-name', '2'); x.onload = () => done(JSON.parse(x.responseText).response); x.send(); });
 }
+// The page of a video: YouTube reads it by its lines, one part in each.
+function video(path) {
+    const x = new XMLHttpRequest();
+    x.open('GET', location.origin + path + '&pbj=1');
+    x.onload = () => {
+        const lines = x.responseText.split('\\r\\n').slice(1, -1).map(line => JSON.parse(line.replace(/[,\\]]$/, '')));
+        const { response, url } = lines.find(part => part.response);
+        if (url !== path) throw new Error('The page of ' + url + ' for ' + path);
+        page.innerHTML = '<ytm-watch>' + response.likes + '<div style="height:300px"></div></ytm-watch>';
+        add(response.contents.singleColumnWatchNextResults.results.results.contents[1].itemSectionRenderer.contents);
+    };
+    x.send();
+}
+window.moreBelow = async () => { for (const { appendContinuationItemsAction: one } of (await ask('below', here())).onResponseReceivedEndpoints) if (one.targetId === 'watch-next-feed') add(one.continuationItems); };
 async function go(path, state) {
+    if (path.startsWith('/watch') && window.below) { page.innerHTML = ''; scrollTo(0, 0); video(path); return; }
     if (path.startsWith('/watch')) { page.innerHTML = '<ytm-watch>Video<div style="height:900px"></div></ytm-watch>'; scrollTo(0, 0); return; }
     const found = store.get(nameOf(path))?.entryData;
     if (state?.whole) { show(await whole(path)); return; }
@@ -64,6 +79,9 @@ show(first);
     let number = 0;
     const videos = () => { number++; return [...Array(10)].map((_, i) => ({ v: `n${number}-${i}` })); };
     const next = () => ({ continuationItemRenderer: { token: number } });
+    let likes = 0; const watched = [];
+    const watch = (path, id) => [{ page: 'watch', rootVe: '3832' }, { page: 'watch', playerResponse: {} }, { page: 'watch', url: path, response: { likes, responseContext: {}, currentVideoEndpoint: { watchEndpoint: { videoId: id } },
+        contents: { singleColumnWatchNextResults: { results: { results: { contents: [{ slimVideoMetadataSectionRenderer: {} }, { itemSectionRenderer: { targetId: 'watch-next-feed', contents: [...videos(), next()] } }] } } } } } }];
     const list = path => {
         const contents = [...videos(), next()], search = path.startsWith('/results');
         const id = search ? 'other' : path === '/' ? 'FEwhat_to_watch' : 'UCgaming';
@@ -79,7 +97,15 @@ show(first);
             const what = searchParams.get('what');
             if (what === 'list') return json(list(searchParams.get('path')));
             const continuationItems = [...videos(), next()];
+            // The comments come the same way.
+            if (what === 'below') return json({ responseContext: {}, onResponseReceivedEndpoints: [{ appendContinuationItemsAction: { targetId: 'comments-section', continuationItems: [{ v: 'comment' }] } }, { appendContinuationItemsAction: { targetId: 'watch-next-feed', continuationItems } }] });
             return json({ responseContext: {}, onResponseReceivedActions: [what === 'more' ? { appendContinuationItemsAction: { continuationItems } } : { reloadContinuationItemsCommand: { continuationItems } }] });
+        }
+        if (pathname.startsWith('/youtubei/')) { likes++; return json({}); }
+        if (pathname === '/watch' && searchParams.has('pbj')) {
+            const path = pathname + search.replace('&pbj=1', '');
+            watched.push(path);
+            return route.fulfill({ contentType: 'application/json', body: '[\r\n' + watch(path, searchParams.get('v')).map(part => JSON.stringify(part)).join(',\r\n') + ']\r\n' });
         }
         if (searchParams.has('pbj')) return json({ page: 'browse', url: pathname, response: list(pathname) });
         return route.fulfill({ contentType: 'text/html', body: PAGE.replace('ANSWER', () => JSON.stringify(JSON.stringify(list(pathname + search)))) });
@@ -115,6 +141,52 @@ show(first);
         return t;
     }
     const tests = {
+        async 'a video from the small player has the same videos below it'() {
+            const t = await start('/'), { page } = t;
+            const below = () => page.evaluate(() => [...document.querySelectorAll('ytm-watch a')].map(a => a.textContent));
+            const open = async (path, small = true) => {
+                await page.evaluate(([path, small]) => {
+                    if (small) document.dispatchEvent(new Event('onlytube-reopen'));
+                    const a = document.createElement('a'); a.href = path; a.hidden = true; document.body.append(a); a.click(); a.remove();
+                }, [path, small]);
+                await page.waitForSelector('ytm-watch a');
+                await page.waitForTimeout(400);
+            };
+            const leave = async () => { await page.evaluate(() => document.dispatchEvent(new Event('onlytube-held'))); await t.back(); };
+            await page.evaluate(() => { window.below = true; });
+            await open('/watch?v=one', false);
+            await page.evaluate(() => moreBelow());
+            const before = await below();
+            assert.equal(before.length, 20);
+            await t.down(1500);
+            // As often as wanted, at another second each time, and without asking YouTube.
+            for (const path of ['/watch?v=one&t=5s', '/watch?v=one&t=9s', '/watch?v=one']) {
+                await leave();
+                await open(path);
+                assert.deepEqual([await below(), await t.top(), watched], [before, 1500, ['/watch?v=one']], path);
+            }
+            await page.evaluate(() => moreBelow());
+            const further = await below();
+            assert.deepEqual([further.length, further.slice(0, 20)], [30, before]);
+            // After a like the page is asked for again, for that, and still has its videos.
+            await page.evaluate(() => fetch(new Request('/youtubei/v1/like/like?prettyPrint=false', { method: 'POST', body: '{}' })));
+            await leave();
+            await open('/watch?v=one&t=20s');
+            assert.deepEqual([await below(), await t.top(), watched.splice(0).length], [further, 1500, 2]);
+            assert.equal(await page.evaluate(() => document.querySelector('ytm-watch').firstChild.data), '1', 'The like is not shown');
+            await leave();
+            await open('/watch?v=one&t=30s');
+            assert.deepEqual([await below(), watched], [further, []]);
+            // Another video, and one that is opened from a list are new.
+            await leave();
+            await open('/watch?v=two');
+            assert(!(await below()).some(v => further.includes(v)));
+            await leave();
+            await open('/watch?v=one', false);
+            assert(!(await below()).some(v => further.includes(v)), 'A video opened anew has old videos below it');
+            assert.deepEqual(watched, ['/watch?v=two', '/watch?v=one']);
+            return t;
+        },
         async 'Home stays as it was, with all that was loaded'() {
             const t = await start('/');
             await t.page.evaluate(() => more());

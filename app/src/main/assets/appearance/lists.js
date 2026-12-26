@@ -1,6 +1,7 @@
 // Runs among the page's own scripts. YouTube asks for Home, the subscriptions and a search again on the way back from a
 // video, and other videos take the place of the ones that were there. Its other lists it keeps for as long as they say, so
 // these say it too: they are kept while a video is open, with all that was loaded further down, and shown where they were.
+// The page of a video that comes back from the small player is given again as well, with the same videos below it.
 (() => {
     'use strict';
     // A search has no pull that brings new results, so it is not kept for long.
@@ -22,8 +23,8 @@
         try {
             // For a tapped link the answer comes with the rest of the page around it.
             if (Array.isArray(answer)) { if (answer.length < 9) for (const { response } of answer.filter(Boolean)) if (response) read(response); return; }
-            if (answer?.response?.responseContext) { readPage(answer); return; }
-            if (!answer?.responseContext) return;
+            if (answer?.response?.responseContext) { if (!readWatch(answer.response)) readPage(answer); return; }
+            if (!answer?.responseContext || readWatch(answer) || addBelow(answer.onResponseReceivedEndpoints)) return;
             const more = answer.onResponseReceivedActions || answer.onResponseReceivedCommands;
             if (Array.isArray(more)) { addMore(more); return; }
             const kind = kindOf(answer);
@@ -58,6 +59,85 @@
     function dropAll() { for (const list of [...kept]) drop(list); tops.clear(); restoring++; }
     const keptAt = address => [...kept].find(list => list.address === address && Date.now() < list.end);
 
+    // The pages of the last videos, by the video. What YouTube says about playing one is good for some hours.
+    const pages = new Map(), GOOD = 4 * 60 * 60 * 1000, idOf = address => new URL(address, location.href).searchParams.get('v');
+    const CHANGES = /\/youtubei\/v1\/(?:like|subscription|notification|comment|playlist|flag|browse\/edit_playlist)\b/;
+    /** The small player opens its video again: until when that counts, and whether its answer has come. */
+    let back = null, again = false;
+    const comesBack = () => back && performance.now() < back.until;
+    /** The same answer with other videos below the video. */
+    function withBelow(contents, change) {
+        const all = contents?.singleColumnWatchNextResults, inner = all?.results?.results, parts = inner?.contents;
+        const at = Array.isArray(parts) ? parts.findIndex(part => part?.itemSectionRenderer?.targetId === 'watch-next-feed') : -1;
+        const section = parts?.[at]?.itemSectionRenderer, items = Array.isArray(section?.contents) && change(section.contents);
+        if (!items) return null;
+        const copy = [...parts];
+        copy[at] = { ...parts[at], itemSectionRenderer: { ...section, contents: items } };
+        return { ...contents, singleColumnWatchNextResults: { ...all, results: { ...all.results, results: { ...inner, contents: copy } } } };
+    }
+    function readWatch(answer) {
+        if (!answer?.contents?.singleColumnWatchNextResults) return false;
+        const id = answer.currentVideoEndpoint?.watchEndpoint?.videoId, before = pages.get(id);
+        if (!id) return true;
+        if (comesBack() && !back.answered) {
+            back.answered = true;
+            if (before && !again) answer.contents = withBelow(answer.contents, () => before.items) || answer.contents;
+        }
+        let items = null;
+        withBelow(answer.contents, now => { items = now; });
+        pages.delete(id);
+        if (items) pages.set(id, { page: again && before?.page || null, answer, items, whole: true, top: before?.top || 0, changed: false, end: again && before ? before.end : Date.now() + GOOD });
+        again = false;
+        if (pages.size > 3) pages.delete(pages.keys().next().value);
+        return true;
+    }
+    /** More videos below the one that is open. */
+    function addBelow(actions) {
+        if (!Array.isArray(actions)) return false;
+        const open = watching(location.pathname) && pages.get(idOf(location.href));
+        for (const action of open?.whole ? actions : []) {
+            // Another topic there: what comes now belongs to that one.
+            if (action?.reloadContinuationItemsCommand?.targetId === 'watch-next-feed') { open.whole = false; break; }
+            const { targetId, continuationItems: more } = action?.appendContinuationItemsAction || {};
+            if (targetId !== 'watch-next-feed' || !Array.isArray(more)) continue;
+            open.items = [...open.items.filter(item => !item?.continuationItemRenderer), ...more];
+        }
+        return true;
+    }
+    /** The whole page of a video. YouTube reads it in parts, while it comes. */
+    function keepPage(request, address) {
+        request.addEventListener('loadend', () => {
+            const known = pages.get(idOf(address));
+            try { if (known && !known.page && request.status === 200) known.page = parse.call(JSON, request.responseText); } catch (_) { /* YouTube is asked again, for all but the videos below. */ }
+        }, { once: true });
+    }
+    /** The page that YouTube asks for once more, when it is as it was. */
+    function pageAgain(address) {
+        const id = address && comesBack() && !back.answered && idOf(address), known = id && pages.get(id);
+        const from = Array.isArray(known?.page) && known.page.find(part => part?.response)?.url;
+        if (!from || known.changed || Date.now() > known.end) return null;
+        const list = where => new URL(where, location.href).searchParams.get('list');
+        if (idOf(from) !== id || list(from) !== list(address)) return null;
+        const response = { ...known.answer, contents: withBelow(known.answer.contents, () => known.items) };
+        again = true;
+        return known.page.map(part => part?.response ? { ...part, response, url: address } : part);
+    }
+    // A like, a subscription or a comment since then: YouTube has to say how the page is now.
+    const ask = window.fetch;
+    window.fetch = function (what, ...given) {
+        try { if (CHANGES.test(String(what?.url || what))) for (const known of pages.values()) known.changed = true; } catch (_) { /* It is asked all the same. */ }
+        return ask.call(this, what, ...given);
+    };
+    /** As it came: YouTube reads the page of a video by its lines, one part in each. */
+    const textOf = page => Array.isArray(page) ? '[\r\n' + page.map(part => JSON.stringify(part)).join(',\r\n') + ']\r\n' : JSON.stringify(page);
+    /** Where the page of the video was. */
+    function noteWatch() {
+        const known = watching(location.pathname) && pages.get(idOf(location.href));
+        if (known) known.top = window.scrollY;
+    }
+    document.addEventListener('onlytube-held', noteWatch);
+    document.addEventListener('onlytube-reopen', () => { back = { until: performance.now() + 10000, answered: false }; again = false; });
+
     // Home that was pulled down comes as a whole page, which YouTube never keeps. It is given again from here.
     const open = XMLHttpRequest.prototype.open;
     function pageAddress(url) {
@@ -75,12 +155,12 @@
     }
     XMLHttpRequest.prototype.open = function (method, url, ...rest) {
         try {
-            const list = method === 'GET' && !byHand && keptAt(pageAddress(url));
-            if (list?.page) {
-                const copy = URL.createObjectURL(new Blob([JSON.stringify(list.page)], { type: 'application/json' }));
+            const address = method === 'GET' && !byHand && pageAddress(url), page = address && (keptAt(address)?.page || pageAgain(address));
+            if (page) {
+                const copy = URL.createObjectURL(new Blob([textOf(page)], { type: 'application/json' }));
                 this.addEventListener('loadend', () => URL.revokeObjectURL(copy), { once: true });
                 url = copy;
-            }
+            } else if (address && watching(address)) keepPage(this, address);
         } catch (_) { /* YouTube asks again. */ }
         return open.call(this, method, url, ...rest);
     };
@@ -124,7 +204,7 @@
             if (turn !== restoring) return;
             if (here() !== address || performance.now() > end) { window.removeEventListener('touchstart', stop, true); return; }
             const page = document.querySelector('.page-container');
-            if (page && !page.querySelector('ytm-watch') && document.documentElement.scrollHeight >= top + innerHeight) {
+            if (page && !!page.querySelector('ytm-watch') === watching(location.pathname) && document.documentElement.scrollHeight >= top + innerHeight) {
                 // YouTube goes to the top itself once more when the list is there.
                 if (!there) { there = true; end = performance.now() + 500; }
                 if (Math.abs(window.scrollY - top) > 1) window.scrollTo(0, top);
@@ -138,7 +218,12 @@
         last = to;
         restoring++;
         // A tap on a link goes to the top of what it opens. The way back, and the small player's own link, do not.
-        if (watching(location.pathname) || tapped && byHand) return;
+        if (watching(location.pathname)) {
+            const top = comesBack() && !byHand && pages.get(idOf(to))?.top;
+            if (top > 0) restore(to, top);
+            return;
+        }
+        if (tapped && byHand) return;
         // Other lists of YouTube's are kept by YouTube, without what was loaded further down.
         const top = tops.get(to), list = keptAt(to);
         if (top > 0 && (list?.whole || !Object.values(HERE).some(address => address.test(location.pathname)))) restore(to, top);
@@ -149,7 +234,7 @@
         const tab = event.isTrusted && event.target.closest?.('ytm-pivot-bar-item-renderer, ytm-mobile-topbar-renderer .mobile-topbar-header-endpoint');
         // To another tab by hand: that one is new. On Home itself this only goes to the top.
         if (tab && !tab.querySelector('[aria-selected="true"]') && !(location.pathname === '/' && tab.closest('ytm-mobile-topbar-renderer'))) dropAll();
-        if (watching(location.pathname)) return;
+        if (watching(location.pathname)) { noteWatch(); return; }
         tops.delete(here());
         tops.set(here(), window.scrollY);
         if (tops.size > 30) tops.delete(tops.keys().next().value);

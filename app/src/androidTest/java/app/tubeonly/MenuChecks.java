@@ -374,6 +374,18 @@ final class MenuChecks {
         app.video.turn(VideoChoices.SWIPES, true);
         test.runOnMainSync(() -> activity.setPlayerFullscreen(false));
         check(brightness.get() < 0, "The brightness stayed after the video");
+        // The same without fullscreen, on a phone on its side.
+        test.runOnMainSync(() -> activity.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+        SystemClock.sleep(3_000L);
+        if (onMain(() -> activity.root.getWidth() > activity.root.getHeight())) {
+            swipe(.1f, .2f, .7f, false, null);
+            check(brightness.get() < 0, "A swipe on a page on its side changed the brightness");
+            swipe(.1f, .8f, .2f, true, "swipe-on-its-side");
+            check(brightness.get() > .5f, "The brightness did not go up on a phone on its side: " + brightness.get());
+            fromPage("{\"swipesOver\":true}");
+            check(brightness.get() < 0, "The brightness stayed after the video on its side");
+        }
+        test.runOnMainSync(() -> activity.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
         audio.setStreamVolume(stream, first, 0);
         SystemClock.sleep(2_000L);
         load("https://m.youtube.com/", "youtube-after-swipes");

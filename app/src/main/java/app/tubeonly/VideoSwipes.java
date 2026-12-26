@@ -15,7 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-/** Holds the page. On a fullscreen video, a finger up or down the left side changes the brightness, and the right side the volume. */
+/** Holds the page. On a video that fills the screen, a finger up or down the left side changes the brightness, and the right side the volume. */
 final class VideoSwipes extends FrameLayout {
     private static final int NONE = 0, WATCHING = 1, BRIGHTNESS = 2, VOLUME = 3;
     private static final long LONG_PRESS = 350L, SHOWN = 700L;
@@ -52,6 +52,9 @@ final class VideoSwipes extends FrameLayout {
     /** The page says whether the finger that has just come down is on the video, and not on a menu above it. */
     void touchesVideo(boolean video) { onVideo = video; }
 
+    /** The page says that the video no longer fills the screen, which it also does on a phone on its side without fullscreen. */
+    void over() { if (!fullscreen) fullscreen(false); }
+
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
@@ -61,7 +64,7 @@ final class VideoSwipes extends FrameLayout {
             downAt = event.getEventTime();
             float edge = dp(40), side = downX / Math.max(1, getWidth());
             // Android's own swipes begin at the edges, and the middle belongs to YouTube.
-            state = fullscreen && activity.app.video.on(VideoChoices.SWIPES) && !activity.isInPictureInPictureMode() &&
+            state = (fullscreen || getWidth() > getHeight()) && activity.app.video.on(VideoChoices.SWIPES) && !activity.isInPictureInPictureMode() &&
                 downY > edge && downY < getHeight() - edge && (side < .35f || side > .65f) ? WATCHING : NONE;
         } else if (action == MotionEvent.ACTION_POINTER_DOWN && state == WATCHING) state = NONE;
         else if (action == MotionEvent.ACTION_MOVE && state == WATCHING) {
