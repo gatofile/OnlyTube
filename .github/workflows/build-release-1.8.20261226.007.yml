@@ -1,24 +1,24 @@
 # Waits for a go-ahead, given after the tests, before anything is published.
-name: Build and publish OnlyTube 1.8.20261226.007b
+name: Build and publish OnlyTube 1.8.20261226.007
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/build-release-1.8.20261226.007b.yml"
+      - ".github/workflows/build-release-1.8.20261226.007.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: onlytube-1.8.20261226.007b-release
+  group: onlytube-1.8.20261226.007-release
   cancel-in-progress: false
 
 env:
-  TAG: v1.8.20261226.007b
-  VERSION: 1.8.20261226.007b
-  APK: OnlyTube-1.8.20261226.007b.apk
+  TAG: v1.8.20261226.007
+  VERSION: 1.8.20261226.007
+  APK: OnlyTube-1.8.20261226.007.apk
   EXPECTED_CERT: 9dee3962214f0f0c8449e1aefd37b2dddb2196cbd577610373a87bd4e480cf34
   ANDROID_HOME: /usr/local/lib/android/sdk
 
@@ -117,9 +117,21 @@ jobs:
         with:
           pattern: "{signed-release,device-test}"
           merge-multiple: true
+      # One part updates the latest stable version, the other the newest beta if there is one.
       - name: Fetch and verify the previous signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ matrix.part }}
         run: |
-          curl --retry 3 -fLsS https://github.com/gatofile/OnlyTube/releases/download/v1.7.4/OnlyTube-1.7.4.apk -o previous.apk
+          set -euo pipefail
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [ "$PART" = menus ]; then
+            beta=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[] | select(.prerelease and (.draft | not) and (.tag_name | test("b$")))][0].tag_name // empty')
+            previous=${beta:-$previous}
+          fi
+          echo "Updating from $previous"
+          echo "PREVIOUS=${previous#v}" >> "$GITHUB_ENV"
+          curl --retry 3 -fLsS "https://github.com/gatofile/OnlyTube/releases/download/$previous/OnlyTube-${previous#v}.apk" -o previous.apk
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs previous.apk | grep -F "$EXPECTED_CERT"
           sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
@@ -135,7 +147,7 @@ jobs:
           ram-size: 6144M
           cores: 4
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swangle_indirect -no-snapshot
-          script: bash tests/device.sh ${{ matrix.part }} previous.apk 1.7.4 "$APK" "$VERSION" device-test.apk
+          script: bash tests/device.sh ${{ matrix.part }} previous.apk "$PREVIOUS" "$APK" "$VERSION" device-test.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -188,7 +200,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: signed-release
-      - name: Publish the pre-release
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -197,16 +209,23 @@ jobs:
           sha=$(jq -r .sha256 update.json)
           echo "$sha  $APK" | sha256sum -c -
           stable=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
-          gh release create "$TAG" "$APK" update.json --target "$GITHUB_SHA" --prerelease --latest=false \
+          # A version that ends in b is a beta. Any other becomes the latest stable release.
+          case "$VERSION" in
+            *b) beta=true; kind=(--prerelease --latest=false) ;;
+            *) beta=false; kind=(--latest); stable=$TAG ;;
+          esac
+          gh release create "$TAG" "$APK" update.json --target "$GITHUB_SHA" "${kind[@]}" \
             --title "OnlyTube $VERSION" --notes-file "release-notes/$VERSION.txt"
-          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = "$beta"
           test "$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq ".assets[] | select(.name == \"$APK\") | .digest")" = "sha256:$sha"
           test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$stable"
-      - name: Verify the public pre-release feed
+      - name: Verify the public feed
         run: |
+          feed="download/$TAG"
+          case "$VERSION" in *b) ;; *) feed=latest/download ;; esac
           for attempt in {1..8}; do
-            if curl -fsSL "https://github.com/gatofile/OnlyTube/releases/download/$TAG/update.json" -o public.json && cmp update.json public.json; then
-              echo "The pre-release feed matches the signed APK"
+            if curl -fsSL "https://github.com/gatofile/OnlyTube/releases/$feed/update.json" -o public.json && cmp update.json public.json; then
+              echo "The public feed matches the signed APK"
               exit 0
             fi
             sleep 5
