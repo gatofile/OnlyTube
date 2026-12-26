@@ -1,1 +1,1 @@
-• Leaving fullscreen is easier: the outer 10% on the left and right of the screen no longer change the brightness or volume
+• Leaving fullscreen is easier: the outer 10% on the left and right of the screen now work like the middle, without brightness and volume

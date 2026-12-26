@@ -11,7 +11,10 @@
     /** Whether the large video is here, whose sides are for brightness and volume. */
     page.large = () => page.fullscreen() || !page.small && /^\/(?:watch|live)\b/.test(location.pathname);
     /** Whether a finger there is for that. VideoSwipes.java has the same sides. */
-    page.onSide = ({ clientX }) => !!page.choices?.swipe && page.large() && Math.abs(clientX / innerWidth - .5) > .15;
+    page.onSide = ({ clientX }) => {
+        const middle = Math.abs(clientX / innerWidth - .5);
+        return !!page.choices?.swipe && page.large() && middle > .15 && middle <= .4;
+    };
     const moves = () => !page.small && !calm.matches && !document.fullscreenElement && !!document.body
         && !document.documentElement.hasAttribute('data-onlytube-still');
     const watching = () => location.pathname === '/watch';

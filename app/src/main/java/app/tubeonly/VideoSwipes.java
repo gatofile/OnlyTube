@@ -63,7 +63,7 @@ final class VideoSwipes extends FrameLayout {
             downY = event.getY();
             downAt = event.getEventTime();
             float edge = dp(40), side = downX / Math.max(1, getWidth());
-            // Android's own swipes begin at the edges, such as the one back out of fullscreen, and the middle belongs to YouTube.
+            // The middle and the outer edges leave the video or fullscreen, and Android's own swipes begin at the edges.
             state = activity.app.video.on(VideoChoices.SWIPES) && !activity.isInPictureInPictureMode() &&
                 downY > edge && downY < getHeight() - edge && (side >= .1f && side < .35f || side > .65f && side <= .9f) ? WATCHING : NONE;
         } else if (action == MotionEvent.ACTION_POINTER_DOWN && state == WATCHING) state = NONE;

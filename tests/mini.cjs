@@ -423,10 +423,10 @@ render();
                 return [moved, (await page.evaluate(() => window.app.told)).some(m => m.swipe === true)];
             };
             // The sides for that, the middle for the small player. The page behind stays too.
-            for (const [x, wanted] of [[20, [false, true]], [60, [false, true]], [200, [true, true]], [360, [false, true]]]) assert.deepEqual(await swiped(x), wanted, 'Upright at ' + x);
+            for (const [x, wanted] of [[20, [true, true]], [60, [false, true]], [200, [true, true]], [340, [false, true]], [380, [true, true]]]) assert.deepEqual(await swiped(x), wanted, 'Upright at ' + x);
             await page.evaluate(() => { document.querySelector('ytm-watch').style.height = '3000px'; });
             const place = await page.evaluate(() => scrollY);
-            await t.drag(250, 70, 40);
+            await t.drag(250, 70, 60);
             await t.touch('touchEnd');
             await page.waitForTimeout(200);
             assert.equal(await page.evaluate(() => scrollY), place, 'The page moves with the finger');
@@ -437,7 +437,7 @@ render();
             // On its side, without fullscreen.
             await page.setViewportSize({ width: 800, height: 360 });
             await page.waitForTimeout(300);
-            for (const [x, wanted] of [[60, [false, true]], [350, [true, true]]]) assert.deepEqual(await swiped(x), wanted, 'On its side at ' + x);
+            for (const [x, wanted] of [[40, [true, true]], [160, [false, true]], [350, [true, true]]]) assert.deepEqual(await swiped(x), wanted, 'On its side at ' + x);
             // Both kinds of fullscreen.
             await page.evaluate(() => document.body.setAttribute('faux-fullscreen', 'true'));
             for (const x of [60, 350]) assert.deepEqual(await swiped(x), [false, true], 'YouTube\'s fullscreen at ' + x);
@@ -448,6 +448,13 @@ render();
             await page.click('h1');
             await page.waitForFunction(() => document.fullscreenElement);
             assert.deepEqual(await swiped(60), [false, true], 'Fullscreen');
+            // At the edges and in the middle YouTube gets the finger as it is.
+            await page.evaluate(() => { window.held = []; addEventListener('touchmove', event => held.push(event.defaultPrevented)); });
+            for (const [x, wanted] of [[20, false], [60, true], [200, false], [380, false]]) {
+                await page.evaluate(() => { held.length = 0; });
+                await swiped(x);
+                assert.equal(await page.evaluate(() => held.includes(true)), wanted, 'Fullscreen at ' + x);
+            }
             await page.evaluate(() => { window.app.told.length = 0; return document.exitFullscreen(); });
             await page.waitForTimeout(300);
             assert(!(await page.evaluate(() => window.app.told)).some(m => m.swipesOver), 'The brightness goes back although the video is still here');
