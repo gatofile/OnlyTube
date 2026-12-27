@@ -2,9 +2,10 @@
 
 OnlyTube is an Android browser for the mobile YouTube site. It includes uBlock Origin and SponsorBlock, keeps you signed in between sessions, and plays on in the background with silent lock-screen media controls.
 
-- **Mini player:** pull a video down by its middle, or go back, and it plays on in the corner. Swipe it out at its side or down to close it, up or a tap opens it again.
+- **Mini player:** pull a video down, or go back, and it plays on in the corner. Swipe it out at its side or down to close it, up or a tap opens it again.
 - **Picture-in-picture** when you leave the app while a video plays.
 - **Brightness and volume:** in fullscreen, swipe up or down on the left or right side of the video. The middle and the outer edges leave fullscreen.
+- **Double tap to skip** 5 to 60 seconds, as far as you choose.
 - **Your place is kept:** Home, searches and the videos below a video stay as they were when you come back.
 - **Sleep timer, audio only, default quality, black theme** and more, all in the settings.
 
