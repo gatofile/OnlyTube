@@ -169,7 +169,7 @@
     let swiped = false, side = null;
     window.addEventListener('touchstart', event => {
         side = null;
-        if (!choices.swipe || !event.isTrusted || !page.large()) return;
+        if (!choices.swipe || !event.isTrusted || !page.fullscreen()) return;
         const [finger] = event.touches, swipe = event.touches.length === 1 && onVideo(event);
         if (swipe && page.onSide(finger)) side = { x: finger.clientX, y: finger.clientY };
         swiped = true;
@@ -182,9 +182,9 @@
         if (event.touches.length > 1 || x > 16 && x > y) side = null;
         else if (y > x && event.cancelable) event.preventDefault();
     }, { capture: true, passive: false });
-    // After the video the phone has its own brightness again.
+    // Out of fullscreen the phone has its own brightness again.
     function showBrightness() {
-        if (!swiped || page.large()) return;
+        if (!swiped || page.fullscreen()) return;
         swiped = false;
         page.tell({ swipesOver: true });
     }
@@ -193,8 +193,8 @@
     let soon = null;
     const later = () => { soon ??= setTimeout(() => { soon = null; sync(); }, 150); };
     for (const type of ['loadstart', 'loadedmetadata', 'playing']) window.addEventListener(type, () => { tries = 0; sync(); }, true);
-    for (const type of ['popstate', 'resize']) window.addEventListener(type, later);
-    new MutationObserver(later).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] });
+    for (const type of ['popstate', 'resize', 'fullscreenchange']) window.addEventListener(type, later);
+    new MutationObserver(later).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label', 'faux-fullscreen'] });
     page.changes.add(sync);
     sync();
 })();

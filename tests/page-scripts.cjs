@@ -495,7 +495,7 @@ const asked = [];
     await until(async () => (await set()).at(-1), 'hd720 hd720', 'The quality did not come back');
     assert.equal(await style('video', 'opacity'), '1');
 
-    // Where a finger may swipe: on the large video, also without fullscreen, not on a list above it, and not when it is off.
+    // Where a finger may swipe: on the video in fullscreen, not without it, not on a list above it, and not when it is off.
     const cdp = await context.newCDPSession(page);
     const touchAt = async (x, y) => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
@@ -507,7 +507,7 @@ const asked = [];
     const inline = await page.locator('video').boundingBox(), above = await page.locator('#list').boundingBox();
     await touchAt(50, inline.y + 50);
     await touchAt(50, above.y + 40);
-    assert.deepEqual(await heard('swipe'), [true, false], 'Without fullscreen');
+    assert.deepEqual(await heard('swipe'), [], 'Without fullscreen');
     await page.evaluate(() => { document.querySelector('#pause').onclick = () => document.documentElement.requestFullscreen(); });
     await page.click('#pause');
     await page.waitForFunction(() => document.fullscreenElement);

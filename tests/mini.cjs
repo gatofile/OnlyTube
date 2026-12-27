@@ -31,7 +31,7 @@ function make() {
         loadVideoByPlayerVars({ id, t }) { mine.video = id; tell('onVideoDataChange', {}); tell('onVolumeChange', { muted: false }); tell('onStateChange', -1); video.src = '/clip.webm?' + id; video.muted = true; video.addEventListener('loadedmetadata', () => { if (t) video.currentTime = t; }, { once: true }); video.play().catch(() => {}); },
         stopVideo() { video.pause(); video.removeAttribute('src'); video.load(); },
         pauseVideo() { video.pause(); }, playVideo() { video.play().catch(() => {}); }, destroy() { video.pause(); mine.remove(); },
-        seekBy(by) { video.currentTime += by; }, seekTo(to) { video.currentTime = to; }, getCurrentTime: () => yt.time ?? video.currentTime, getDuration: () => yt.time != null ? 600 : video.duration,
+        seekBy(by) { if (yt.time != null) yt.time = Math.max(0, yt.time + by); else video.currentTime += by; }, seekTo(to) { if (yt.time != null) yt.time = to; else video.currentTime = to; }, getCurrentTime: () => yt.time ?? video.currentTime, getDuration: () => yt.time != null ? 600 : video.duration,
         getVideoData: () => ({ video_id: mine.video }), getPlaybackRate: () => video.playbackRate, setPlaybackRate(rate) { video.playbackRate = rate; }, getAvailableQualityLevels: () => []
     };
     const tell = (name, what) => heard.slice().forEach(one => one[0] === name && one[1](what));
@@ -42,12 +42,19 @@ function make() {
     mine.addEventListener('player-state-change', () => yt.says.push('state'));
     place.append(mine);
 }
+// YouTube's dot on the bar and the red line of a video without chapters. While it is skipping, it draws them from its own
+// count of ten seconds for every tap, not from the player.
+function bar(time) {
+    const at = time / player.getDuration() * 100 + '%';
+    for (const dot of controls.querySelectorAll('.ytProgressBarPlayheadHost')) dot.style.marginLeft = at;
+    for (const line of controls.querySelectorAll('.ytProgressBarLineProgressBarPlayed')) line.style.width = at;
+}
 // What YouTube does with a finger on the video, from its own code.
 let forget = null, hold = null, rate = 1, fast = false, taps = 0, way = 0, target = 0, done = null;
 function noHold() { document.body.classList.remove('prevent-highlights'); clearTimeout(hold); if (fast) { fast = false; overlayText('2x', false); player.setPlaybackRate(rate); } }
 function overlayText(text, on) { controls.querySelector('.fast').textContent = on ? text : ''; }
 function overlay() {
-    controls.innerHTML = '<div id="overlay" style="height:225px"><span class="fast"></span><ytw-player-seek-overlay><span class="ytwPlayerSeekOverlayDuration"></span></ytw-player-seek-overlay></div>';
+    controls.innerHTML = '<div id="overlay" style="height:225px"><span class="fast"></span><ytw-player-seek-overlay><span class="ytwPlayerSeekOverlayDuration"></span></ytw-player-seek-overlay></div><div class="ytPlayerProgressBarHost"><div class="ytProgressBarLineProgressBarPlayed"></div><div class="ytProgressBarPlayheadHost"></div></div>';
     const over = controls.firstChild, state = { player: -1, muted: true }, on = [];
     // Hidden until the player says that it plays, to listeners that come after YouTube's page has.
     const show = () => { over.style.display = state.player > 0 && !state.muted ? '' : 'none'; };
@@ -64,9 +71,9 @@ function overlay() {
         const long = fast; noHold(); if (long) return;
         const side = start.clientX < 200 ? -1 : 1;
         if (++taps === 1 || side !== way) { taps = 1; way = side; target = player.getCurrentTime(); }
-        else { target += side * 10; player.seekBy(side * 10, undefined, undefined, 4); over.querySelector('.ytwPlayerSeekOverlayDuration').textContent = (side < 0 ? '− ' : '+ ') + (taps - 1) * 10; }
+        else { target += side * 10; player.seekBy(side * 10, undefined, undefined, 4); over.querySelector('.ytwPlayerSeekOverlayDuration').textContent = (side < 0 ? '− ' : '+ ') + (taps - 1) * 10; bar(target); }
         clearTimeout(done);
-        done = setTimeout(() => { if (taps > 1) player.seekTo(target); taps = 0; }, 600);
+        done = setTimeout(() => { if (taps > 1) { player.seekTo(target); bar(target); } taps = 0; }, 600);
     });
 }
 function render() {
@@ -422,26 +429,16 @@ render();
                 await page.waitForFunction(() => !document.querySelector('#player-container-id').style.transform);
                 return [moved, (await page.evaluate(() => window.app.told)).some(m => m.swipe === true)];
             };
-            // The sides for that, the middle for the small player. The page behind stays too.
-            for (const [x, wanted] of [[20, [true, true]], [60, [false, true]], [200, [true, true]], [340, [false, true]], [380, [true, true]]]) assert.deepEqual(await swiped(x), wanted, 'Upright at ' + x);
-            await page.evaluate(() => { document.querySelector('ytm-watch').style.height = '3000px'; });
-            const place = await page.evaluate(() => scrollY);
-            await t.drag(250, 70, 60);
-            await t.touch('touchEnd');
-            await page.waitForTimeout(200);
-            assert.equal(await page.evaluate(() => scrollY), place, 'The page moves with the finger');
-            // Without that choice the whole video goes to the corner.
-            await t.choose({ swipe: false });
-            assert.deepEqual(await swiped(40), [true, false], 'Off');
-            await t.choose({ swipe: true });
-            // On its side, without fullscreen.
+            // Without fullscreen a finger moves the video anywhere, upright and on its side, and changes nothing else.
+            for (const x of [20, 60, 200, 340, 380]) assert.deepEqual(await swiped(x), [true, false], 'Upright at ' + x);
             await page.setViewportSize({ width: 800, height: 360 });
             await page.waitForTimeout(300);
-            for (const [x, wanted] of [[40, [true, true]], [160, [false, true]], [350, [true, true]]]) assert.deepEqual(await swiped(x), wanted, 'On its side at ' + x);
-            // Both kinds of fullscreen.
+            for (const x of [40, 160, 350]) assert.deepEqual(await swiped(x), [true, false], 'On its side at ' + x);
+            // In both kinds of fullscreen the sides are for brightness and volume.
             await page.evaluate(() => document.body.setAttribute('faux-fullscreen', 'true'));
             for (const x of [60, 350]) assert.deepEqual(await swiped(x), [false, true], 'YouTube\'s fullscreen at ' + x);
-            await page.evaluate(() => document.body.setAttribute('faux-fullscreen', 'false'));
+            await page.evaluate(() => { window.app.told.length = 0; document.body.setAttribute('faux-fullscreen', 'false'); });
+            await page.waitForFunction(() => window.app.told.some(m => m.swipesOver));
             await page.evaluate(() => { window.app.told.length = 0; document.querySelector('h1').onclick = () => document.querySelector('#player-container-id').requestFullscreen(); });
             await page.setViewportSize({ width: 400, height: 800 });
             await page.waitForTimeout(400);
@@ -455,13 +452,13 @@ render();
                 await swiped(x);
                 assert.equal(await page.evaluate(() => held.includes(true)), wanted, 'Fullscreen at ' + x);
             }
+            // Off, nothing is for brightness.
+            await t.choose({ swipe: false });
+            assert.deepEqual((await swiped(60))[1], false, 'Off');
+            await t.choose({ swipe: true });
+            await swiped(60);
             await page.evaluate(() => { window.app.told.length = 0; return document.exitFullscreen(); });
-            await page.waitForTimeout(300);
-            assert(!(await page.evaluate(() => window.app.told)).some(m => m.swipesOver), 'The brightness goes back although the video is still here');
-            await t.back();
-            await page.waitForFunction(() => location.pathname === '/results');
-            await page.waitForTimeout(400);
-            assert((await page.evaluate(() => window.app.told)).some(m => m.swipesOver), 'The phone does not get its brightness back');
+            await page.waitForFunction(() => window.app.told.some(m => m.swipesOver));
             return t;
         },
         async 'a swipe down'() {
@@ -572,13 +569,16 @@ render();
             await t.watch();
             const said = () => page.evaluate(() => document.querySelector('.ytwPlayerSeekOverlayDuration').textContent);
             const calls = () => page.evaluate(() => window.yt.calls.filter(([name]) => name.startsWith('seek')));
+            const drawn = () => page.evaluate(() => [document.querySelector('.ytProgressBarPlayheadHost').style.marginLeft, document.querySelector('.ytProgressBarLineProgressBarPlayed').style.width].map(at => Math.round(parseFloat(at) * 6)));
             for (const [skip, words, to] of [[10, '+ 20', 320], [30, '+ 60', 360], [5, '+ 10', 310]]) {
                 await t.choose({ skip });
                 await page.waitForFunction(s => document.documentElement.getAttribute('data-onlytube-skip') === String(s), skip);
                 await page.evaluate(() => { window.yt.time = 300; window.yt.calls = []; });
                 for (let i = 0; i < 3; i++) { await t.touch('touchStart', 350, 150); await t.touch('touchEnd'); await page.waitForTimeout(80); }
                 assert.equal(await said(), words);
+                assert.deepEqual(await drawn(), [to, to], 'The dot and the line while skipping ' + skip);
                 await page.waitForTimeout(750);
+                assert.deepEqual(await drawn(), [to, to], 'The dot and the line after skipping ' + skip);
                 assert.deepEqual((await calls()).map(([name, by]) => [name, by]), [['seekBy', skip], ['seekBy', skip], ['seekTo', to]], 'Skipping ' + skip);
             }
             await page.evaluate(() => { window.yt.time = 12; window.yt.calls = []; });
@@ -588,6 +588,12 @@ render();
             assert.equal(await said(), '− 30');
             await page.waitForTimeout(750);
             assert.deepEqual((await calls()).at(-1), ['seekTo', 0], 'Before the start');
+
+            // Some time after the last tap, the bar is YouTube's alone again.
+            await page.waitForTimeout(1600);
+            await page.evaluate(() => { document.querySelector('.ytProgressBarPlayheadHost').style.marginLeft = '1%'; });
+            await page.waitForTimeout(100);
+            assert.equal(await page.evaluate(() => document.querySelector('.ytProgressBarPlayheadHost').style.marginLeft), '1%', 'Nothing watches the bar while nothing is skipped');
 
             const rate = () => page.evaluate(() => [document.querySelector('video').playbackRate, document.querySelector('.fast').textContent]);
             for (const hold of [true, false, true]) {

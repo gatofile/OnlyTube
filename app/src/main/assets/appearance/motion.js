@@ -8,12 +8,10 @@
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     /** YouTube has a fullscreen of its own too, for when the browser's is refused. */
     page.fullscreen = () => !!document.fullscreenElement || document.body?.getAttribute('faux-fullscreen') === 'true';
-    /** Whether the large video is here, whose sides are for brightness and volume. */
-    page.large = () => page.fullscreen() || !page.small && /^\/(?:watch|live)\b/.test(location.pathname);
-    /** Whether a finger there is for that. VideoSwipes.java has the same sides. */
+    /** Whether a finger there is for brightness or volume, which only a video in fullscreen has. VideoSwipes.java has the same sides. */
     page.onSide = ({ clientX }) => {
         const middle = Math.abs(clientX / innerWidth - .5);
-        return !!page.choices?.swipe && page.large() && middle > .15 && middle <= .4;
+        return !!page.choices?.swipe && page.fullscreen() && middle > .15 && middle <= .4;
     };
     const moves = () => !page.small && !calm.matches && !document.fullscreenElement && !!document.body
         && !document.documentElement.hasAttribute('data-onlytube-still');

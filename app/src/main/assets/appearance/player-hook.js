@@ -11,6 +11,30 @@
     const skip = () => Number(document.documentElement?.getAttribute(SKIP)) || 10;
     let heldSince = 0, tapped = null;
 
+    // YouTube draws the dot on the bar, and the red line of a video without chapters, from its own count of ten seconds for
+    // every tap. While it is skipping they are put where the video is, and only then is the bar watched.
+    const DRAWN = [['.ytProgressBarPlayheadHost', 'marginLeft'], ['.ytProgressBarLineProgressBarPlayed', 'width']];
+    let followed = null, ending = null;
+    function place() {
+        if (!followed || followed.getVideoData?.()?.isLive) return;
+        const at = (tapped ? tapped.to : Number(followed.getCurrentTime?.())) / Number(followed.getDuration?.()) * 100;
+        if (!Number.isFinite(at)) return;
+        for (const [selector, property] of DRAWN) for (const element of document.querySelectorAll(selector))
+            if (!(Math.abs(parseFloat(element.style[property]) - at) < .01)) element.style[property] = at + '%';
+    }
+    const drawn = new MutationObserver(place);
+    function follow(player) {
+        if (!followed) drawn.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+        followed = player;
+        clearTimeout(ending);
+        ending = setTimeout(leave, 1500);
+    }
+    function leave() {
+        clearTimeout(ending);
+        drawn.disconnect();
+        followed = null;
+    }
+
     /** What a tap after a tap adds up to. YouTube seeks once more at the end, to where ten seconds each would be. */
     function seek(player, name, given) {
         const now = Date.now(), seconds = skip();
@@ -18,13 +42,16 @@
             const time = Number(player.getCurrentTime?.()), way = Math.sign(given[0]), last = Number(player.getDuration?.()) || Infinity;
             const from = tapped && now - tapped.at < 1500 ? tapped.to : time;
             tapped = { at: now, to: Math.min(last, Math.max(0, from + way * seconds)) };
+            follow(player);
             return [way * seconds, ...given.slice(1)];
         }
         if (name === 'seekTo' && tapped) {
             const { at, to } = tapped;
             tapped = null;
-            if (given.length === 1 && now - at < 1500 && Number.isFinite(to)) return [to];
+            if (given.length === 1 && now - at < 1500 && Number.isFinite(to)) { follow(player); return [to]; }
         }
+        // A finger on the bar itself: that is for YouTube to draw.
+        if (name === 'seekTo' && given.length > 1) leave();
         return given;
     }
     function moving(player) {

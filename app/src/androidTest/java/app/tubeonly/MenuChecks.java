@@ -384,7 +384,7 @@ final class MenuChecks {
         app.video.turn(VideoChoices.SWIPES, true);
         test.runOnMainSync(() -> activity.setPlayerFullscreen(false));
         check(brightness.get() < 0, "The brightness stayed after the video");
-        // The same without fullscreen, on a phone on its side.
+        // Turned on its side, in fullscreen as well.
         test.runOnMainSync(() -> activity.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
         SystemClock.sleep(3_000L);
         if (onMain(() -> activity.root.getWidth() > activity.root.getHeight())) {
@@ -461,13 +461,13 @@ final class MenuChecks {
         boolean played = onMain(() -> app.playing);
         Log.i("OnlyTubeTest", "Leaving a video that " + (played ? "plays" : "does not play"));
         if (played) {
-            // The page itself says here that the finger is on the video, which stays large.
+            // The page itself speaks here. Without fullscreen the video has no brightness to swipe for, and stays large.
             boolean swipes = onMain(() -> app.video.on(VideoChoices.SWIPES));
             test.runOnMainSync(() -> app.video.turn(VideoChoices.SWIPES, true));
             SystemClock.sleep(1_000L);
-            swipe(.2f, .2f, .5f, false, "swipe-on-youtube-video");
-            check(onMain(() -> activity.getWindow().getAttributes().screenBrightness) >= 0, "A swipe on YouTube's video did not change the brightness");
-            check(onMain(() -> app.videoPage), "A swipe for brightness left the video");
+            swipe(.2f, .25f, .18f, false, "swipe-on-youtube-video");
+            check(onMain(() -> activity.getWindow().getAttributes().screenBrightness) < 0, "A swipe without fullscreen changed the brightness");
+            check(onMain(() -> app.videoPage), "A swipe up on the video left it");
             test.runOnMainSync(() -> app.video.turn(VideoChoices.SWIPES, swipes));
         }
         test.runOnMainSync(activity::onBackPressed);

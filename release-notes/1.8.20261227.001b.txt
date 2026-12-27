@@ -1,0 +1,2 @@
+• Double tap to skip: the dot on the bar is now where the video is, also with a skip other than 10 seconds
+• Swiping for brightness and volume now works only in full screen. Without it, a swipe down anywhere on the video pulls it to the mini player
