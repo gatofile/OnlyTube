@@ -1,0 +1,2 @@
+• The box to type a reply is now a whole card with round corners on every side, and no longer looks cut at the bottom
+• Fixed: the outline of its Cancel button ended halfway down

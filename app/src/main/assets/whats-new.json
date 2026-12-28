@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261228.004b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-28T12:02:08Z",
+  "body": "• The box to type a reply is now a whole card with round corners on every side, and no longer looks cut at the bottom\n• Fixed: the outline of its Cancel button ended halfway down"
+ },
+ {
   "tag_name": "v1.8.20261228.003b",
   "draft": false,
   "prerelease": true,

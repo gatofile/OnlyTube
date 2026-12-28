@@ -11,8 +11,8 @@ android {
         applicationId 'app.onlytube'
         minSdk 26
         targetSdk 35
-        versionCode 34
-        versionName '1.8.20261228.003b'
+        versionCode 35
+        versionName '1.8.20261228.004b'
         testInstrumentationRunner 'app.tubeonly.SmokeInstrumentation'
     }
     signingConfigs {
