@@ -49,6 +49,13 @@ public final class SmokeInstrumentation extends Instrumentation {
         return log.substring(Math.max(0, log.lastIndexOf("App: started, version"))).contains("Page: loaded");
     }
 
+    /** A page that is replaced while it loads is not what happens to anyone who uses the app. */
+    private static void awaitYouTube() {
+        long settled = SystemClock.elapsedRealtime() + 40_000L;
+        while (!youTubeLoaded() && SystemClock.elapsedRealtime() < settled) SystemClock.sleep(250L);
+        SystemClock.sleep(1_000L);
+    }
+
     /** Visible, focused, times drawn, frames of the video, paused, AV1 offered. */
     private String[] noticed() { return pageTitle.split(" "); }
 
@@ -93,6 +100,7 @@ public final class SmokeInstrumentation extends Instrumentation {
     /** With a real keyboard. The page is YouTube's, and tests/reply-box.js puts the box on it. */
     private void writeReply(MainActivity activity, TubeApp app) throws java.io.IOException {
         await(() -> app.ready && app.navigationStarted && app.pagePainted, "YouTube did not open before the reply");
+        awaitYouTube();
         runOnMainSync(() -> {
             readTitles(app.session);
             app.session.loadUri("https://m.youtube.com/?onlytube-reply=1");
@@ -183,10 +191,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(app.extensions.size() == 4, "All four extensions must load");
             // YouTube's own page must not arrive after the test page and replace it.
             await(() -> app.navigationStarted && app.pagePainted, "YouTube did not open before the video test");
-            // A page that is replaced while it loads is not what happens to anyone who watches a video.
-            long settled = SystemClock.elapsedRealtime() + 40_000L;
-            while (!youTubeLoaded() && SystemClock.elapsedRealtime() < settled) SystemClock.sleep(250L);
-            SystemClock.sleep(1_000L);
+            awaitYouTube();
             android.util.Log.i("OnlyTubeTest", "YouTube finished loading: " + youTubeLoaded());
             byte[] clip;
             try (java.io.InputStream stream = getContext().getAssets().open("pip-test.webm")) {
