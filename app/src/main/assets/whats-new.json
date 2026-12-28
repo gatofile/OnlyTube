@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261228.002b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-28T10:58:33Z",
+  "body": "• Fixed: Reply below a comment opens the box to type and it stays open, and the video no longer goes to the mini player\n• The box to type a comment or a reply has a new look: at the bottom of the screen, right above the keyboard\n• The back gesture closes the box for a reply and stays on the video"
+ },
+ {
   "tag_name": "v1.8.20261228.001b",
   "draft": false,
   "prerelease": true,

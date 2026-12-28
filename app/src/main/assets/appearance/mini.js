@@ -416,6 +416,9 @@
     }
     /** Android's back gesture, on the page of a video. */
     page.back = () => {
+        // The box for a reply is no step in the history. Its first button is Cancel.
+        const cancel = document.querySelector('#dialog-container dialog-layout:has(.YtmCommentReplyDialogRendererInput) .ytSpecDialogLayoutFooter button');
+        if (cancel) { cancel.click(); return; }
         remember();
         let before = null;
         try { before = navigation.entries()[navigation.currentEntry.index - 1]?.url; } catch (_) { /* One page back. */ }

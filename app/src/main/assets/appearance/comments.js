@@ -32,20 +32,37 @@
         const row = kind === REPLY ? first === 1 && rows[0] : votes[kind === LIKE ? 0 : 1];
         return row && row.querySelector('.menu-item-button') || null;
     }
+    /** YouTube puts the cursor on a button of the box for a reply. */
+    async function write() {
+        const end = performance.now() + 1500;
+        let box;
+        while (!(box = document.querySelector('.YtmCommentReplyDialogRendererInput')) && performance.now() < end) await frame();
+        await frame();
+        await frame();
+        box?.focus();
+    }
     let busy = false;
     async function act({ icon, kind }) {
         busy = true;
         root.setAttribute(BUSY, '');
+        let told = false;
+        const tell = () => { told = /^#(bottom-sheet|menu)$/.test(location.hash); };
+        window.addEventListener('hashchange', tell);
         try {
             let row, end = performance.now() + 1500;
             while (!(row = rowOf(kind))) {
                 if (row === null || performance.now() > end) return;
                 await frame();
             }
-            // Its step in the history is made a moment later. Without that YouTube would not close it again.
+            // The menu is a step in the history, and the browser tells of it later. YouTube would take that for the step back
+            // which closes the menu.
             end = performance.now() + 300;
-            while (!/^#(bottom-sheet|menu)$/.test(location.hash) && performance.now() < end) await frame();
+            while (!told && performance.now() < end) await frame();
             if (!row.isConnected) return;
+            // Reply closes the menu, and the menu around it does so too. After a tap of a finger YouTube sees that it is closing
+            // already. After this one it does not, and goes back twice: out of the video.
+            const around = row.closest('bottom-sheet-container ytm-menu-navigation-item-renderer');
+            around?.addEventListener('click', event => event.stopPropagation(), { once: true });
             row.click();
             if (kind !== REPLY && !root.hasAttribute('data-onlytube-still'))
                 icon.querySelector('c3-icon')?.animate([{ scale: 1 }, { scale: 1.3 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
@@ -53,7 +70,8 @@
             while (row.getClientRects().length && performance.now() < end) await frame();
             // motion.js looks at this once more, so that no copy of it slides out.
             await frame();
-        } finally { busy = false; root.removeAttribute(BUSY); }
+            if (kind === REPLY) await write();
+        } finally { window.removeEventListener('hashchange', tell); busy = false; root.removeAttribute(BUSY); }
     }
     window.addEventListener('click', event => {
         if (!event.isTrusted || page.small) return;

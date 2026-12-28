@@ -156,6 +156,18 @@ render();
             const t = await start('/results'), { page } = t;
             await t.watch();
             await page.evaluate(() => { window.moved = 0; const own = Element.prototype.animate; Element.prototype.animate = function (...a) { if (this.id === 'onlytube-mini') window.moved++; return own.apply(this, a); }; });
+            // The box for a reply closes first, and the video stays.
+            await page.evaluate(() => {
+                const box = document.createElement('div');
+                box.id = 'dialog-container';
+                box.innerHTML = '<dialog-layout><textarea class="YtmCommentReplyDialogRendererInput"></textarea><div class="ytSpecDialogLayoutFooter"><button>Cancel</button><button>Reply</button></div></dialog-layout>';
+                box.querySelector('button').onclick = () => box.remove();
+                document.body.append(box);
+            });
+            await t.back();
+            await page.waitForFunction(() => !document.getElementById('dialog-container'));
+            await page.waitForTimeout(200);
+            assert.equal(await page.evaluate(() => location.pathname), '/watch', 'Back left the video with the box for a reply open');
             await t.back();
             assert((await page.evaluate(() => window.app.told)).some(m => m.back === true), 'The app does not hear that the page goes back');
             await page.waitForFunction(() => location.pathname === '/results');

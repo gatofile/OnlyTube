@@ -47,21 +47,30 @@ const SHORTS = `<a href="/shorts/x" id="link">x</a><ytm-pivot-bar-item-renderer>
 <ytm-video-with-context-renderer id="short"><a href="/shorts/y">y</a></ytm-video-with-context-renderer><ytm-video-with-context-renderer id="long"><a href="/watch?v=y">y</a></ytm-video-with-context-renderer>`;
 // A comment, which is one button that opens its menu, and YouTube's menu, which is a step in the history.
 const COMMENTS = `<style>.YtmCommentRendererContent{display:block;width:400px;height:160px;text-align:left}.YtmCommentRendererText{height:80px}.YtmCommentRendererDetails{display:flex}
-.YtmCommentRendererIcons{width:24px;height:24px;margin-right:36px}.YtmCommentRendererMenu{width:24px;height:24px}c3-icon{display:block;width:16px;height:16px}bottom-sheet-container{position:fixed;inset:0;z-index:9}</style>
+.YtmCommentRendererIcons{width:24px;height:24px;margin-right:36px}.YtmCommentRendererMenu{width:24px;height:24px}c3-icon{display:block;width:16px;height:16px}bottom-sheet-container{position:fixed;inset:0;z-index:9}
+.dialog-container{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;margin:0 40px}.dialog{position:relative;display:flex;flex-direction:column;max-height:100%;box-sizing:border-box;margin:0 auto;border:none;min-width:250px;max-width:356px;padding:0;border-radius:24px}
+.ytSpecDialogLayoutFooter{display:flex}.dialog-flex-button{flex:1}.YtmCommentReplyDialogRendererInput{width:100%;border:1px solid;padding:8px;margin:10px 0}</style>
 <ytm-comment-renderer><button class="YtmCommentRendererContent"><p class="YtmCommentRendererText">Words</p><div class="YtmCommentRendererDetails" aria-hidden="true">
 <div class="YtmCommentRendererIcons" id="up"><c3-icon></c3-icon></div><div class="YtmCommentRendererIcons" id="down"><c3-icon></c3-icon></div><div class="YtmCommentRendererIcons" id="answer"><c3-icon></c3-icon></div>
 <div class="YtmCommentRendererMenu" id="dots"></div></div></button></ytm-comment-renderer><bottom-sheet-container hidden></bottom-sheet-container>
 <script>(() => { const sheet = document.querySelector('bottom-sheet-container'), row = (tag, name) => '<' + tag + '><ytm-menu-item><button class="menu-item-button">' + name + '</button></ytm-menu-item></' + tag + '>';
-window.comment = { done: [], opened: 0, seen: 0, copies: 0, rows: [['ytm-menu-service-item-renderer', 'Reply'], ['ytm-toggle-menu-service-item-renderer', 'Like'], ['ytm-toggle-menu-service-item-renderer', 'Dislike'], ['ytm-menu-service-item-renderer', 'Report']] };
+window.comment = { done: [], opened: 0, seen: 0, copies: 0, rows: [['ytm-menu-navigation-item-renderer', 'Reply'], ['ytm-toggle-menu-service-item-renderer', 'Like'], ['ytm-toggle-menu-service-item-renderer', 'Dislike'], ['ytm-menu-service-item-renderer', 'Report']] };
 new MutationObserver(() => { comment.copies += document.querySelectorAll('.onlytube-ghost-menu').length; }).observe(document.body, { childList: true });
 const close = () => { sheet.hidden = true; sheet.replaceChildren(); };
+/* As YouTube does it: Reply closes the menu, and so does the menu around it. The second waits for the first, if it can see it. */
+let step = Promise.resolve();
+const back = () => { step = new Promise(done => { const on = () => { removeEventListener('popstate', on); removeEventListener('hashchange', on); done(); }; addEventListener('popstate', on); addEventListener('hashchange', on); }); history.back(); };
+const leave = async () => { await step; if (location.hash === '#bottom-sheet') { back(); await step; if (location.hash !== '#bottom-sheet') close(); } };
+const answer = async () => { await step; const made = document.createElement('div'); made.id = made.className = 'dialog-container';
+    made.innerHTML = '<dialog class="dialog modern-dialog-layout modern-dialog rounded-container" open><dialog-layout class="ytSpecDialogLayoutHost"><div class="ytSpecDialogLayoutContainer"><div class="ytSpecDialogLayoutContent"><div><textarea class="YtmCommentReplyDialogRendererInput" placeholder="Add a reply..."></textarea></div></div></div><div class="ytSpecDialogLayoutFooterContainer ytSpecDialogLayoutFooter"><div class="dialog-flex-button"><button>Cancel</button></div><div class="dialog-flex-button"><button>Reply</button></div></div></dialog-layout></dialog>';
+    document.body.append(made); for (const button of made.querySelectorAll('button')) button.onclick = () => made.remove(); };
 addEventListener('hashchange', () => { if (location.hash !== '#bottom-sheet') close(); });
 document.querySelector('.YtmCommentRendererContent').addEventListener('click', () => {
-    comment.opened++; sheet.hidden = false;
+    comment.opened++; sheet.hidden = false; location.hash = 'bottom-sheet';
     sheet.innerHTML = '<ytw-scrim></ytw-scrim><div class="ytSpecBottomSheetLayoutContainer"><div class="bottom-sheet-comment-menu-item">' + comment.rows.map(([tag, name]) => row(tag, name)).join('') + '</div></div>';
-    for (const button of sheet.querySelectorAll('button')) button.onclick = () => { comment.done.push(button.textContent); history.back(); };
+    sheet.querySelector('.ytSpecBottomSheetLayoutContainer').onclick = leave;
+    for (const button of sheet.querySelectorAll('button')) button.onclick = () => { comment.done.push(button.textContent); if (button.textContent === 'Reply') { leave(); answer(); } };
     requestAnimationFrame(function look() { if (!sheet.hidden) { if (getComputedStyle(sheet).opacity !== '0') comment.seen++; requestAnimationFrame(look); } });
-    setTimeout(() => { location.hash = 'bottom-sheet'; }, 30);
 }); })();</script>`;
 const asked = [];
 
@@ -612,7 +621,27 @@ const asked = [];
         await page.click(icon);
         await page.waitForFunction(n => window.comment.done.at(-1) === n, name);
         await quiet();
+        await page.waitForTimeout(250);
+        assert.equal(await page.evaluate(() => location.pathname), '/comments', name + ' went back too far');
     }
+    // The box for a reply stays, at the bottom, and can be written in.
+    await page.waitForFunction(() => document.activeElement?.matches('.YtmCommentReplyDialogRendererInput'));
+    const edges = () => page.evaluate(() => { const box = document.querySelector('dialog').getBoundingClientRect(); return [box.left, box.right - innerWidth, Math.round(box.bottom - innerHeight)]; });
+    assert.deepEqual(await edges(), [0, 0, 0], 'The place of the box for a reply');
+    if (process.env.PICTURE) await page.screenshot({ path: process.env.PICTURE });
+    await page.click('dialog button');
+    assert.deepEqual([await comment('seen'), await comment('copies')], [0, 0], 'The menu was seen');
+    // The same by hand, in the menu.
+    await page.click('.YtmCommentRendererText');
+    await page.waitForFunction(() => location.hash);
+    await page.click('ytm-menu-navigation-item-renderer button');
+    await page.waitForSelector('dialog textarea');
+    await quiet();
+    assert.equal(await page.evaluate(() => location.pathname), '/comments', 'The copy of the menu is not like YouTube');
+    await page.waitForFunction(() => !document.querySelector('.onlytube-ghost-menu'));
+    await page.click('dialog button');
+    await page.evaluate(() => { window.comment.done.pop(); window.comment.seen = window.comment.copies = 0; });
+
     // Just beside it.
     const up = await page.locator('#up').boundingBox();
     await page.mouse.click(up.x + up.width + 6, up.y + up.height + 5);

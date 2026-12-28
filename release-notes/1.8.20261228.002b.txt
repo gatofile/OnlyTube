@@ -1,0 +1,3 @@
+• Fixed: Reply below a comment opens the box to type and it stays open, and the video no longer goes to the mini player
+• The box to type a comment or a reply has a new look: at the bottom of the screen, right above the keyboard
+• The back gesture closes the box for a reply and stays on the video
