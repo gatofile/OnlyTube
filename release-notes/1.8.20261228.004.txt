@@ -1,0 +1,3 @@
+• Like, dislike and reply below a comment now do it at once, without the menu. The three dots and the words still open the menu
+• The box to type a reply has a new look: a card at the bottom of the screen, always right above the keyboard. The back gesture closes it and stays on the video
+• In fullscreen, two fingers make the video larger, up to five times. One finger then moves the picture. Brightness and volume stay on the sides
