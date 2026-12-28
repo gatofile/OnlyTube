@@ -150,7 +150,8 @@
 
     // Menus slide in by motion.css. YouTube takes them away at once, so a copy slides out.
     function sheetGone(records) {
-        if (!moves()) return;
+        // One that nobody saw is in comments.js.
+        if (!moves() || document.documentElement.hasAttribute('data-onlytube-comment')) return;
         for (const record of records) for (const node of record.removedNodes) {
             const sheet = node instanceof Element && (node.matches(SHEET) ? node : node.querySelector(SHEET));
             if (!sheet || document.querySelector(SHEET + ':not(.onlytube-ghost *)')) continue;

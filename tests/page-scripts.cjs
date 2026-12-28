@@ -45,6 +45,24 @@ const SHORTS = `<a href="/shorts/x" id="link">x</a><ytm-pivot-bar-item-renderer>
 <grid-shelf-view-model id="grid"><ytm-shorts-lockup-view-model>S</ytm-shorts-lockup-view-model></grid-shelf-view-model><grid-shelf-view-model id="other">Videos</grid-shelf-view-model>
 <ytm-rich-section-renderer><ytm-shorts-lockup-view-model>S</ytm-shorts-lockup-view-model></ytm-rich-section-renderer><yt-tab-shape tab-title="Shorts">Shorts</yt-tab-shape><yt-tab-shape tab-title="Videos">Videos</yt-tab-shape>
 <ytm-video-with-context-renderer id="short"><a href="/shorts/y">y</a></ytm-video-with-context-renderer><ytm-video-with-context-renderer id="long"><a href="/watch?v=y">y</a></ytm-video-with-context-renderer>`;
+// A comment, which is one button that opens its menu, and YouTube's menu, which is a step in the history.
+const COMMENTS = `<style>.YtmCommentRendererContent{display:block;width:400px;height:160px;text-align:left}.YtmCommentRendererText{height:80px}.YtmCommentRendererDetails{display:flex}
+.YtmCommentRendererIcons{width:24px;height:24px;margin-right:36px}.YtmCommentRendererMenu{width:24px;height:24px}c3-icon{display:block;width:16px;height:16px}bottom-sheet-container{position:fixed;inset:0;z-index:9}</style>
+<ytm-comment-renderer><button class="YtmCommentRendererContent"><p class="YtmCommentRendererText">Words</p><div class="YtmCommentRendererDetails" aria-hidden="true">
+<div class="YtmCommentRendererIcons" id="up"><c3-icon></c3-icon></div><div class="YtmCommentRendererIcons" id="down"><c3-icon></c3-icon></div><div class="YtmCommentRendererIcons" id="answer"><c3-icon></c3-icon></div>
+<div class="YtmCommentRendererMenu" id="dots"></div></div></button></ytm-comment-renderer><bottom-sheet-container hidden></bottom-sheet-container>
+<script>(() => { const sheet = document.querySelector('bottom-sheet-container'), row = (tag, name) => '<' + tag + '><ytm-menu-item><button class="menu-item-button">' + name + '</button></ytm-menu-item></' + tag + '>';
+window.comment = { done: [], opened: 0, seen: 0, copies: 0, rows: [['ytm-menu-service-item-renderer', 'Reply'], ['ytm-toggle-menu-service-item-renderer', 'Like'], ['ytm-toggle-menu-service-item-renderer', 'Dislike'], ['ytm-menu-service-item-renderer', 'Report']] };
+new MutationObserver(() => { comment.copies += document.querySelectorAll('.onlytube-ghost-menu').length; }).observe(document.body, { childList: true });
+const close = () => { sheet.hidden = true; sheet.replaceChildren(); };
+addEventListener('hashchange', () => { if (location.hash !== '#bottom-sheet') close(); });
+document.querySelector('.YtmCommentRendererContent').addEventListener('click', () => {
+    comment.opened++; sheet.hidden = false;
+    sheet.innerHTML = '<ytw-scrim></ytw-scrim><div class="ytSpecBottomSheetLayoutContainer"><div class="bottom-sheet-comment-menu-item">' + comment.rows.map(([tag, name]) => row(tag, name)).join('') + '</div></div>';
+    for (const button of sheet.querySelectorAll('button')) button.onclick = () => { comment.done.push(button.textContent); history.back(); };
+    requestAnimationFrame(function look() { if (!sheet.hidden) { if (getComputedStyle(sheet).opacity !== '0') comment.seen++; requestAnimationFrame(look); } });
+    setTimeout(() => { location.hash = 'bottom-sheet'; }, 30);
+}); })();</script>`;
 const asked = [];
 
 (async () => {
@@ -60,7 +78,7 @@ const asked = [];
         if (url.pathname.endsWith('.webm')) return route.fulfill({ contentType: 'video/webm', body: readFileSync(join(__dirname, '../app/src/androidTest/assets/pip-test.webm')) });
         if (url.pathname.endsWith('.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="teal"/></svg>' });
         if (url.pathname.endsWith('.css')) return route.fulfill({ contentType: 'text/css', body: CSS });
-        return route.fulfill({ contentType: 'text/html', body: PAGE({ '/select_site': SETTINGS, '/feed/library': YOU, '/watch': url.searchParams.has('real') ? REAL : WATCH, '/results': LIST, '/live/abcdefghij4': REAL, '/shorts/abcdefghij5': REAL, '/channel': SHORTS }[url.pathname] || BODY) });
+        return route.fulfill({ contentType: 'text/html', body: PAGE({ '/select_site': SETTINGS, '/feed/library': YOU, '/watch': url.searchParams.has('real') ? REAL : WATCH, '/results': LIST, '/live/abcdefghij4': REAL, '/shorts/abcdefghij5': REAL, '/channel': SHORTS, '/comments': COMMENTS }[url.pathname] || BODY) });
     });
     // The app's side of the connection.
     await context.addInitScript(() => {
@@ -91,7 +109,7 @@ const asked = [];
     const open = async path => {
         await page.goto('https://m.youtube.com' + path);
         await page.addStyleTag({ content: read('dark.css') + read('look.css') + read('motion.css') });
-        for (const name of ['settings.js', 'player.js', 'video.js', 'home-refresh.js']) await page.evaluate(read(name));
+        for (const name of ['settings.js', 'player.js', 'video.js', 'zoom.js', 'comments.js', 'home-refresh.js']) await page.evaluate(read(name));
     };
     const send = message => page.evaluate(m => window.app.send(m), message);
     const style = (selector, name, part) => page.evaluate(([s, n, p]) => getComputedStyle(document.querySelector(s), p)[n], [selector, name, part]);
@@ -521,6 +539,105 @@ const asked = [];
     assert.equal((await heard('swipe')).length, earlier + 2, 'Reported while off');
     await page.evaluate(() => document.exitFullscreen());
 
+    // Two fingers in fullscreen make the video larger, and one finger moves it then.
+    const hands = await context.newCDPSession(page);
+    const fingers = (type, ...points) => hands.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    const place = () => page.evaluate(() => { const b = document.querySelector('video').getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); });
+    const corner = async () => (await place()).slice(0, 2);
+    const pinch = async () => { await fingers('touchStart', [170, 110]); await fingers('touchStart', [170, 110], [230, 110]); await fingers('touchMove', [155, 110], [245, 110]); await fingers('touchMove', [110, 110], [290, 110]); await fingers('touchEnd'); };
+    const fullscreen = async () => { await page.click('#pause'); await page.waitForFunction(() => document.fullscreenElement); };
+    await open('/watch?v=abcdefghij1&real');
+    await choose({ swipe: true });
+    await page.evaluate(() => {
+        const video = document.querySelector('video'), player = document.querySelector('#movie_player');
+        document.querySelector('#pause').onclick = () => document.documentElement.requestFullscreen();
+        window.moves = 0; window.ends = 0;
+        player.addEventListener('touchmove', () => window.moves++);
+        player.addEventListener('touchcancel', () => window.ends++);
+        return video.play();
+    });
+    const own = await place(), [left, top, width, height] = own;
+    await pinch();
+    assert.deepEqual(await place(), own, 'The video became larger without fullscreen');
+    await fullscreen();
+    await page.evaluate(() => { window.moves = 0; window.ends = 0; });
+    await pinch();
+    const large = await place();
+    assert(large[2] >= width * 1.9 && large[2] <= width * 3.1 && Math.abs(large[2] / large[3] - width / height) < .02, 'Two fingers do not make the video larger: ' + large);
+    assert(large[0] <= left && large[1] <= top && large[0] + large[2] >= left + width && large[1] + large[3] >= top + height, 'There is black beside the large video: ' + large);
+    assert.deepEqual(await page.evaluate(() => [window.moves, window.ends]), [0, 1], 'YouTube took the two fingers for a swipe');
+    // One finger, further than the picture goes.
+    await fingers('touchStart', [200, 60]);
+    await fingers('touchMove', [230, 60]);
+    await fingers('touchMove', [2000, 700]);
+    await until(corner, [left, top], 'The picture stops at its corner');
+    await fingers('touchMove', [1980, 690]);
+    await until(corner, [left - 20, top - 10], 'The picture did not come back with the finger');
+    await fingers('touchEnd');
+    // The sides stay for brightness and volume.
+    const moved = await place();
+    await fingers('touchStart', [80, 60]);
+    await fingers('touchMove', [80, 90]);
+    await fingers('touchMove', [80, 160]);
+    await fingers('touchEnd');
+    assert.deepEqual(await place(), moved, 'A swipe for the brightness moved the picture');
+    // Smaller again, and never smaller than it was.
+    await fingers('touchStart', [40, 110], [360, 110]);
+    await fingers('touchMove', [60, 110], [340, 110]);
+    await fingers('touchMove', [190, 110], [210, 110]);
+    await fingers('touchEnd');
+    assert.deepEqual(await place(), own, 'The video did not get its own size back');
+    await page.evaluate(() => { window.moves = 0; });
+    await fingers('touchStart', [200, 60]);
+    await fingers('touchMove', [200, 100]);
+    await fingers('touchEnd');
+    assert(await page.evaluate(() => window.moves) > 0, 'YouTube does not get its swipes back');
+    // It ends with fullscreen, of either kind.
+    await pinch();
+    assert((await place())[2] > width);
+    await page.evaluate(() => document.exitFullscreen());
+    await page.waitForFunction(() => !document.fullscreenElement);
+    await until(place, own, 'The video stayed large without fullscreen');
+    await page.evaluate(() => document.body.setAttribute('faux-fullscreen', 'true'));
+    await pinch();
+    assert((await place())[2] > width, 'Not in the fullscreen of YouTube itself');
+    await page.evaluate(() => document.body.removeAttribute('faux-fullscreen'));
+    await until(place, own, 'The video stayed large without the fullscreen of YouTube itself');
+
+    // Like, dislike and reply below a comment do what they say, and nobody sees the menu. The rest of the comment opens it.
+    await open('/comments');
+    const comment = name => page.evaluate(n => window.comment[n], name);
+    const quiet = () => page.waitForFunction(() => !document.documentElement.hasAttribute('data-onlytube-comment') && !location.hash);
+    for (const [icon, name] of [['#up', 'Like'], ['#down', 'Dislike'], ['#answer', 'Reply']]) {
+        await page.click(icon);
+        await page.waitForFunction(n => window.comment.done.at(-1) === n, name);
+        await quiet();
+    }
+    // Just beside it.
+    const up = await page.locator('#up').boundingBox();
+    await page.mouse.click(up.x + up.width + 6, up.y + up.height + 5);
+    await page.waitForFunction(() => window.comment.done.length === 4);
+    await quiet();
+    assert.deepEqual(await comment('done'), ['Like', 'Dislike', 'Reply', 'Like']);
+    assert.deepEqual([await comment('seen'), await comment('copies')], [0, 0], 'The menu was seen');
+    const menuStays = async (where, name) => {
+        const [done, seen] = [(await comment('done')).length, await comment('seen')];
+        await page.click(where);
+        await page.waitForFunction(before => window.comment.seen > before + 3, seen);
+        await page.waitForTimeout(200);
+        assert.equal((await comment('done')).length, done, name);
+        assert(await page.locator('.ytSpecBottomSheetLayoutContainer').first().isVisible(), name);
+        await page.evaluate(() => history.back());
+        await quiet();
+    };
+    await menuStays('.YtmCommentRendererText', 'A tap on the words did something');
+    await menuStays('#dots', 'A tap on the dots did something');
+    // Another menu than the one that is known: it is shown, and nothing is guessed.
+    await page.evaluate(() => { window.comment.rows.unshift(['ytm-menu-service-item-renderer', 'Delete']); });
+    await menuStays('#answer', 'Something else than a reply was tapped');
+    await page.evaluate(() => { window.comment.rows = [['ytm-menu-service-item-renderer', 'Report']]; });
+    await menuStays('#up', 'Something else than a like was tapped');
+
     // Pulling Home down to refresh it.
     await open('/');
     const touch = await context.newCDPSession(page);
@@ -539,5 +656,5 @@ const asked = [];
 
     assert.deepEqual(errors, []);
     await browser.close();
-    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement, Shorts, quality, a smaller picture while nobody looks, speed, likes, dislikes, audio only, swipes and pulling to refresh.');
+    console.log('PASS: language, black theme, accent color, update dot, fade, refresh, settings row, sleep timer in the player, picture-in-picture, the You page, movement, Shorts, quality, a smaller picture while nobody looks, speed, likes, dislikes, audio only, swipes, zoom, the buttons of a comment and pulling to refresh.');
 })().catch(error => { console.error('FAIL:', error); process.exit(1); });

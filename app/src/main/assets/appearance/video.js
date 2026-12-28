@@ -166,6 +166,7 @@
             return box.width > 0 && finger.clientX >= box.left && finger.clientX <= box.right && finger.clientY >= box.top && finger.clientY <= box.bottom;
         });
     }
+    page.onVideo = onVideo;
     let swiped = false, side = null;
     window.addEventListener('touchstart', event => {
         side = null;

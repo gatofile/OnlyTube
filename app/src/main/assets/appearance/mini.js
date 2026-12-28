@@ -430,6 +430,7 @@
     function letGo(target) {
         try { target.dispatchEvent(new TouchEvent('touchcancel', { bubbles: true, cancelable: true })); } catch (_) { /* It ends with the next touch. */ }
     }
+    page.letGo = letGo;
     const parts = () => [document.querySelector(AROUND), document.querySelector('.page-container')];
     function dropDrag() {
         clearTimeout(waiting);

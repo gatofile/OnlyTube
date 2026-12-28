@@ -99,6 +99,9 @@ ytm-pivot-bar-renderer { border-top: 1px solid rgba(255, 255, 255, .07) !importa
 }
 like-button-view-model[data-onlytube-likes]::after { content: attr(data-onlytube-likes); }
 
+/* A menu that comments.js opens for its Like, Dislike or Reply: nobody sees it, and it takes no taps. */
+[data-onlytube-comment] :is(bottom-sheet-container, #menu):has(ytm-toggle-menu-service-item-renderer) { opacity: 0 !important; pointer-events: none !important; }
+
 /* Audio only. */
 [data-onlytube-audio] :is(#movie_player, #onlytube-mini) video { opacity: 0 !important; }
 #onlytube-audio-cover {

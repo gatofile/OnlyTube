@@ -16,6 +16,8 @@ OnlyTube is an Android app that shows YouTube (`m.youtube.com`) in GeckoView, wi
 - A video opened again from the mini player has the same page: the same videos below it, at the same place.
 - The mini player is in the right corner by default, and there is a setting for the left. Thrown out to its own side or down, it closes. Up or a tap opens the video.
 - Brightness and volume swipes work only in fullscreen (either kind), on the sides of the video, and never move the video as if to close it. The outer 10 % on the left and right are like the middle, so that leaving fullscreen is easy. Without fullscreen a swipe down anywhere on the video pulls it down.
+- In fullscreen two fingers make the video larger and one finger moves it then, but brightness and volume stay on the sides.
+- Like, dislike and reply below a comment act at once, without YouTube's menu.
 - Battery matters: no timers or observers that work while nothing happens, and none while the app is not seen.
 - No Android Auto.
 - Buttons and dialogs look like those of the owner's other app, OnlyFy (`gatofile/onlyfy`): 14 dp for buttons, 24 dp for dialogs.
@@ -25,7 +27,7 @@ OnlyTube is an Android app that shows YouTube (`m.youtube.com`) in GeckoView, wi
 - `app/src/main/java/app/tubeonly/`: the app. `MainActivity` (screens and settings), `PhoneUiBridge` (messages to and from the page), `VideoSwipes` (brightness and volume), `VideoChoices`, `TubeDialog`, `SettingsList`, `Update*` (updates from GitHub releases).
 - `app/src/main/assets/appearance/`: our scripts on YouTube's page.
   - `player-hook.js` and `lists.js` run in the page's own world, before YouTube. `lists.js` keeps Home, searches and the pages of videos as they were.
-  - The others are content scripts and share `globalThis.onlytubePage`: `mini.js` (mini player, pulling a video down, back gesture), `motion.js` (movement, `page.fullscreen()`, `page.onSide()`), `video.js` (quality, speed, swipes), `home-refresh.js`, `titles.js`, `settings.js`, `theme.js`.
+  - The others are content scripts and share `globalThis.onlytubePage`: `mini.js` (mini player, pulling a video down, back gesture), `motion.js` (movement, `page.fullscreen()`, `page.onSide()`), `video.js` (quality, speed, swipes), `zoom.js` (larger video in fullscreen), `comments.js` (like, dislike and reply below a comment), `home-refresh.js`, `titles.js`, `settings.js`, `theme.js`.
 - `app/src/main/assets/languages/`: every new text of the app needs a translation in all of them. `tests/languages.cjs` checks it.
 - `ublock/`, `sponsorblock/` and `background/` in the assets are other people's extensions. Do not change them without need.
 

@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261228.001b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-28T10:09:22Z",
+  "body": "• Like, dislike and reply below a comment now do it at once, without the menu. The three dots and the words still open the menu\n• In fullscreen, two fingers make the video larger, up to five times. One finger then moves the picture\n• Brightness and volume stay on the sides, also while the video is larger"
+ },
+ {
   "tag_name": "v1.8.20261227.001",
   "draft": false,
   "prerelease": false,

@@ -119,7 +119,7 @@
         let state = null;
         if (alone) state = { width: video.videoWidth, height: video.videoHeight }; // Its place in the small window says nothing.
         else if (video) {
-            const box = video.getBoundingClientRect(), scale = devicePixelRatio;
+            const box = page.unzoomed?.(video) || video.getBoundingClientRect(), scale = devicePixelRatio;
             state = { width: video.videoWidth, height: video.videoHeight };
             for (const side of ['left', 'top', 'right', 'bottom']) state[side] = Math.round(box[side] * scale);
         }

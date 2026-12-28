@@ -1,0 +1,3 @@
+• Like, dislike and reply below a comment now do it at once, without the menu. The three dots and the words still open the menu
+• In fullscreen, two fingers make the video larger, up to five times. One finger then moves the picture
+• Brightness and volume stay on the sides, also while the video is larger

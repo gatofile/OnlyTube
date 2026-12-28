@@ -70,6 +70,8 @@ html[data-onlytube-pip] [data-onlytube-pip-part] {
 }
 html[data-onlytube-pip] body [data-onlytube-pip-part="video"] {
     visibility: visible !important;
+    scale: none !important;
+    translate: none !important;
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;
