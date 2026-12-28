@@ -31,6 +31,8 @@ OnlyTube is an Android app that shows YouTube (`m.youtube.com`) in GeckoView, wi
 - `app/src/main/assets/languages/`: every new text of the app needs a translation in all of them. `tests/languages.cjs` checks it.
 - `ublock/`, `sponsorblock/` and `background/` in the assets are other people's extensions. Do not change them without need.
 
+When the keyboard opens, the page keeps its height and only `visualViewport` gets smaller: what is fixed to the bottom is then behind the keyboard.
+
 Good to know about YouTube's page: the page of a video comes from `/watch?...&pbj=1` as JSON with one part per line, and YouTube reads it line by line. More videos come from `youtubei/v1/next`. Besides real fullscreen it has a fullscreen of its own (`faux-fullscreen` on the body).
 
 ## Versions

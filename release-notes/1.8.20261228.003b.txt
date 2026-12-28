@@ -1,0 +1,2 @@
+• Fixed: the keyboard no longer covers the box to type a reply. All of it, with its buttons, is right above the keyboard
+• The place to type a reply is wider

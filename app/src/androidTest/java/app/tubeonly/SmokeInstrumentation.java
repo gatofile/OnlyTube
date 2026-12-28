@@ -11,13 +11,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Device integration check: real Gecko video playback and Android lock-screen media controls. */
 public final class SmokeInstrumentation extends Instrumentation {
-    private boolean menus;
+    private boolean menus, reply;
     private volatile String pageTitle = "";
 
-    /** With "-e menus true" it goes through the menus instead of playing a video. */
+    /** With "-e menus true" it goes through the menus instead of playing a video, with "-e reply true" it writes a reply. */
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
         menus = arguments != null && "true".equals(arguments.getString("menus"));
+        reply = arguments != null && "true".equals(arguments.getString("reply"));
         start();
     }
 
@@ -89,6 +90,39 @@ public final class SmokeInstrumentation extends Instrumentation {
         await(() -> keptByAndroid(activity), "The player is not in the foreground after another sound");
     }
 
+    /** With a real keyboard. The page is YouTube's, and tests/reply-box.js puts the box on it. */
+    private void writeReply(MainActivity activity, TubeApp app) throws java.io.IOException {
+        await(() -> app.ready && app.navigationStarted && app.pagePainted, "YouTube did not open before the reply");
+        runOnMainSync(() -> {
+            readTitles(app.session);
+            app.session.loadUri("https://m.youtube.com/?onlytube-reply=1");
+        });
+        await(() -> pageTitle.startsWith("REPLY ") && youTubeLoaded(), "The box for a reply is not there");
+        SystemClock.sleep(5_000L);
+        picture(activity, "reply-before");
+        String[] before = noticed();
+        android.util.Log.i("OnlyTubeTest", "Before the keyboard: " + pageTitle);
+        int[] corner = new int[2];
+        runOnMainSync(() -> activity.root.getLocationOnScreen(corner));
+        float size = (float)(activity.root.getWidth() - activity.root.getPaddingLeft() - activity.root.getPaddingRight()) / Integer.parseInt(before[5]);
+        float x = corner[0] + activity.root.getWidth() / 2f, y = corner[1] + activity.root.getPaddingTop() + (Integer.parseInt(before[1]) + 25) * size;
+        long down = SystemClock.uptimeMillis();
+        for (int action : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+            android.view.MotionEvent touch = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
+            touch.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            getUiAutomation().injectInputEvent(touch, true);
+            touch.recycle();
+            SystemClock.sleep(60L);
+        }
+        await(() -> activity.getWindow().getDecorView().getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()), "The keyboard did not open");
+        SystemClock.sleep(4_000L);
+        picture(activity, "reply-keyboard");
+        String[] after = noticed();
+        android.util.Log.i("OnlyTubeTest", "With the keyboard: " + pageTitle);
+        check(Integer.parseInt(after[3]) < Integer.parseInt(before[3]) - 100, "The page does not know of the keyboard: " + pageTitle);
+        check(Integer.parseInt(after[1]) >= 0 && Integer.parseInt(after[2]) <= Integer.parseInt(after[3]), "The keyboard covers the box for a reply: " + pageTitle);
+    }
+
     private void picture(MainActivity activity, String name) throws java.io.IOException {
         Bitmap screen = getUiAutomation().takeScreenshot();
         if (screen == null) return;
@@ -127,6 +161,12 @@ public final class SmokeInstrumentation extends Instrumentation {
             MainActivity activity = (MainActivity)startActivitySync(intent);
             TubeApp app = (TubeApp)activity.getApplication();
             watchForFreezes();
+            if (reply) {
+                writeReply(activity, app);
+                result.putString("stream", "PASS: the box for a reply is above the keyboard.\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             if (menus) {
                 new MenuChecks(this, activity).run();
                 result.putString("stream", "PASS: every menu, theme, color, language, extension switch, sleep timer, recovery, reload and restore.\n");

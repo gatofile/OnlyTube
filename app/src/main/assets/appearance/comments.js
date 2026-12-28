@@ -41,6 +41,23 @@
         await frame();
         box?.focus();
     }
+    /** The keyboard covers the page, which stays as high as it was. So the box goes where the page can be seen. Only while it is written in. */
+    window.addEventListener('focusin', ({ target }) => {
+        const seen = window.visualViewport;
+        const around = target.matches?.('.YtmCommentReplyDialogRendererInput') && target.closest('.dialog-container');
+        if (!around || !seen || around.hasAttribute('data-onlytube-seen')) return;
+        around.setAttribute('data-onlytube-seen', '');
+        const follow = () => {
+            if (!around.isConnected) {
+                for (const type of ['resize', 'scroll']) seen.removeEventListener(type, follow);
+                return;
+            }
+            around.style.setProperty('--onlytube-top', seen.offsetTop + 'px');
+            around.style.setProperty('--onlytube-height', seen.height + 'px');
+        };
+        for (const type of ['resize', 'scroll']) seen.addEventListener(type, follow);
+        follow();
+    }, true);
     let busy = false;
     async function act({ icon, kind }) {
         busy = true;

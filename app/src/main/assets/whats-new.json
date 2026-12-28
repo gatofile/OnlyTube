@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20261228.003b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-28T11:24:31Z",
+  "body": "• Fixed: the keyboard no longer covers the box to type a reply. All of it, with its buttons, is right above the keyboard\n• The place to type a reply is wider"
+ },
+ {
   "tag_name": "v1.8.20261228.002b",
   "draft": false,
   "prerelease": true,

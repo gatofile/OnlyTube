@@ -46,10 +46,10 @@ const SHORTS = `<a href="/shorts/x" id="link">x</a><ytm-pivot-bar-item-renderer>
 <ytm-rich-section-renderer><ytm-shorts-lockup-view-model>S</ytm-shorts-lockup-view-model></ytm-rich-section-renderer><yt-tab-shape tab-title="Shorts">Shorts</yt-tab-shape><yt-tab-shape tab-title="Videos">Videos</yt-tab-shape>
 <ytm-video-with-context-renderer id="short"><a href="/shorts/y">y</a></ytm-video-with-context-renderer><ytm-video-with-context-renderer id="long"><a href="/watch?v=y">y</a></ytm-video-with-context-renderer>`;
 // A comment, which is one button that opens its menu, and YouTube's menu, which is a step in the history.
-const COMMENTS = `<style>.YtmCommentRendererContent{display:block;width:400px;height:160px;text-align:left}.YtmCommentRendererText{height:80px}.YtmCommentRendererDetails{display:flex}
+const COMMENTS = `<style>.YtmCommentRendererContent{display:block;box-sizing:border-box;width:380px;height:160px;text-align:left}.YtmCommentRendererText{height:80px}.YtmCommentRendererDetails{display:flex}
 .YtmCommentRendererIcons{width:24px;height:24px;margin-right:36px}.YtmCommentRendererMenu{width:24px;height:24px}c3-icon{display:block;width:16px;height:16px}bottom-sheet-container{position:fixed;inset:0;z-index:9}
 .dialog-container{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;margin:0 40px}.dialog{position:relative;display:flex;flex-direction:column;max-height:100%;box-sizing:border-box;margin:0 auto;border:none;min-width:250px;max-width:356px;padding:0;border-radius:24px}
-.ytSpecDialogLayoutFooter{display:flex}.dialog-flex-button{flex:1}.YtmCommentReplyDialogRendererInput{width:100%;border:1px solid;padding:8px;margin:10px 0}</style>
+.ytSpecDialogLayoutContainer{padding-bottom:24px}.ytSpecDialogLayoutTopPadding{padding-top:24px}.ytSpecDialogLayoutContentInner{padding:0 24px}.ytSpecDialogLayoutFooterContainer{padding:16px 24px 0}.ytSpecDialogLayoutButton{display:flex;padding:8px 0 0 8px}.ytSpecDialogLayoutFooter{display:flex;margin:-8px 0 0 -8px}.dialog-flex-button{flex:1}.YtmCommentReplyDialogRendererInput{width:100%;border:1px solid;padding:8px;margin:10px 0}</style>
 <ytm-comment-renderer><button class="YtmCommentRendererContent"><p class="YtmCommentRendererText">Words</p><div class="YtmCommentRendererDetails" aria-hidden="true">
 <div class="YtmCommentRendererIcons" id="up"><c3-icon></c3-icon></div><div class="YtmCommentRendererIcons" id="down"><c3-icon></c3-icon></div><div class="YtmCommentRendererIcons" id="answer"><c3-icon></c3-icon></div>
 <div class="YtmCommentRendererMenu" id="dots"></div></div></button></ytm-comment-renderer><bottom-sheet-container hidden></bottom-sheet-container>
@@ -62,7 +62,7 @@ let step = Promise.resolve();
 const back = () => { step = new Promise(done => { const on = () => { removeEventListener('popstate', on); removeEventListener('hashchange', on); done(); }; addEventListener('popstate', on); addEventListener('hashchange', on); }); history.back(); };
 const leave = async () => { await step; if (location.hash === '#bottom-sheet') { back(); await step; if (location.hash !== '#bottom-sheet') close(); } };
 const answer = async () => { await step; const made = document.createElement('div'); made.id = made.className = 'dialog-container';
-    made.innerHTML = '<dialog class="dialog modern-dialog-layout modern-dialog rounded-container" open><dialog-layout class="ytSpecDialogLayoutHost"><div class="ytSpecDialogLayoutContainer"><div class="ytSpecDialogLayoutContent"><div><textarea class="YtmCommentReplyDialogRendererInput" placeholder="Add a reply..."></textarea></div></div></div><div class="ytSpecDialogLayoutFooterContainer ytSpecDialogLayoutFooter"><div class="dialog-flex-button"><button>Cancel</button></div><div class="dialog-flex-button"><button>Reply</button></div></div></dialog-layout></dialog>';
+    made.innerHTML = '<dialog class="dialog modern-dialog-layout modern-dialog rounded-container" open><dialog-layout class="ytSpecDialogLayoutHost ytSpecDialogLayoutResponsive"><div class="ytSpecDialogLayoutContainer ytSpecDialogLayoutTopPadding"><div class="ytSpecDialogLayoutContent"><div class="ytSpecDialogLayoutContentInner"><textarea class="YtmCommentReplyDialogRendererInput" placeholder="Add a reply..."></textarea></div></div><div class="ytSpecDialogLayoutFooterContainer ytSpecDialogLayoutFooter"><div class="dialog-flex-button"><ytm-button-renderer class="ytSpecDialogLayoutButton ytSpecDialogLayoutDialogButtonsInlineStretched"><button class="ytSpecButtonShapeNextHost ytSpecButtonShapeNextOutline ytSpecButtonShapeNextMono ytSpecButtonShapeNextSizeM">Cancel</button></ytm-button-renderer></div><div class="dialog-flex-button"><ytm-button-renderer class="ytSpecDialogLayoutButton ytSpecDialogLayoutDialogButtonsInlineStretched"><button class="ytSpecButtonShapeNextHost ytSpecButtonShapeNextFilled ytSpecButtonShapeNextCallToAction ytSpecButtonShapeNextSizeM">Reply</button></ytm-button-renderer></div></div></div></dialog-layout></dialog>';
     document.body.append(made); for (const button of made.querySelectorAll('button')) button.onclick = () => made.remove(); };
 addEventListener('hashchange', () => { if (location.hash !== '#bottom-sheet') close(); });
 document.querySelector('.YtmCommentRendererContent').addEventListener('click', () => {
@@ -628,6 +628,14 @@ const asked = [];
     await page.waitForFunction(() => document.activeElement?.matches('.YtmCommentReplyDialogRendererInput'));
     const edges = () => page.evaluate(() => { const box = document.querySelector('dialog').getBoundingClientRect(); return [box.left, box.right - innerWidth, Math.round(box.bottom - innerHeight)]; });
     assert.deepEqual(await edges(), [0, 0, 0], 'The place of the box for a reply');
+    assert.deepEqual(await page.evaluate(() => { const box = document.querySelector('dialog textarea').getBoundingClientRect(); return [box.left, innerWidth - box.right]; }), [12, 12], 'The place to type is too narrow');
+    // The keyboard covers the page without making it shorter, and what is seen of it moves.
+    for (const [offsetTop, height] of [[60, 420], [0, 300]]) {
+        await page.evaluate(seen => { for (const [name, value] of Object.entries(seen)) Object.defineProperty(visualViewport, name, { value, configurable: true }); visualViewport.dispatchEvent(new Event('resize')); }, { offsetTop, height });
+        const [top, bottom] = await page.evaluate(() => [document.querySelector('dialog').getBoundingClientRect().top, document.querySelector('dialog').getBoundingClientRect().bottom]);
+        assert(top >= offsetTop && Math.round(bottom) === offsetTop + height, 'The keyboard covers the box for a reply: ' + [top, bottom, offsetTop, height]);
+    }
+    await page.evaluate(() => { for (const name of ['offsetTop', 'height']) delete visualViewport[name]; });
     if (process.env.PICTURE) await page.screenshot({ path: process.env.PICTURE });
     await page.click('dialog button');
     assert.deepEqual([await comment('seen'), await comment('copies')], [0, 0], 'The menu was seen');
