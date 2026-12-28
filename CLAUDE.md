@@ -48,7 +48,7 @@ Run all of them before publishing. They are independent, so run them at the same
 
 - `node tests/<name>.cjs` for `lists`, `mini`, `page-scripts`, `languages` and `titles` (Playwright with Chromium)
 - `tests/UpdateInfoTest.java`, `UpdateDownloadTest.java` and `YouTubeLinkTest.java`: compile them with `UpdateInfo`, `UpdateDownload` and `YouTubeLink` from the app, then run each class
-- Six emulated phones, on GitHub (below)
+- Three emulated phones, on GitHub (below)
 
 Where it matters, also look at the real `m.youtube.com`: the copies of it in the tests are small.
 
@@ -56,10 +56,10 @@ Where it matters, also look at the real `m.youtube.com`: the copies of it in the
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle`, and `version` in `app/src/main/assets/appearance/manifest.json` if a script there changed.
 2. Write `release-notes/<version>.txt` (lines that begin with `• `, no full stop at the end), then run `python3 scripts/update-history.py <version>`, which puts it into `whats-new.json`.
-3. Bring back the six phones: `git show b28e675:.github/workflows/device-lab.yml > .github/workflows/device-lab.yml`. Commit it with the work and push. The push starts them.
+3. Bring back the three phones: `git show b28e675:.github/workflows/device-lab.yml | sed 's/one, two, three, four, five, six/one, three, six/; s/on six devices/on three devices/' > .github/workflows/device-lab.yml`. One and six (a slower one) also do the menus. The owner wants three, not six: fewer phones run into download limits. Commit it with the work and push. The push starts them.
 4. In a second commit, remove `device-lab.yml` again, rename `.github/workflows/build-release-<old version>.yml` to the new version, and replace the old version everywhere in it. Pushing that starts the build, the signing and the update tests. It publishes nothing yet.
 5. Look at both runs every minute. If something fails, find the cause, fix it and run it again. Never skip or weaken a test to get through.
-6. When the six phones and the `release` and `upgrade` jobs are all green, put `<run id of the build> yes` in `release-notes/go-ahead.txt`, commit and push. The run waits for that for 80 minutes, then publishes.
+6. When the three phones and the `release` and `upgrade` jobs are all green, put `<run id of the build> yes` in `release-notes/go-ahead.txt`, commit and push. The run waits for that for 80 minutes, then publishes.
 7. Check that the release is there, is a pre-release (or the latest one, for a stable version), and has its APK. Then remove `go-ahead.txt` and push.
 
 If anything in the app changes after step 4, the phones and the build must run again on the new state.
