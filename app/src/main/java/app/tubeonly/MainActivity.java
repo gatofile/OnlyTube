@@ -23,6 +23,9 @@ public final class MainActivity extends Activity {
     private boolean startupSlow, startupRetried, documentLoaded;
     // A page gets this long after its last sign of progress.
     private static final long LOAD_WAIT_MS = 18_000L;
+    private static final int SAVE_REPORT = 33;
+    /** Waits for the place that the phone's file picker asks for, before Android 10. */
+    private String reportText;
     private final Runnable startupWatchdog = this::checkStartup;
     private android.net.ConnectivityManager.NetworkCallback networkBack;
     private String lastPage, failedPage;
@@ -714,9 +717,6 @@ public final class MainActivity extends Activity {
         if (problemDialog != null && problemDialog.isShowing()) return problemDialog;
         String version = installedVersion();
         String details = ProblemReport.details(app,version,updates.betaUpdatesEnabled(),errors);
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(20),dp(4),dp(20),dp(8));
         EditText description = new EditText(this);
         description.setTag("onlytube-report-text");
         description.setHint(Texts.t("What went wrong, and what were you doing?"));
@@ -730,22 +730,82 @@ public final class MainActivity extends Activity {
         description.setMaxLines(6);
         description.setPadding(dp(12),dp(10),dp(12),dp(10));
         description.setBackground(TubeDialog.shape(this,Theme.secondary,Theme.secondaryBorder,14));
-        addSettingsRow(content,description);
-        addSettingsRow(content,settingsText("Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:"));
+        SettingsList list = new SettingsList(this);
+        list.add(description);
+        ((LinearLayout.LayoutParams)description.getLayoutParams()).bottomMargin = dp(14);
+        AlertDialog[] menu = new AlertDialog[1];
+        java.util.function.Function<Runnable,Runnable> leave = action -> () -> {
+            menu[0].setOnDismissListener(null);
+            menu[0].dismiss();
+            action.run();
+        };
+        list.group(null);
+        // First, because sharing and GitHub have a limit for the length of a text, and a file has none.
+        list.entry(R.drawable.ic_settings_download, "Save to Downloads", "A .txt file with the whole log", "onlytube-report-save",
+            () -> saveReport(description.getText().toString(),version,errors));
+        list.entry(R.drawable.ic_settings_share, "Share", "Send it with another app", "onlytube-report-share",
+            leave.apply(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT,"Problem in OnlyTube " + version)
+                .putExtra(Intent.EXTRA_TEXT,ProblemReport.text(description.getText().toString(),details)),Texts.t("Share report")))));
+        list.entry(R.drawable.ic_settings_link, "Open GitHub", "Public, and needs a free account", "onlytube-report-github",
+            leave.apply(() -> openExternal(ProblemReport.issueUrl(description.getText().toString(),version,details))));
+        list.group(null);
         TextView added = settingsText(details);
         added.setTag("onlytube-report-details");
         added.setTextSize(13);
         added.setTextIsSelectable(true);
-        content.addView(added,new LinearLayout.LayoutParams(-1,-2));
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(content);
-        problemDialog = new TubeDialog.Builder(this).setTitle("Report a problem").setView(scroll)
-            .setPositiveButton("Open GitHub",leaves(() -> openExternal(ProblemReport.issueUrl(description.getText().toString(),version,details))))
-            .setNeutralButton("Share",leaves(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT,"Problem in OnlyTube " + version)
-                .putExtra(Intent.EXTRA_TEXT,ProblemReport.text(description.getText().toString(),details)),Texts.t("Share report")))))
-            .setNegativeButton("Cancel",null).show();
+        added.setPadding(dp(14),dp(4),dp(14),dp(14));
+        list.expands(R.drawable.ic_settings_info, "What is in the report", "Your phone, settings and the log", "onlytube-report-show", added);
+        problemDialog = menu[0] = new TubeDialog.Builder(this).setTitle("Report a problem").setSubtitle("Nothing is sent until you choose where")
+            .setView(list.view()).setPositiveButton("Close",null).show();
         return problemDialog;
+    }
+
+    private void saveReport(String description, String version, String errors) {
+        String name = ProblemReport.fileName(version), about = ProblemReport.about(app,version,updates.betaUpdatesEnabled(),errors);
+        new Thread(() -> {
+            String text = ProblemReport.wholeText(description,about);
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                writeReport(name,() -> ProblemReport.saveToDownloads(app,name,text));
+                return;
+            }
+            // Before Android 10, the phone's own file picker asks where it goes.
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                reportText = text;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("text/plain").putExtra(Intent.EXTRA_TITLE,name),SAVE_REPORT);
+                } catch (ActivityNotFoundException none) { reportSaved(name,none); }
+            });
+        },"onlytube-report").start();
+    }
+
+    private interface Saving { void run() throws java.io.IOException; }
+
+    private void writeReport(String name, Saving saving) {
+        Exception problem = null;
+        try { saving.run(); } catch (java.io.IOException | RuntimeException failed) { problem = failed; }
+        Exception result = problem;
+        ui.post(() -> reportSaved(name,result));
+    }
+
+    private void reportSaved(String name, Exception problem) {
+        if (problem != null) EventLog.w("OnlyTube","The report was not saved",problem);
+        if (isFinishing() || isDestroyed()) return;
+        Toast.makeText(this,problem == null ? Texts.t("Report saved as %s",name) : Texts.t("Couldn't save the report"),Toast.LENGTH_LONG).show();
+    }
+
+    @Override protected void onActivityResult(int from, int result, Intent data) {
+        super.onActivityResult(from,result,data);
+        if (from != SAVE_REPORT) return;
+        String text = reportText;
+        reportText = null;
+        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        Uri file = data.getData();
+        // Android can close OnlyTube while the file picker is open.
+        if (text == null) { reportSaved("",new java.io.IOException("The text was lost")); return; }
+        new Thread(() -> writeReport("OnlyTube-report.txt",() -> ProblemReport.write(app,file,text)),"onlytube-report").start();
     }
 
     private TextView settingsText(String text) {

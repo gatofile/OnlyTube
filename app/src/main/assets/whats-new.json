@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.8.20270101.001",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2027-01-01T19:17:21Z",
+  "body": "• Report a problem has a new look: Save to Downloads, Share and Open GitHub are together in one list, each with a short explanation\n• Save to Downloads puts the report with the whole log in a .txt file in the Downloads folder of your phone. On Android 8 and 9, your phone asks where to save it\n• The long text with your phone, settings and the log starts closed. Tap What is in the report to read it"
+ },
+ {
   "tag_name": "v1.8.20261228.004",
   "draft": false,
   "prerelease": false,

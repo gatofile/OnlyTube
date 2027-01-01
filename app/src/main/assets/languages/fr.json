@@ -63,7 +63,6 @@
   "Minutes": "Minutes",
   "More settings": "Plus de réglages",
   "No browser available for this link": "Aucun navigateur pour ouvrir ce lien",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Rien n’est envoyé avant que vous choisissiez où. GitHub s’ouvre dans votre navigateur avec ce texte ; les signalements y sont publics et demandent un compte GitHub gratuit. Ceci est ajouté à votre texte :",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Ouvrir GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Nombre de « J’aime » et « Je n’aime pas »",
   "How many people liked or disliked a video": "Combien de personnes ont aimé ou non une vidéo",
   "Hold for 2x speed": "Maintenir pour la vitesse 2x",
-  "Hold a finger on the video to play it twice as fast": "Maintenez un doigt sur la vidéo pour la lire deux fois plus vite"
+  "Hold a finger on the video to play it twice as fast": "Maintenez un doigt sur la vidéo pour la lire deux fois plus vite",
+  "Save to Downloads": "Enregistrer dans Téléchargements",
+  "A .txt file with the whole log": "Un fichier .txt avec tout le journal",
+  "Send it with another app": "L’envoyer avec une autre appli",
+  "Public, and needs a free account": "Public, compte gratuit nécessaire",
+  "What is in the report": "Contenu du signalement",
+  "Your phone, settings and the log": "Votre téléphone, les réglages et le journal",
+  "Nothing is sent until you choose where": "Rien n’est envoyé avant que vous choisissiez où",
+  "Report saved as %s": "Signalement enregistré sous %s",
+  "Couldn't save the report": "Impossible d’enregistrer le signalement"
  }
 }

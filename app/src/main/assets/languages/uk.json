@@ -63,7 +63,6 @@
   "Minutes": "Хвилини",
   "More settings": "Інші налаштування",
   "No browser available for this link": "Немає браузера для цього посилання",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Нічого не надішлеться, доки ви не виберете куди. GitHub відкриється в браузері із заповненим текстом; повідомлення там публічні й потребують безкоштовного облікового запису GitHub. До вашого тексту додасться:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Відкрити GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Кількість вподобань і дизлайків",
   "How many people liked or disliked a video": "Скільком людям сподобалося або не сподобалося відео",
   "Hold for 2x speed": "Утримування для швидкості 2x",
-  "Hold a finger on the video to play it twice as fast": "Утримуйте палець на відео, щоб дивитися його вдвічі швидше"
+  "Hold a finger on the video to play it twice as fast": "Утримуйте палець на відео, щоб дивитися його вдвічі швидше",
+  "Save to Downloads": "Зберегти в «Завантаження»",
+  "A .txt file with the whole log": "Файл .txt з усім журналом",
+  "Send it with another app": "Надіслати через інший застосунок",
+  "Public, and needs a free account": "Публічно, потрібен безкоштовний акаунт",
+  "What is in the report": "Що є у звіті",
+  "Your phone, settings and the log": "Телефон, налаштування та журнал",
+  "Nothing is sent until you choose where": "Нічого не надсилається, доки ви не виберете куди",
+  "Report saved as %s": "Звіт збережено як %s",
+  "Couldn't save the report": "Не вдалося зберегти звіт"
  }
 }

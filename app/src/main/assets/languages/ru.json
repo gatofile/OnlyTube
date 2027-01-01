@@ -63,7 +63,6 @@
   "Minutes": "Минуты",
   "More settings": "Другие настройки",
   "No browser available for this link": "Нет браузера для этой ссылки",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Ничего не отправится, пока вы не выберете куда. GitHub откроется в браузере с заполненным текстом; сообщения там публичные и требуют бесплатного аккаунта GitHub. К вашему тексту добавится:",
   "OK": "ОК",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Открыть GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Число лайков и дизлайков",
   "How many people liked or disliked a video": "Скольким людям понравилось или не понравилось видео",
   "Hold for 2x speed": "Удерживание для скорости 2x",
-  "Hold a finger on the video to play it twice as fast": "Удерживайте палец на видео, чтобы смотреть его вдвое быстрее"
+  "Hold a finger on the video to play it twice as fast": "Удерживайте палец на видео, чтобы смотреть его вдвое быстрее",
+  "Save to Downloads": "Сохранить в «Загрузки»",
+  "A .txt file with the whole log": "Файл .txt со всем журналом",
+  "Send it with another app": "Отправить через другое приложение",
+  "Public, and needs a free account": "Публично, нужен бесплатный аккаунт",
+  "What is in the report": "Что есть в отчёте",
+  "Your phone, settings and the log": "Телефон, настройки и журнал",
+  "Nothing is sent until you choose where": "Ничего не отправляется, пока вы не выберете куда",
+  "Report saved as %s": "Отчёт сохранён как %s",
+  "Couldn't save the report": "Не удалось сохранить отчёт"
  }
 }

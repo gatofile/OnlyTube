@@ -63,7 +63,6 @@
   "Minutes": "Λεπτά",
   "More settings": "Περισσότερες ρυθμίσεις",
   "No browser available for this link": "Δεν υπάρχει πρόγραμμα περιήγησης για αυτόν τον σύνδεσμο",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Δεν στέλνεται τίποτα μέχρι να επιλέξεις πού. Το GitHub ανοίγει στο πρόγραμμα περιήγησης με αυτά συμπληρωμένα· οι αναφορές εκεί είναι δημόσιες και χρειάζονται δωρεάν λογαριασμό GitHub. Στο κείμενό σου προστίθεται:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Άνοιγμα GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Αριθμός «Μου αρέσει» και «Δεν μου αρέσει»",
   "How many people liked or disliked a video": "Σε πόσους άρεσε ή δεν άρεσε ένα βίντεο",
   "Hold for 2x speed": "Κράτημα για ταχύτητα 2x",
-  "Hold a finger on the video to play it twice as fast": "Κράτησε το δάχτυλο στο βίντεο για διπλάσια ταχύτητα"
+  "Hold a finger on the video to play it twice as fast": "Κράτησε το δάχτυλο στο βίντεο για διπλάσια ταχύτητα",
+  "Save to Downloads": "Αποθήκευση στις Λήψεις",
+  "A .txt file with the whole log": "Αρχείο .txt με όλο το αρχείο καταγραφής",
+  "Send it with another app": "Αποστολή με άλλη εφαρμογή",
+  "Public, and needs a free account": "Δημόσιο, απαιτεί δωρεάν λογαριασμό",
+  "What is in the report": "Τι περιέχει η αναφορά",
+  "Your phone, settings and the log": "Τηλέφωνο, ρυθμίσεις και αρχείο καταγραφής",
+  "Nothing is sent until you choose where": "Τίποτα δεν αποστέλλεται μέχρι να επιλέξεις πού",
+  "Report saved as %s": "Η αναφορά αποθηκεύτηκε ως %s",
+  "Couldn't save the report": "Δεν ήταν δυνατή η αποθήκευση της αναφοράς"
  }
 }

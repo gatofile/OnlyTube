@@ -1,4 +1,4 @@
-OnlyTube 1.8.20261227.001
+OnlyTube 1.8.20270101.001
 
 A mobile YouTube browser for Android 8.0+ with uBlock Origin, SponsorBlock, saved login and background audio. ARM64, ARMv7 and x86-64 are included in the signed universal APK.
 
@@ -20,7 +20,7 @@ Videos, pages and menus open and close with short animations. A tapped video gro
 
 Settings: open You → Settings → OnlyTube settings on the YouTube mobile site. Use Extensions for SponsorBlock and uBlock Origin options. Extension versions are bundled; uBlock filter lists update through uBlock. SponsorBlock retrieves skip segments from sponsor.ajay.app using video IDs. Dislike counts come from returnyoutubedislikeapi.com, which gets the ID of the opened video; the Dislike counts switch turns that off.
 
-OnlyTube settings also has the sleep timer, which is in the settings menu of YouTube's player too, black theme, accent color, menu animations, languages, reload player, free up space, beta updates, What's new, report a problem and restore defaults. Under Video, each with its own switch: default quality for Wi-Fi and mobile data, remembered playback speed, swipes for brightness and volume on the sides of the video in fullscreen, hold for 2x speed, how far a double tap skips, the mini player and its corner, original titles, like and dislike counts, audio only and hiding Shorts. Translations are in app/src/main/assets/languages, with the English text as the key.
+OnlyTube settings also has the sleep timer, which is in the settings menu of YouTube's player too, black theme, accent color, menu animations, languages, reload player, free up space, beta updates, What's new, report a problem and restore defaults. Under Video, each with its own switch: default quality for Wi-Fi and mobile data, remembered playback speed, swipes for brightness and volume on the sides of the video in fullscreen, hold for 2x speed, how far a double tap skips, the mini player and its corner, original titles, like and dislike counts, audio only and hiding Shorts. Report a problem can save the report with the whole log as a .txt file in Downloads, share it, or open GitHub with it filled in; nothing is sent before one of these is chosen. Translations are in app/src/main/assets/languages, with the English text as the key.
 
 Checks GitHub for a newer release when opened, unless automatic checks are off. Pre-releases are offered only with Beta updates on. Downloads stay inside OnlyTube, with progress and SHA-256, package, version and signature verification. Automatic downloads on unmetered networks are optional; Android always confirms installation. An in-memory five-minute cooldown avoids repeated requests during quick app switching. Checks do not block playback. The release feed becomes active when the public GitHub release is published.
 

@@ -63,7 +63,6 @@
   "Minutes": "Minuten",
   "More settings": "Meer instellingen",
   "No browser available for this link": "Geen browser beschikbaar voor deze link",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Er wordt niets verstuurd tot je kiest waarheen. GitHub opent in je browser met dit al ingevuld; meldingen daar zijn openbaar en vragen een gratis GitHub-account. Dit wordt aan je tekst toegevoegd:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "GitHub openen",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Aantal likes en dislikes",
   "How many people liked or disliked a video": "Hoeveel mensen een video wel of niet leuk vinden",
   "Hold for 2x speed": "Vasthouden voor 2x snelheid",
-  "Hold a finger on the video to play it twice as fast": "Houd een vinger op de video om die twee keer zo snel af te spelen"
+  "Hold a finger on the video to play it twice as fast": "Houd een vinger op de video om die twee keer zo snel af te spelen",
+  "Save to Downloads": "Opslaan in Downloads",
+  "A .txt file with the whole log": "Een .txt-bestand met het hele logboek",
+  "Send it with another app": "Versturen met een andere app",
+  "Public, and needs a free account": "Openbaar, gratis account nodig",
+  "What is in the report": "Wat er in de melding staat",
+  "Your phone, settings and the log": "Je telefoon, instellingen en het logboek",
+  "Nothing is sent until you choose where": "Er wordt niets verstuurd tot je kiest waarheen",
+  "Report saved as %s": "Melding opgeslagen als %s",
+  "Couldn't save the report": "Kan de melding niet opslaan"
  }
 }

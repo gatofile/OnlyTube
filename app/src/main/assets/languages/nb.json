@@ -63,7 +63,6 @@
   "Minutes": "Minutter",
   "More settings": "Flere innstillinger",
   "No browser available for this link": "Ingen nettleser for denne lenken",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Ingenting sendes før du velger hvor. GitHub åpnes i nettleseren med dette fylt ut; rapporter der er offentlige og krever en gratis GitHub-konto. Dette legges til i teksten din:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Åpne GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Antall liker og misliker",
   "How many people liked or disliked a video": "Hvor mange som liker eller misliker en video",
   "Hold for 2x speed": "Hold for 2x hastighet",
-  "Hold a finger on the video to play it twice as fast": "Hold en finger på videoen for å spille den dobbelt så raskt"
+  "Hold a finger on the video to play it twice as fast": "Hold en finger på videoen for å spille den dobbelt så raskt",
+  "Save to Downloads": "Lagre i Nedlastinger",
+  "A .txt file with the whole log": "En .txt-fil med hele loggen",
+  "Send it with another app": "Send den med en annen app",
+  "Public, and needs a free account": "Offentlig, og krever en gratis konto",
+  "What is in the report": "Hva rapporten inneholder",
+  "Your phone, settings and the log": "Telefonen din, innstillinger og loggen",
+  "Nothing is sent until you choose where": "Ingenting sendes før du velger hvor",
+  "Report saved as %s": "Rapporten er lagret som %s",
+  "Couldn't save the report": "Kunne ikke lagre rapporten"
  }
 }

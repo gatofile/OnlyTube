@@ -63,7 +63,6 @@
   "Minutes": "Perc",
   "More settings": "További beállítások",
   "No browser available for this link": "Nincs böngésző ehhez a linkhez",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Semmit nem küldünk el, amíg ki nem választod, hová. A GitHub a böngésződben nyílik meg, kitöltve; az ottani jelentések nyilvánosak, és ingyenes GitHub-fiók kell hozzájuk. Ezt adjuk hozzá a szövegedhez:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "GitHub megnyitása",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Tetszések és nem tetszések száma",
   "How many people liked or disliked a video": "Hány embernek tetszett vagy nem tetszett egy videó",
   "Hold for 2x speed": "2x sebesség nyomva tartással",
-  "Hold a finger on the video to play it twice as fast": "Tartsd az ujjad a videón, hogy kétszer olyan gyorsan játsszon"
+  "Hold a finger on the video to play it twice as fast": "Tartsd az ujjad a videón, hogy kétszer olyan gyorsan játsszon",
+  "Save to Downloads": "Mentés a Letöltésekbe",
+  "A .txt file with the whole log": ".txt fájl a teljes naplóval",
+  "Send it with another app": "Küldés másik alkalmazással",
+  "Public, and needs a free account": "Nyilvános, ingyenes fiók kell hozzá",
+  "What is in the report": "Mi van a jelentésben",
+  "Your phone, settings and the log": "A telefonod, a beállítások és a napló",
+  "Nothing is sent until you choose where": "Semmi sem kerül elküldésre, amíg nem választod ki, hová",
+  "Report saved as %s": "Jelentés mentve: %s",
+  "Couldn't save the report": "Nem sikerült menteni a jelentést"
  }
 }

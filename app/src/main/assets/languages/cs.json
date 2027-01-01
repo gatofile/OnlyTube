@@ -63,7 +63,6 @@
   "Minutes": "Minuty",
   "More settings": "Další nastavení",
   "No browser available for this link": "Pro tento odkaz není k dispozici prohlížeč",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Nic se neodešle, dokud nevybereš kam. GitHub se otevře v prohlížeči s vyplněným hlášením; hlášení jsou tam veřejná a vyžadují bezplatný účet GitHub. K tvému textu se přidá:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Otevřít GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Počty líbí se a nelíbí se",
   "How many people liked or disliked a video": "Kolika lidem se video líbí nebo nelíbí",
   "Hold for 2x speed": "Podržením rychlost 2x",
-  "Hold a finger on the video to play it twice as fast": "Podržením prstu na videu ho přehrajete dvakrát rychleji"
+  "Hold a finger on the video to play it twice as fast": "Podržením prstu na videu ho přehrajete dvakrát rychleji",
+  "Save to Downloads": "Uložit do Stažených souborů",
+  "A .txt file with the whole log": "Soubor .txt s celým protokolem",
+  "Send it with another app": "Odeslat jinou aplikací",
+  "Public, and needs a free account": "Veřejné, vyžaduje bezplatný účet",
+  "What is in the report": "Co hlášení obsahuje",
+  "Your phone, settings and the log": "Telefon, nastavení a protokol",
+  "Nothing is sent until you choose where": "Nic se neodešle, dokud nevyberete kam",
+  "Report saved as %s": "Hlášení uloženo jako %s",
+  "Couldn't save the report": "Hlášení se nepodařilo uložit"
  }
 }

@@ -63,7 +63,6 @@
   "Minutes": "분",
   "More settings": "설정 더 보기",
   "No browser available for this link": "이 링크를 열 브라우저가 없습니다",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "보낼 곳을 선택하기 전에는 아무것도 전송되지 않습니다. GitHub는 이 내용이 채워진 상태로 브라우저에서 열립니다. 그곳의 신고는 공개되며 무료 GitHub 계정이 필요합니다. 작성한 글에 다음이 추가됩니다:",
   "OK": "확인",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "GitHub 열기",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "좋아요 및 싫어요 수",
   "How many people liked or disliked a video": "동영상을 좋아하거나 싫어하는 사람 수",
   "Hold for 2x speed": "길게 눌러 2배속",
-  "Hold a finger on the video to play it twice as fast": "동영상을 길게 누르는 동안 두 배 빠르게 재생합니다"
+  "Hold a finger on the video to play it twice as fast": "동영상을 길게 누르는 동안 두 배 빠르게 재생합니다",
+  "Save to Downloads": "다운로드에 저장",
+  "A .txt file with the whole log": "전체 로그가 담긴 .txt 파일",
+  "Send it with another app": "다른 앱으로 보내기",
+  "Public, and needs a free account": "공개되며 무료 계정이 필요합니다",
+  "What is in the report": "신고에 담긴 내용",
+  "Your phone, settings and the log": "휴대전화, 설정, 로그",
+  "Nothing is sent until you choose where": "보낼 곳을 선택하기 전에는 아무것도 전송되지 않습니다",
+  "Report saved as %s": "신고 내용을 %s(으)로 저장했습니다",
+  "Couldn't save the report": "신고 내용을 저장할 수 없습니다"
  }
 }

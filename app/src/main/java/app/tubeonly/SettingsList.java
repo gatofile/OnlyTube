@@ -73,6 +73,20 @@ final class SettingsList {
         return row;
     }
 
+    /** A row that shows or hides a view right below it. */
+    void expands(int icon, String title, String summary, String tag, View hidden) {
+        LinearLayout[] row = new LinearLayout[1];
+        row[0] = (LinearLayout)entry(icon, title, summary, tag, () -> {
+            boolean open = hidden.getVisibility() != View.VISIBLE;
+            hidden.setVisibility(open ? View.VISIBLE : View.GONE);
+            row[0].getChildAt(row[0].getChildCount() - 1).setRotation(open ? -90 : 90);
+        });
+        // The arrow points down, to where the view appears.
+        row[0].getChildAt(row[0].getChildCount() - 1).setRotation(90);
+        hidden.setVisibility(View.GONE);
+        card.addView(hidden, new LinearLayout.LayoutParams(-1, -2));
+    }
+
     /** A row that is turned on and off, by tapping it anywhere. */
     Switch toggle(int icon, String title, String summary, String tag, boolean checked) {
         Switch toggle = new Switch(activity);

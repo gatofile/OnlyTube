@@ -63,7 +63,6 @@
   "Minutes": "Dakika",
   "More settings": "Diğer ayarlar",
   "No browser available for this link": "Bu bağlantı için tarayıcı yok",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Nereye gideceğini seçene kadar hiçbir şey gönderilmez. GitHub, bu bilgiler doldurulmuş olarak tarayıcında açılır; oradaki bildirimler herkese açıktır ve ücretsiz bir GitHub hesabı gerektirir. Metnine şu eklenir:",
   "OK": "Tamam",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "GitHub'ı aç",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Beğeni ve beğenmeme sayısı",
   "How many people liked or disliked a video": "Bir videoyu kaç kişinin beğendiği veya beğenmediği",
   "Hold for 2x speed": "2x hız için basılı tut",
-  "Hold a finger on the video to play it twice as fast": "Videoyu iki kat hızlı oynatmak için parmağını üzerinde tut"
+  "Hold a finger on the video to play it twice as fast": "Videoyu iki kat hızlı oynatmak için parmağını üzerinde tut",
+  "Save to Downloads": "İndirilenler’e kaydet",
+  "A .txt file with the whole log": "Tüm günlüğü içeren bir .txt dosyası",
+  "Send it with another app": "Başka bir uygulamayla gönder",
+  "Public, and needs a free account": "Herkese açık, ücretsiz hesap gerekir",
+  "What is in the report": "Bildirimde neler var",
+  "Your phone, settings and the log": "Telefonun, ayarlar ve günlük",
+  "Nothing is sent until you choose where": "Nereye gideceğini seçene kadar hiçbir şey gönderilmez",
+  "Report saved as %s": "Bildirim %s olarak kaydedildi",
+  "Couldn't save the report": "Bildirim kaydedilemedi"
  }
 }

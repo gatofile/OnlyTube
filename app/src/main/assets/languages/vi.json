@@ -63,7 +63,6 @@
   "Minutes": "Phút",
   "More settings": "Cài đặt khác",
   "No browser available for this link": "Không có trình duyệt cho liên kết này",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Không có gì được gửi cho đến khi bạn chọn nơi gửi. GitHub mở trong trình duyệt với nội dung điền sẵn; báo cáo ở đó là công khai và cần tài khoản GitHub miễn phí. Nội dung này được thêm vào văn bản của bạn:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Mở GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Số lượt thích và không thích",
   "How many people liked or disliked a video": "Bao nhiêu người thích hoặc không thích video",
   "Hold for 2x speed": "Giữ để phát tốc độ 2x",
-  "Hold a finger on the video to play it twice as fast": "Giữ ngón tay trên video để phát nhanh gấp đôi"
+  "Hold a finger on the video to play it twice as fast": "Giữ ngón tay trên video để phát nhanh gấp đôi",
+  "Save to Downloads": "Lưu vào Tệp tải xuống",
+  "A .txt file with the whole log": "Tệp .txt có toàn bộ nhật ký",
+  "Send it with another app": "Gửi bằng ứng dụng khác",
+  "Public, and needs a free account": "Công khai và cần tài khoản miễn phí",
+  "What is in the report": "Báo cáo có những gì",
+  "Your phone, settings and the log": "Điện thoại, cài đặt và nhật ký",
+  "Nothing is sent until you choose where": "Không có gì được gửi cho đến khi bạn chọn nơi gửi",
+  "Report saved as %s": "Đã lưu báo cáo thành %s",
+  "Couldn't save the report": "Không thể lưu báo cáo"
  }
 }

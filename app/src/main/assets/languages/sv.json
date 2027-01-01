@@ -63,7 +63,6 @@
   "Minutes": "Minuter",
   "More settings": "Fler inställningar",
   "No browser available for this link": "Ingen webbläsare finns för den här länken",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Inget skickas förrän du väljer vart. GitHub öppnas i webbläsaren med detta ifyllt; rapporter där är offentliga och kräver ett gratis GitHub-konto. Detta läggs till i din text:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Öppna GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Antal gillar och ogillar",
   "How many people liked or disliked a video": "Hur många som gillar eller ogillar en video",
   "Hold for 2x speed": "Håll för 2x hastighet",
-  "Hold a finger on the video to play it twice as fast": "Håll ett finger på videon för att spela den dubbelt så fort"
+  "Hold a finger on the video to play it twice as fast": "Håll ett finger på videon för att spela den dubbelt så fort",
+  "Save to Downloads": "Spara i Nedladdningar",
+  "A .txt file with the whole log": "En .txt-fil med hela loggen",
+  "Send it with another app": "Skicka med en annan app",
+  "Public, and needs a free account": "Offentligt och kräver ett gratiskonto",
+  "What is in the report": "Vad rapporten innehåller",
+  "Your phone, settings and the log": "Din telefon, inställningar och loggen",
+  "Nothing is sent until you choose where": "Inget skickas förrän du väljer vart",
+  "Report saved as %s": "Rapporten sparades som %s",
+  "Couldn't save the report": "Det gick inte att spara rapporten"
  }
 }

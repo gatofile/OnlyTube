@@ -63,7 +63,6 @@
   "Minutes": "मिनट",
   "More settings": "और सेटिंग",
   "No browser available for this link": "इस लिंक के लिए कोई ब्राउज़र नहीं है",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "जब तक आप जगह नहीं चुनते, कुछ नहीं भेजा जाता। GitHub आपके ब्राउज़र में यह जानकारी भरकर खुलता है; वहाँ की रिपोर्ट सार्वजनिक होती हैं और मुफ़्त GitHub खाता चाहिए। आपके टेक्स्ट में यह जोड़ा जाएगा:",
   "OK": "ठीक है",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "GitHub खोलें",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "पसंद और नापसंद की संख्या",
   "How many people liked or disliked a video": "कितने लोगों ने वीडियो पसंद या नापसंद किया",
   "Hold for 2x speed": "2x स्पीड के लिए दबाए रखें",
-  "Hold a finger on the video to play it twice as fast": "दोगुनी स्पीड के लिए वीडियो पर उंगली दबाए रखें"
+  "Hold a finger on the video to play it twice as fast": "दोगुनी स्पीड के लिए वीडियो पर उंगली दबाए रखें",
+  "Save to Downloads": "डाउनलोड में सेव करें",
+  "A .txt file with the whole log": "पूरे लॉग वाली .txt फ़ाइल",
+  "Send it with another app": "किसी दूसरे ऐप से भेजें",
+  "Public, and needs a free account": "सार्वजनिक, मुफ़्त खाता ज़रूरी",
+  "What is in the report": "रिपोर्ट में क्या है",
+  "Your phone, settings and the log": "आपका फ़ोन, सेटिंग और लॉग",
+  "Nothing is sent until you choose where": "जब तक आप जगह नहीं चुनते, कुछ नहीं भेजा जाता",
+  "Report saved as %s": "रिपोर्ट %s नाम से सेव हुई",
+  "Couldn't save the report": "रिपोर्ट सेव नहीं हो सकी"
  }
 }

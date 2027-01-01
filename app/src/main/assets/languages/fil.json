@@ -63,7 +63,6 @@
   "Minutes": "Minuto",
   "More settings": "Higit pang setting",
   "No browser available for this link": "Walang browser para sa link na ito",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Walang ipapadala hangga't hindi mo pinipili kung saan. Magbubukas ang GitHub sa browser mo na may laman na nito; pampubliko ang mga ulat doon at kailangan ng libreng GitHub account. Idaragdag ito sa isinulat mo:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Buksan ang GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Bilang ng like at dislike",
   "How many people liked or disliked a video": "Ilang tao ang nag-like o nag-dislike sa video",
   "Hold for 2x speed": "Pindutin nang matagal para sa 2x",
-  "Hold a finger on the video to play it twice as fast": "Idiin ang daliri sa video para i-play ito nang doble ang bilis"
+  "Hold a finger on the video to play it twice as fast": "Idiin ang daliri sa video para i-play ito nang doble ang bilis",
+  "Save to Downloads": "I-save sa Downloads",
+  "A .txt file with the whole log": "Isang .txt file na may buong log",
+  "Send it with another app": "Ipadala gamit ang ibang app",
+  "Public, and needs a free account": "Pampubliko, at kailangan ng libreng account",
+  "What is in the report": "Ano ang nasa ulat",
+  "Your phone, settings and the log": "Ang telepono mo, mga setting at ang log",
+  "Nothing is sent until you choose where": "Walang ipinapadala hangga’t hindi ka pumipili kung saan",
+  "Report saved as %s": "Na-save ang ulat bilang %s",
+  "Couldn't save the report": "Hindi ma-save ang ulat"
  }
 }

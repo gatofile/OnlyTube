@@ -9,6 +9,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.Switch;
+import android.widget.TextView;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.HashSet;
@@ -182,8 +183,8 @@ final class MenuChecks {
         visit(this::main, "onlytube-extensions", AlertDialog.BUTTON_POSITIVE);
         press(this::main, "onlytube-report");
         await(() -> open(activity.problemDialog), "Report a problem did not open");
-        shot("report");
-        button(() -> activity.problemDialog, AlertDialog.BUTTON_NEGATIVE);
+        report();
+        button(() -> activity.problemDialog, AlertDialog.BUTTON_POSITIVE);
         await(() -> open(main()), "The report did not go back to the settings");
         press(this::main, "onlytube-more");
         await(() -> open(more()), "More settings did not open");
@@ -218,6 +219,64 @@ final class MenuChecks {
         press(this::more, "onlytube-storage");
         shot("storage");
         await(() -> storage.getLong("cache-cleaned", 0) > before, "Free up space did not finish");
+    }
+
+    private String installedVersion() {
+        try { return activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName; }
+        catch (android.content.pm.PackageManager.NameNotFoundException impossible) { throw new AssertionError(impossible); }
+    }
+
+    private View inReport(String tag) { return activity.problemDialog.getWindow().getDecorView().findViewWithTag(tag); }
+
+    private void report() {
+        for (String tag : new String[]{"onlytube-report-save", "onlytube-report-share", "onlytube-report-github"})
+            check(onMain(() -> inReport(tag) != null && inReport(tag).isShown()), tag + " is missing");
+        check(!onMain(() -> inReport("onlytube-report-details").isShown()), "The long text of the report should start closed");
+        check(onMain(() -> activity.problemDialog.getButton(AlertDialog.BUTTON_NEGATIVE).getVisibility() != View.VISIBLE &&
+            activity.problemDialog.getButton(AlertDialog.BUTTON_NEUTRAL).getVisibility() != View.VISIBLE), "The report has more than one button at the bottom");
+        shot("report");
+        press(() -> activity.problemDialog, "onlytube-report-show");
+        await(() -> inReport("onlytube-report-details").isShown(), "The text of the report cannot be read");
+        shot("report-text");
+        String version = installedVersion(), details = onMain(() -> ((TextView)inReport("onlytube-report-details")).getText().toString());
+        check(details.contains("OnlyTube " + version) && details.contains(android.os.Build.MODEL) && details.contains("Log, newest last:") &&
+            details.contains("App: started"), "The report should show everything it contains: " + details);
+        String url = ProblemReport.issueUrl("It & breaks?\nBadly", version, details + "\nlast line".repeat(2000));
+        check(url.length() <= 7000 && url.startsWith("https://github.com/gatofile/OnlyTube/issues/new?title=It%20%26%20breaks%3F&body=It%20%26%20breaks%3F%0ABadly") &&
+            url.contains("last%20line"), "Wrong report address: " + url.length() + " " + url.substring(0, 200));
+        savedReport(version);
+        press(() -> activity.problemDialog, "onlytube-report-show");
+        await(() -> !inReport("onlytube-report-details").isShown(), "The text of the report did not close");
+    }
+
+    /** The file in Downloads has what was typed and the whole log, more than the menu shows. */
+    private void savedReport(String version) {
+        for (int i = 0; i < 700; i++) EventLog.add("Test", "line " + i);
+        android.content.ContentResolver files = activity.getContentResolver();
+        android.net.Uri downloads = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        String mine = "_display_name LIKE 'OnlyTube-report-%'";
+        files.delete(downloads, mine, null);
+        test.runOnMainSync(() -> ((TextView)inReport("onlytube-report-text")).setText("It stopped – twice"));
+        press(() -> activity.problemDialog, "onlytube-report-save");
+        String[] saved = new String[3];
+        await(() -> {
+            try (android.database.Cursor found = files.query(downloads, new String[]{"_id", "_display_name", "relative_path"}, mine + " AND is_pending = 0", null, null)) {
+                if (found == null || !found.moveToFirst()) return false;
+                for (int i = 0; i < 3; i++) saved[i] = found.getString(i);
+                return true;
+            }
+        }, "The report was not saved in Downloads");
+        check(saved[1].startsWith("OnlyTube-report-" + version + "-") && saved[1].endsWith(".txt") && saved[2].startsWith("Download"),
+            "The report has a wrong name or place: " + saved[2] + saved[1]);
+        android.net.Uri file = android.net.Uri.withAppendedPath(downloads, saved[0]);
+        try (java.io.InputStream in = files.openInputStream(file)) {
+            String text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            check(text.startsWith("It stopped – twice\n\nOnlyTube " + version) && text.contains(android.os.Build.MODEL) &&
+                text.contains("Test: line 0\n") && text.contains("Test: line 699\n"), "The saved report misses something: " + text.length() + " " + text.substring(0, Math.min(600, text.length())));
+        } catch (java.io.IOException error) { throw new AssertionError(error); }
+        check(onMain(() -> open(activity.problemDialog)), "Saving the report closed its menu");
+        shot("report-saved");
+        files.delete(file, null, null);
     }
 
     private void looks() {

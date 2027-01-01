@@ -63,7 +63,6 @@
   "Minutes": "Minuutit",
   "More settings": "Lisää asetuksia",
   "No browser available for this link": "Tälle linkille ei ole selainta",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Mitään ei lähetetä, ennen kuin valitset minne. GitHub avautuu selaimeen tiedot täytettyinä; ilmoitukset ovat siellä julkisia ja vaativat ilmaisen GitHub-tilin. Tekstiisi lisätään tämä:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Avaa GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Tykkäys- ja En tykkää -määrät",
   "How many people liked or disliked a video": "Kuinka moni tykkäsi tai ei tykännyt videosta",
   "Hold for 2x speed": "2x-nopeus pitämällä painettuna",
-  "Hold a finger on the video to play it twice as fast": "Pidä sormea videon päällä, niin se toistuu kaksinkertaisella nopeudella"
+  "Hold a finger on the video to play it twice as fast": "Pidä sormea videon päällä, niin se toistuu kaksinkertaisella nopeudella",
+  "Save to Downloads": "Tallenna latauksiin",
+  "A .txt file with the whole log": ".txt-tiedosto, jossa on koko loki",
+  "Send it with another app": "Lähetä toisella sovelluksella",
+  "Public, and needs a free account": "Julkinen, vaatii ilmaisen tilin",
+  "What is in the report": "Mitä ilmoitus sisältää",
+  "Your phone, settings and the log": "Puhelin, asetukset ja loki",
+  "Nothing is sent until you choose where": "Mitään ei lähetetä ennen kuin valitset minne",
+  "Report saved as %s": "Ilmoitus tallennettu nimellä %s",
+  "Couldn't save the report": "Ilmoitusta ei voitu tallentaa"
  }
 }

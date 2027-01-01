@@ -63,7 +63,6 @@
   "Minutes": "Minute",
   "More settings": "Mai multe setări",
   "No browser available for this link": "Niciun browser disponibil pentru acest link",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Nu se trimite nimic până nu alegi unde. GitHub se deschide în browser cu acestea completate; rapoartele de acolo sunt publice și au nevoie de un cont GitHub gratuit. La textul tău se adaugă:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Deschide GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Număr de Îmi place și Nu-mi place",
   "How many people liked or disliked a video": "Câtor persoane le-a plăcut sau nu un videoclip",
   "Hold for 2x speed": "Ține apăsat pentru viteza 2x",
-  "Hold a finger on the video to play it twice as fast": "Ține degetul pe videoclip pentru a-l reda de două ori mai repede"
+  "Hold a finger on the video to play it twice as fast": "Ține degetul pe videoclip pentru a-l reda de două ori mai repede",
+  "Save to Downloads": "Salvează în Descărcări",
+  "A .txt file with the whole log": "Un fișier .txt cu tot jurnalul",
+  "Send it with another app": "Trimite-l cu altă aplicație",
+  "Public, and needs a free account": "Public, necesită un cont gratuit",
+  "What is in the report": "Ce conține raportul",
+  "Your phone, settings and the log": "Telefonul, setările și jurnalul",
+  "Nothing is sent until you choose where": "Nu se trimite nimic până nu alegi unde",
+  "Report saved as %s": "Raport salvat ca %s",
+  "Couldn't save the report": "Raportul nu a putut fi salvat"
  }
 }

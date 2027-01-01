@@ -63,7 +63,6 @@
   "Minutes": "分鐘",
   "More settings": "更多設定",
   "No browser available for this link": "沒有可開啟此連結的瀏覽器",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "在你選擇傳送位置之前，不會傳送任何內容。GitHub 會在瀏覽器中開啟並填好這些內容；那裡的回報是公開的，需要免費的 GitHub 帳戶。以下內容會加到你的文字中：",
   "OK": "確定",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "開啟 GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "喜歡和不喜歡的數量",
   "How many people liked or disliked a video": "有多少人喜歡或不喜歡影片",
   "Hold for 2x speed": "按住以 2 倍速播放",
-  "Hold a finger on the video to play it twice as fast": "手指按住影片時以兩倍速播放"
+  "Hold a finger on the video to play it twice as fast": "手指按住影片時以兩倍速播放",
+  "Save to Downloads": "儲存到「下載」",
+  "A .txt file with the whole log": "包含完整記錄的 .txt 檔案",
+  "Send it with another app": "用其他應用程式傳送",
+  "Public, and needs a free account": "公開，需要免費帳號",
+  "What is in the report": "回報內容",
+  "Your phone, settings and the log": "你的手機、設定和記錄",
+  "Nothing is sent until you choose where": "在你選擇去向之前，不會傳送任何內容",
+  "Report saved as %s": "回報已儲存為 %s",
+  "Couldn't save the report": "無法儲存回報"
  }
 }

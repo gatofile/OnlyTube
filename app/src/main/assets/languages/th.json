@@ -63,7 +63,6 @@
   "Minutes": "นาที",
   "More settings": "การตั้งค่าเพิ่มเติม",
   "No browser available for this link": "ไม่มีเบราว์เซอร์สำหรับลิงก์นี้",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "จะไม่มีการส่งอะไรจนกว่าคุณจะเลือกปลายทาง GitHub จะเปิดในเบราว์เซอร์พร้อมกรอกข้อมูลนี้ไว้ รายงานที่นั่นเป็นสาธารณะและต้องมีบัญชี GitHub ฟรี ข้อมูลนี้จะเพิ่มต่อจากข้อความของคุณ:",
   "OK": "ตกลง",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "เปิด GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "จำนวนชอบและไม่ชอบ",
   "How many people liked or disliked a video": "จำนวนคนที่ชอบหรือไม่ชอบวิดีโอ",
   "Hold for 2x speed": "กดค้างเพื่อเร่งความเร็ว 2x",
-  "Hold a finger on the video to play it twice as fast": "กดนิ้วค้างบนวิดีโอเพื่อเล่นเร็วขึ้นสองเท่า"
+  "Hold a finger on the video to play it twice as fast": "กดนิ้วค้างบนวิดีโอเพื่อเล่นเร็วขึ้นสองเท่า",
+  "Save to Downloads": "บันทึกลงในดาวน์โหลด",
+  "A .txt file with the whole log": "ไฟล์ .txt ที่มีบันทึกทั้งหมด",
+  "Send it with another app": "ส่งด้วยแอปอื่น",
+  "Public, and needs a free account": "เป็นสาธารณะ และต้องมีบัญชีฟรี",
+  "What is in the report": "มีอะไรในรายงาน",
+  "Your phone, settings and the log": "โทรศัพท์ การตั้งค่า และบันทึก",
+  "Nothing is sent until you choose where": "จะไม่มีการส่งอะไรจนกว่าคุณจะเลือกปลายทาง",
+  "Report saved as %s": "บันทึกรายงานเป็น %s แล้ว",
+  "Couldn't save the report": "บันทึกรายงานไม่ได้"
  }
 }

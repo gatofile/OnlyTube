@@ -63,7 +63,6 @@
   "Minutes": "Menit",
   "More settings": "Setelan lainnya",
   "No browser available for this link": "Tidak ada browser untuk link ini",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Tidak ada yang dikirim sampai kamu memilih tujuannya. GitHub terbuka di browser dengan isi ini; laporan di sana bersifat publik dan memerlukan akun GitHub gratis. Ini ditambahkan ke teksmu:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Buka GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Jumlah suka dan tidak suka",
   "How many people liked or disliked a video": "Berapa orang yang menyukai atau tidak menyukai video",
   "Hold for 2x speed": "Tahan untuk kecepatan 2x",
-  "Hold a finger on the video to play it twice as fast": "Tahan jari di video untuk memutarnya dua kali lebih cepat"
+  "Hold a finger on the video to play it twice as fast": "Tahan jari di video untuk memutarnya dua kali lebih cepat",
+  "Save to Downloads": "Simpan ke Download",
+  "A .txt file with the whole log": "File .txt berisi seluruh log",
+  "Send it with another app": "Kirim dengan aplikasi lain",
+  "Public, and needs a free account": "Publik, dan perlu akun gratis",
+  "What is in the report": "Isi laporan",
+  "Your phone, settings and the log": "Ponsel, setelan, dan log",
+  "Nothing is sent until you choose where": "Tidak ada yang dikirim sampai kamu memilih tujuannya",
+  "Report saved as %s": "Laporan disimpan sebagai %s",
+  "Couldn't save the report": "Tidak dapat menyimpan laporan"
  }
 }

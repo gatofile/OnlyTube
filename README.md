@@ -37,9 +37,17 @@ Open **You → Settings → OnlyTube settings** on the YouTube site, or long-pre
 - **Appearance:** black theme, accent color, menu animations and 32 languages. OnlyTube follows YouTube's language unless you choose one.
 - **Video:** default quality for Wi-Fi and mobile data, playback speed, brightness and volume swipes, hold for 2x speed, how far a double tap skips, the mini player and its corner, original titles instead of translated ones, like and dislike counts, audio only and hiding Shorts.
 - **Updates:** automatic checks, automatic downloads on unmetered networks, beta versions, and What's new for every version. A dot on **You** means that an update is ready. Interrupted downloads continue where they stopped.
-- **Help:** reload the player, free up space, report a problem or restore the default settings. Freeing space and restoring defaults keep you signed in. The log for a report stays on your device until you share it.
+- **Help:** reload the player, free up space, report a problem or restore the default settings. Freeing space and restoring defaults keep you signed in.
 
 If the browser closes unexpectedly, OnlyTube starts it again.
+
+### Report a problem
+
+**OnlyTube settings → Report a problem** collects the app version, phone model, settings, recent crashes and a log of what OnlyTube did. Tap **What is in the report** to read it. The log stays on your phone and holds no names of videos or lists, searches, links or accounts. Nothing is sent until you choose where:
+
+- **Save to Downloads** puts the report with the whole log in a `.txt` file in the Downloads folder. On Android 8 and 9 you choose the folder.
+- **Share** sends the report with another app, with the newest part of the log.
+- **Open GitHub** opens a new issue with the report filled in. Issues are public and need a free GitHub account. Very long logs are cut to the newest part.
 
 ### Beta versions
 

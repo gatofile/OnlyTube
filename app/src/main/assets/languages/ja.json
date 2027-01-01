@@ -63,7 +63,6 @@
   "Minutes": "分",
   "More settings": "その他の設定",
   "No browser available for this link": "このリンクを開けるブラウザがありません",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "送信先を選ぶまで何も送信されません。GitHubはこの内容が入力された状態でブラウザに開きます。そこでの報告は公開され、無料のGitHubアカウントが必要です。文章には次の内容が追加されます：",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "GitHubを開く",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "高評価と低評価の数",
   "How many people liked or disliked a video": "動画を高評価または低評価した人の数",
   "Hold for 2x speed": "長押しで 2 倍速",
-  "Hold a finger on the video to play it twice as fast": "動画を長押ししている間、2 倍速で再生します"
+  "Hold a finger on the video to play it twice as fast": "動画を長押ししている間、2 倍速で再生します",
+  "Save to Downloads": "ダウンロードに保存",
+  "A .txt file with the whole log": "すべてのログを含む .txt ファイル",
+  "Send it with another app": "別のアプリで送信",
+  "Public, and needs a free account": "公開されます。無料アカウントが必要です",
+  "What is in the report": "報告の内容",
+  "Your phone, settings and the log": "スマートフォン、設定、ログ",
+  "Nothing is sent until you choose where": "送信先を選ぶまで何も送信されません",
+  "Report saved as %s": "報告を %s として保存しました",
+  "Couldn't save the report": "報告を保存できませんでした"
  }
 }

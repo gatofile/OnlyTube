@@ -63,7 +63,6 @@
   "Minutes": "Minutos",
   "More settings": "Mais definições",
   "No browser available for this link": "Não há navegador para abrir este link",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Nada é enviado até escolheres para onde. O GitHub abre no navegador com isto preenchido; os relatos lá são públicos e precisam de uma conta gratuita do GitHub. Isto é acrescentado ao teu texto:",
   "OK": "OK",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "Abrir GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "Número de Gosto e Não gosto",
   "How many people liked or disliked a video": "Quantas pessoas gostaram ou não de um vídeo",
   "Hold for 2x speed": "Manter premido para velocidade 2x",
-  "Hold a finger on the video to play it twice as fast": "Mantém o dedo no vídeo para o ver ao dobro da velocidade"
+  "Hold a finger on the video to play it twice as fast": "Mantém o dedo no vídeo para o ver ao dobro da velocidade",
+  "Save to Downloads": "Guardar em Transferências",
+  "A .txt file with the whole log": "Um ficheiro .txt com todo o registo",
+  "Send it with another app": "Enviar com outra aplicação",
+  "Public, and needs a free account": "Público e requer uma conta gratuita",
+  "What is in the report": "O que está no relato",
+  "Your phone, settings and the log": "O telemóvel, as definições e o registo",
+  "Nothing is sent until you choose where": "Nada é enviado até escolheres para onde",
+  "Report saved as %s": "Relato guardado como %s",
+  "Couldn't save the report": "Não foi possível guardar o relato"
  }
 }

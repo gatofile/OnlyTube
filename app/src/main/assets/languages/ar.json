@@ -63,7 +63,6 @@
   "Minutes": "دقائق",
   "More settings": "المزيد من الإعدادات",
   "No browser available for this link": "لا يوجد متصفح لهذا الرابط",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "لن يُرسل أي شيء حتى تختار الوجهة. يُفتح GitHub في متصفحك مع تعبئة هذه المعلومات؛ والبلاغات هناك عامة وتحتاج إلى حساب GitHub مجاني. سيُضاف هذا إلى نصك:",
   "OK": "موافق",
   "OnlyTube GitHub": "OnlyTube GitHub",
   "Open GitHub": "فتح GitHub",
@@ -180,6 +179,15 @@
   "Like and dislike counts": "عدد الإعجابات وعدم الإعجاب",
   "How many people liked or disliked a video": "عدد من أعجبهم الفيديو أو لم يعجبهم",
   "Hold for 2x speed": "الضغط المطوّل لسرعة 2x",
-  "Hold a finger on the video to play it twice as fast": "اضغط بإصبعك مطوّلاً على الفيديو لتشغيله بضعف السرعة"
+  "Hold a finger on the video to play it twice as fast": "اضغط بإصبعك مطوّلاً على الفيديو لتشغيله بضعف السرعة",
+  "Save to Downloads": "حفظ في التنزيلات",
+  "A .txt file with the whole log": "ملف ‎.txt يحتوي على السجل كاملًا",
+  "Send it with another app": "إرساله عبر تطبيق آخر",
+  "Public, and needs a free account": "عام ويتطلب حسابًا مجانيًا",
+  "What is in the report": "محتوى البلاغ",
+  "Your phone, settings and the log": "هاتفك والإعدادات والسجل",
+  "Nothing is sent until you choose where": "لا يُرسل أي شيء حتى تختار الوجهة",
+  "Report saved as %s": "تم حفظ البلاغ باسم %s",
+  "Couldn't save the report": "تعذّر حفظ البلاغ"
  }
 }

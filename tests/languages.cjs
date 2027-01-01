@@ -49,7 +49,7 @@ for (const file of fs.readdirSync(java)) {
   for (const literal of source.match(LITERAL) || []) literals.add(text(literal));
   const add = args=>{ for (const literal of args.match(LITERAL) || []) if (!NOT_TEXT.test(text(literal))) used.add(text(literal)); };
   if (file !== 'Texts.java') calls(source,'Texts.t(').forEach(add);
-  for (const call of ['.setPositiveButton(','.setNegativeButton(','.setNeutralButton(','.setMessage(','settingsButton(','settingsSwitch(','settingsText(','.section(','.entry(','.toggle('])
+  for (const call of ['.setPositiveButton(','.setNegativeButton(','.setNeutralButton(','.setMessage(','settingsButton(','settingsSwitch(','settingsText(','.section(','.entry(','.expands(','.setSubtitle(','.toggle('])
     calls(source,call).forEach(args=>{
       const own = args.replace(/->\s*\{[\s\S]*/,'').replace(/Texts\.t\([\s\S]*/,'');
       if (/^\s*(?:"|R\.|this,)/.test(own)) add(own);
